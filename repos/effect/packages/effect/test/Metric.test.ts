@@ -705,6 +705,18 @@ describe("Metric", () => {
   })
 
   describe("Frequency", () => {
+    it.effect("reads are not changed by later updates", () =>
+      Effect.gen(function*() {
+        const frequency = Metric.frequency(nextId())
+        yield* Metric.update(frequency, "200")
+        const before = yield* Metric.value(frequency)
+        yield* Metric.update(frequency, "200")
+        yield* Metric.update(frequency, "503")
+        const after = yield* Metric.value(frequency)
+        assert.deepStrictEqual(before.occurrences, new Map([["200", 1]]))
+        assert.deepStrictEqual(after.occurrences, new Map([["200", 2], ["503", 1]]))
+      }))
+
     it.effect("custom occurence with value", () =>
       Effect.gen(function*() {
         const id = nextId()
@@ -829,6 +841,17 @@ describe("Metric", () => {
   })
 
   describe("Summary", () => {
+    it.effect("rejects NaN quantiles on first use", () =>
+      Effect.gen(function*() {
+        const summary = Metric.summary(nextId(), {
+          maxAge: "1 minute",
+          maxSize: 10,
+          quantiles: [Number.NaN]
+        })
+        const result = yield* Effect.exit(Metric.update(summary, 1))
+        assert.deepStrictEqual(result, Exit.die(new Error("Quantile must be between 0 and 1, found: NaN")))
+      }))
+
     it.effect("reports the maximum for negative-only observations", () =>
       Effect.gen(function*() {
         const summary = Metric.summary(nextId(), {

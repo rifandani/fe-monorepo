@@ -19,7 +19,7 @@ import type { Effect } from "./Effect.ts"
 import type { Exit } from "./Exit.ts"
 import { constUndefined, constVoid, dual, identity } from "./Function.ts"
 import * as InternalEffect from "./internal/effect.ts"
-import * as InternalMetric from "./internal/metric.ts"
+import { FiberRuntimeMetricsKey as InternalFiberRuntimeMetricsKey } from "./internal/fiberCachedKeys.ts"
 import * as InternalRecord from "./internal/record.ts"
 import * as Layer from "./Layer.ts"
 import * as Order from "./Order.ts"
@@ -1853,7 +1853,7 @@ class FrequencyMetric extends Metric$<string, FrequencyState> {
       const count = occurrences.get(word) ?? 0
       occurrences.set(word, count + 1)
     }
-    return makeHooks(() => ({ occurrences }), update)
+    return makeHooks(() => ({ occurrences: new Map(occurrences) }), update)
   }
 }
 
@@ -1956,7 +1956,7 @@ class SummaryMetric extends Metric$<readonly [value: number, timestamp: number],
     const observations = Arr.allocate<[number, number]>(this.#maxSize)
 
     for (const quantile of this.#quantiles) {
-      if (quantile < 0 || quantile > 1) {
+      if (!(quantile >= 0 && quantile <= 1)) {
         throw new Error(`Quantile must be between 0 and 1, found: ${quantile}`)
       }
     }
@@ -3457,7 +3457,7 @@ const fiberFailures = counter("child_fiber_failures", {
  * @category constants
  * @since 4.0.0
  */
-export const FiberRuntimeMetricsKey: "effect/Metric/FiberRuntimeMetrics" = InternalMetric.FiberRuntimeMetricsKey
+export const FiberRuntimeMetricsKey: "effect/Metric/FiberRuntimeMetrics" = InternalFiberRuntimeMetricsKey
 
 /**
  * Interface for the fiber runtime metrics service that tracks fiber lifecycle events.
@@ -3527,8 +3527,8 @@ export interface FiberRuntimeMetricsService {
  * @since 4.0.0
  */
 export const FiberRuntimeMetrics = Context.Reference<FiberRuntimeMetricsService | undefined>(
-  InternalMetric.FiberRuntimeMetricsKey,
-  { fiberCached: true, defaultValue: constUndefined }
+  InternalFiberRuntimeMetricsKey,
+  { defaultValue: constUndefined }
 )
 
 /**
