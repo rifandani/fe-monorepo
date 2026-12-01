@@ -19,14 +19,14 @@
     "todomvc-app-css": "^2.4.3",
     "todomvc-common": "^1.0.5",
     "xstate": "workspace:*",
-    "zod": "^4.4.3"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^5.1.1",
     "typescript": "^5.9.3",
-    "vite": "^7.3.1",
-    "vitest": "^3.2.7"
+    "vite": "^6.4.5",
+    "vitest": "^4.1.11"
   }
 }
