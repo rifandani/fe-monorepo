@@ -1,5 +1,11 @@
 # @workspace/core
 
+## 1.2.0
+
+### Minor Changes
+
+- Move spa and expo to the Effect ecosystem. Run the Session lifecycle on an XState v6 machine with Session Refresh, cross-tab Session sync, retry safety, failure classes and telemetry delivery. Add property tests and Session Model Tests. Add new lint rules, a hook-bypass guard and runtime validation. Turn on exactOptionalPropertyTypes and bump dependencies.
+
 ## 1.1.2
 
 ### Patch Changes
