@@ -281,11 +281,10 @@ describe("loginSearchSchema", () => {
     (value) => {
       const { redirect } = decode({ redirect: value });
 
-      if (redirect !== undefined) {
-        const target = new URL(redirect, appOrigin);
-        expect(target.origin).toBe(appOrigin);
-        expect(target.pathname).not.toBe("/login");
-      }
+      const target = new URL(redirect ?? "/", appOrigin);
+
+      expect(target.origin).toBe(appOrigin);
+      expect(target.pathname).not.toBe("/login");
     }
   );
 

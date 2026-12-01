@@ -8,7 +8,7 @@ import {
 import { cx } from "@/utils/primitive"
 
 export interface InputProps extends InputPrimitiveProps {
-  ref?: React.RefObject<HTMLInputElement | null>
+  ref?: React.RefObject<HTMLInputElement | null> | undefined
 }
 export function Input({ className, ref, ...props }: InputProps) {
   return (

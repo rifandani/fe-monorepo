@@ -61,14 +61,14 @@ export function Sheet({
       {...overlay}
       position={position}
 
-      snapPoints={snapPoints}
-      preventDismissal={preventDismissal}
+      {...(snapPoints !== undefined && { snapPoints })}
+      {...(preventDismissal !== undefined && { preventDismissal })}
       className={cx("z-50", overlay?.className)}
     >
       <SheetBackdrop
         swipeAnimation="sheet-backdrop"
         className="bg-black/15 entering:animate-in entering:fade-in exiting:animate-out exiting:fade-out entering:duration-300 exiting:duration-300"
-        swipeAnimationRange={snapPoints ? { start: snapPoints.length - 1 } : undefined}
+        {...(snapPoints && { swipeAnimationRange: { start: snapPoints.length - 1 } })}
       />
       <SheetPrimitive
         overscrollPadding={isFloat ? false : (props.overscrollPadding ?? true)}

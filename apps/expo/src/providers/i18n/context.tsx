@@ -4,7 +4,7 @@ import type { I18n } from "@workspace/core/i18n/init";
 import { catalogs, defaultLocale } from "@workspace/core/i18n/locale";
 import type { Locale } from "@workspace/core/i18n/locale";
 import type { ReactNode } from "react";
-import { createContext, use } from "react";
+import { createContext, use, useMemo } from "react";
 
 import { persistence } from "@/lib/layers/persistence";
 
@@ -18,13 +18,15 @@ const TranslationContext = createContext<TranslationContextValue | null>(null);
 export const TranslationProvider = ({ children }: { children: ReactNode }) => {
   const [locale, setLocale] = useAtom(persistence.localeAtom);
 
-  const initValue = initI18n({
-    fallbackLocale: defaultLocale,
-    locale,
-    translations: catalogs,
-  });
+  const value = useMemo(() => {
+    const initValue = initI18n({
+      fallbackLocale: defaultLocale,
+      locale,
+      translations: catalogs,
+    });
 
-  const value = { ...initValue, locale, setLocale } as const;
+    return { ...initValue, locale, setLocale } as const;
+  }, [locale, setLocale]);
 
   return <TranslationContext value={value}>{children}</TranslationContext>;
 };

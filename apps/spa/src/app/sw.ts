@@ -73,14 +73,11 @@ precacheAndRoute(self.__WB_MANIFEST);
 
 cleanupOutdatedCaches();
 
-let allowlist: RegExp[] | undefined;
-
-if (import.meta.env.DEV) {
-  allowlist = [/^\/$/u];
-}
-
 registerRoute(
-  new NavigationRoute(createHandlerBoundToURL("index.html"), { allowlist })
+  new NavigationRoute(
+    createHandlerBoundToURL("index.html"),
+    import.meta.env.DEV ? { allowlist: [/^\/$/u] } : {}
+  )
 );
 
 self.addEventListener("push", (event) => {

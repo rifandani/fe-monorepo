@@ -22,7 +22,7 @@ export function RangeCalendar<T extends DateValue>({
           return (
             <CalendarGrid
               key={index}
-              offset={id >= 2 ? { months: id - 1 } : undefined}
+              {...(id >= 2 && { offset: { months: id - 1 } })}
               className="[&_td]:border-collapse [&_td]:px-0 [&_td]:py-0.5"
             >
               <CalendarGridHeader />

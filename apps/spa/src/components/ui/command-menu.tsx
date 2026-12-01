@@ -25,8 +25,8 @@ import { Loader } from "./loader"
 import { MenuDescription, MenuItem, MenuLabel, type MenuSectionProps, MenuSeparator } from "./menu"
 
 export interface CommandMenuProviderProps {
-  isPending?: boolean
-  escapeButton?: boolean
+  isPending?: boolean | undefined
+  escapeButton?: boolean | undefined
 }
 
 const CommandMenuContext = createContext<CommandMenuProviderProps | undefined>(undefined)
@@ -88,7 +88,10 @@ export function CommandMenu({
   }, [shortcut, onOpenChange])
   return (
     <CommandMenuContext value={{ isPending: isPending, escapeButton: escapeButton }}>
-      <ModalContext value={{ isOpen: props.isOpen, onOpenChange: onOpenChange }}>
+      <ModalContext value={{
+          ...(props.isOpen !== undefined && { isOpen: props.isOpen }),
+          ...(onOpenChange && { onOpenChange }),
+        }}>
         <ModalOverlay
           {...props}
           isDismissable={isDismissable}
@@ -193,7 +196,7 @@ export function CommandMenuSection<T extends object>({
           {props.label}
         </Header>
       )}
-      <Collection items={props.items}>{props.children}</Collection>
+      <Collection {...(props.items !== undefined && { items: props.items })}>{props.children}</Collection>
     </MenuSection>
   )
 }
@@ -204,7 +207,7 @@ export function CommandMenuItem({ className, ...props }: React.ComponentProps<ty
   return (
     <MenuItem
       {...props}
-      textValue={textValue}
+      {...(textValue !== undefined && { textValue })}
       className={cx("items-center gap-y-0.5", className)}
     />
   )

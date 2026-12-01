@@ -23,7 +23,7 @@ import { cn } from "cn"
 import { cx } from "@/utils/primitive"
 
 export interface TabsProps extends TabsPrimitiveProps {
-  ref?: React.RefObject<HTMLDivElement>
+  ref?: React.RefObject<HTMLDivElement> | undefined
 }
 export function Tabs({ className, ref, orientation = "horizontal", ...props }: TabsProps) {
   return (
@@ -56,7 +56,7 @@ export function useTabListContext() {
 
 export interface TabListProps<T extends object>
   extends TabListPrimitiveProps<T>, TabListContextValue {
-  ref?: React.RefObject<HTMLDivElement>
+  ref?: React.RefObject<HTMLDivElement> | undefined
 }
 export function TabList<T extends object>({
   className,
@@ -101,7 +101,7 @@ export function TabScrollArea({ className, ...props }: React.ComponentProps<"div
 }
 
 export interface TabProps extends TabPrimitiveProps {
-  ref?: React.RefObject<HTMLDivElement>
+  ref?: React.RefObject<HTMLDivElement> | undefined
 }
 
 function subscribeToHydration() {
@@ -156,7 +156,7 @@ export function Tab({ className, ref, ...props }: TabProps) {
 }
 
 export interface TabPanelProps extends TabPanelPrimitiveProps {
-  ref?: React.RefObject<HTMLDivElement>
+  ref?: React.RefObject<HTMLDivElement> | undefined
 }
 
 export function TabPanels<T extends object>(props: TabPanelsProps<T>) {

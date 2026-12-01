@@ -63,8 +63,10 @@ export const toggleStyles = tv({
   },
 })
 
-export interface ToggleProps extends ToggleButtonProps, VariantProps<typeof toggleStyles> {
-  ref?: React.Ref<HTMLButtonElement>
+export interface ToggleProps
+  extends ToggleButtonProps,
+    Omit<VariantProps<typeof toggleStyles>, "isDisabled"> {
+  ref?: React.Ref<HTMLButtonElement> | undefined
 }
 export function Toggle({ className, size, intent, isCircle, ref, ...props }: ToggleProps) {
   return (

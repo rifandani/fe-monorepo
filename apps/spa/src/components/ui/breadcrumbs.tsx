@@ -9,7 +9,7 @@ import { cn } from "cn"
 import { cx } from "@/utils/primitive"
 import { Link } from "./link"
 
-export type BreadcrumbsContextProps = { separator?: "chevron" | "slash" | boolean }
+export type BreadcrumbsContextProps = { separator?: "chevron" | "slash" | boolean | undefined }
 const BreadcrumbsProvider = createContext<BreadcrumbsContextProps>({
   separator: "chevron",
 })

@@ -67,7 +67,7 @@ export function MultipleSelect<T extends OptionBase>({
 
   return (
     <Select
-      name={name}
+      {...(name !== undefined && { name })}
       data-slot="control"
       className={cx(fieldStyles(), className)}
       selectionMode="multiple"
@@ -130,12 +130,12 @@ export function MultipleSelect<T extends OptionBase>({
               <SearchField
                 autoFocus
                 className="rounded-none py-0.5 outline-hidden"
-                value={searchValue}
-                onChange={onSearchChange}
+                {...(searchValue !== undefined && { value: searchValue })}
+                {...(onSearchChange && { onChange: onSearchChange })}
               >
                 <SearchInput
                   className="border-none outline-hidden focus:ring-0"
-                  placeholder={searchPlaceholder}
+                  {...(searchPlaceholder !== undefined && { placeholder: searchPlaceholder })}
                 />
               </SearchField>
               <ListBox

@@ -80,6 +80,7 @@
     ],
     "thresholdOverrides": []
   },
+  "ignoreBinaries": ["eas", "maestro"],
   "ignoreDependencies": [
     "@stryker-mutator/core",
     "@stryker-mutator/vitest-runner",

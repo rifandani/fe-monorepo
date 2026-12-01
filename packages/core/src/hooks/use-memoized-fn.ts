@@ -1,4 +1,4 @@
-/* oxlint-disable react/refs -- the hook keeps the latest function in a ref, so the returned function stays stable */
+/* oxlint-disable react/refs, react-doctor/no-ref-current-in-render -- the hook keeps the latest function in a ref, so the returned function stays stable */
 import { useMemo, useRef } from "react";
 
 // oxlint-disable-next-line typescript/no-explicit-any -- the hook accepts a function of any signature

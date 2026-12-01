@@ -1,4 +1,4 @@
-export interface SourceComment {
+interface SourceComment {
   readonly type: "Line" | "Block" | "Shebang";
   readonly value: string;
 }

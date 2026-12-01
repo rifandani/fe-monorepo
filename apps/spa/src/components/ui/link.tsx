@@ -7,7 +7,7 @@ import {
 import { cx } from "@/utils/primitive"
 
 export interface LinkProps extends LinkPrimitiveProps {
-  ref?: React.RefObject<HTMLAnchorElement>
+  ref?: React.RefObject<HTMLAnchorElement> | undefined
 }
 
 export function Link({ className, ref, ...props }: LinkProps) {

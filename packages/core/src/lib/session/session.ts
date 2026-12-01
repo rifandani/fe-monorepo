@@ -24,7 +24,7 @@ export const sessionActivityAtom = Atom.make<SessionActivity>("idle").pipe(
 );
 
 export interface SessionOptions {
-  readonly onEnd?: Effect.Effect<void>;
+  readonly onEnd?: Effect.Effect<void> | undefined;
   readonly lock?: SessionLock;
 }
 
@@ -109,7 +109,9 @@ export class Session extends Context.Service<
     {
       refresh = SessionRefresh.rejecting,
       ...options
-    }: SessionOptions & { readonly refresh?: SessionRefresh["Service"] } = {}
+    }: SessionOptions & {
+      readonly refresh?: SessionRefresh["Service"] | undefined;
+    } = {}
   ) => {
     const persistence = makePersistence(KeyValueStore.layerMemory, {
       defaultLocale: () => "en-us",

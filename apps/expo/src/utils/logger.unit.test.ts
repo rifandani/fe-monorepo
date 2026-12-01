@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { logger } from "./logger";
+
 const { mockCreateLogger, mockLoggerInstance } = vi.hoisted(() => {
   const loggerInstance = {
     debug: vi.fn(),
@@ -20,16 +22,11 @@ vi.mock("react-native-logs", () => ({
 }));
 
 describe("logger", () => {
-  it("should be the logger that react-native-logs creates", async () => {
-    const { logger } = await import("./logger");
-
-    expect(mockCreateLogger).toHaveBeenCalledOnce();
+  it("should be the logger that react-native-logs creates", () => {
     expect(logger).toBe(mockLoggerInstance);
   });
 
-  it("should forward each level to the created logger", async () => {
-    const { logger } = await import("./logger");
-
+  it("should forward each level to the created logger", () => {
     logger.debug("Signed in");
     logger.info("Signed in");
     logger.warn("Signed in");

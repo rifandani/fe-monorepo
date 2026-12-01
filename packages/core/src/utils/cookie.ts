@@ -1,12 +1,12 @@
 interface CookieAttributes {
   value: string;
-  "max-age"?: number;
-  expires?: Date;
-  domain?: string;
-  path?: string;
+  "max-age"?: number | undefined;
+  expires?: Date | undefined;
+  domain?: string | undefined;
+  path?: string | undefined;
   secure?: boolean;
   httponly?: boolean;
-  samesite?: "strict" | "lax" | "none";
+  samesite?: "strict" | "lax" | "none" | undefined;
   [key: string]: string | number | boolean | Date | undefined;
 }
 

@@ -56,7 +56,7 @@ export function GridListItem({ className, children, ...props }: GridListItemProp
   const textValue = typeof children === "string" ? children : undefined
   return (
     <GridListItemPrimitive
-      textValue={textValue}
+      {...(textValue !== undefined && { textValue })}
       {...props}
       className={cx(
         "group relative min-w-0 px-3 py-2.5 outline-hidden [--me-icon:--spacing(2)]",
@@ -138,7 +138,7 @@ export function GridListStart({ className, ref, ...props }: React.ComponentProps
 }
 
 export interface GridListTextProps extends TextProps {
-  ref?: React.Ref<HTMLDivElement>
+  ref?: React.Ref<HTMLDivElement> | undefined
 }
 
 export function GridListLabel({ className, ref, ...props }: GridListTextProps) {

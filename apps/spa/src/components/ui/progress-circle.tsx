@@ -5,7 +5,7 @@ import { cn } from "cn"
 
 export interface ProgressCircleProps extends Omit<ProgressBarProps, "className"> {
   className?: string
-  ref?: React.RefObject<HTMLDivElement>
+  ref?: React.RefObject<HTMLDivElement> | undefined
 }
 
 export function ProgressCircle({ className, ref, ...props }: ProgressCircleProps) {

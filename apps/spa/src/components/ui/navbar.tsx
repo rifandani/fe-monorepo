@@ -208,7 +208,7 @@ export function NavbarItem({ className, isCurrent, ...props }: NavbarItemProps) 
   return (
     <Link
       data-slot="navbar-item"
-      aria-current={isCurrent ? "page" : undefined}
+      {...(isCurrent && { "aria-current": "page" as const })}
       className={cx(
         [
           "href" in props ? "cursor-pointer" : "cursor-default",
@@ -301,7 +301,7 @@ export function NavbarInset({ className, ref, children, ...props }: React.Compon
 }
 
 export interface NavbarTriggerProps extends ButtonProps {
-  ref?: React.RefObject<HTMLButtonElement>
+  ref?: React.RefObject<HTMLButtonElement> | undefined
 }
 
 export function NavbarTrigger({ className, onPress, ref, ...props }: NavbarTriggerProps) {

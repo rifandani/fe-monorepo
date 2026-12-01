@@ -10,7 +10,7 @@ import { cn } from "cn"
 import { cx } from "@/utils/primitive"
 
 export interface MeterRenderProps extends PrimitiveMeterRenderProps {
-  color?: string
+  color?: string | undefined
 }
 
 const MeterContext = createContext<MeterRenderProps | null>(null)

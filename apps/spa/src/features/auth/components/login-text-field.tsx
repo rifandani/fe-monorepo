@@ -7,7 +7,7 @@ interface LoginFieldApi {
     value: string;
     meta: {
       isValid: boolean;
-      errorMap: { onChange?: { message?: string }[] | null };
+      errorMap: { onChange?: { message?: string }[] | null | undefined };
     };
   };
   handleChange: (value: string) => void;
@@ -18,14 +18,14 @@ export const LoginTextField = ({
   id,
   label,
   placeholder,
-  type,
+  type = "text",
   className,
 }: {
   field: LoginFieldApi;
   id: string;
   label: string;
   placeholder: string;
-  type?: "password";
+  type?: "password" | "text";
   className: string;
 }) => (
   <TextField

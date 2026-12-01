@@ -1,7 +1,7 @@
 'use client'
 
 import { HiMinus, HiPlus } from "react-icons/hi2"
-import { Button, type ButtonProps } from "react-aria-components/Button"
+import { Button as PrimitiveButton, type ButtonProps } from "react-aria-components/Button"
 import type { InputProps as PrimitiveInputProps } from "react-aria-components/Input"
 import {
   NumberField as NumberFieldPrimitive,
@@ -18,7 +18,7 @@ export function NumberField({ className, ...props }: NumberFieldProps) {
 }
 
 interface InputProps extends PrimitiveInputProps {
-  ref?: React.RefObject<HTMLInputElement>
+  ref?: React.RefObject<HTMLInputElement> | undefined
 }
 
 export function NumberInput({ className, ...props }: InputProps) {
@@ -43,9 +43,9 @@ export interface StepperButtonProps extends ButtonProps {
   className?: string
 }
 
-function StepperButton({ slot, className, ...props }: StepperButtonProps) {
+export function StepperButton({ slot, className, ...props }: StepperButtonProps) {
   return (
-    <Button
+    <PrimitiveButton
       className={cx(
         "inline-grid place-content-center pressed:text-foreground text-muted-foreground enabled:hover:text-foreground",
         "size-full min-w-11 grow bg-input/20 pressed:bg-input/60 sm:min-w-8.5",
@@ -61,7 +61,7 @@ function StepperButton({ slot, className, ...props }: StepperButtonProps) {
       ) : (
         <HiMinus data-slot="stepper-icon" />
       )}
-    </Button>
+    </PrimitiveButton>
   )
 }
 

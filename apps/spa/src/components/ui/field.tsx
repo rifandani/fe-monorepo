@@ -72,7 +72,7 @@ export function Fieldset({ className, ...props }: React.ComponentProps<"fieldset
 }
 
 export function FieldGroup({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
-  return <div data-slot="control" className={cn("space-y-6", className)} {...props} />
+  return <div data-slot="control" className={cn("gap-6", className)} {...props} />
 }
 
 export function FieldError({ className, ...props }: FieldErrorProps) {

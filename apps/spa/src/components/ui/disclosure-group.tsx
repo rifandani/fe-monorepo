@@ -60,7 +60,7 @@ export function Disclosure({ className, ...props }: DisclosureProps) {
 }
 
 export interface DisclosureTriggerProps extends ButtonProps {
-  ref?: React.Ref<HTMLButtonElement>
+  ref?: React.Ref<HTMLButtonElement> | undefined
   triggerIndicator?: boolean
 }
 

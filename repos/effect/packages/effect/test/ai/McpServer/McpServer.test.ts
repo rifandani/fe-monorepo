@@ -9,6 +9,7 @@ import * as McpProtocol from "effect/ai/McpProtocol"
 import * as McpSchema from "effect/ai/McpSchema"
 import * as McpServer from "effect/ai/McpServer"
 import * as McpTest from "effect/ai/McpTest"
+import * as Prompt from "effect/ai/Prompt"
 import * as Tool from "effect/ai/Tool"
 import * as Toolkit from "effect/ai/Toolkit"
 import * as Cause from "effect/Cause"
@@ -34,6 +35,7 @@ import * as RpcClient from "effect/rpc/RpcClient"
 import type * as RpcMessage from "effect/rpc/RpcMessage"
 import { RequestId } from "effect/rpc/RpcMessage"
 import * as RpcServer from "effect/rpc/RpcServer"
+import * as Runtime from "effect/Runtime"
 import * as Scheduler from "effect/Scheduler"
 import * as Schema from "effect/Schema"
 import * as SchemaGetter from "effect/SchemaGetter"
@@ -55,6 +57,23 @@ const Ajv2020 = require("ajv/dist/2020")
 const OptionalStringTool = Tool.make("OptionalStringTool", {
   parameters: Schema.Struct({ signature: Schema.optional(Schema.String) }),
   success: Schema.String
+})
+
+const assertHttpRejection = Effect.fnUntraced(function*(
+  response: Response,
+  status: number,
+  ...patterns: ReadonlyArray<RegExp>
+) {
+  assert.strictEqual(response.status, status)
+  const body = (yield* Effect.promise(() => response.json())) as {
+    readonly id: unknown
+    readonly error: { readonly code: number; readonly message: string }
+  }
+  assert.isNull(body.id)
+  assert.strictEqual(body.error.code, McpSchema.INVALID_REQUEST_ERROR_CODE)
+  for (const pattern of patterns) {
+    assert.match(body.error.message, pattern)
+  }
 })
 
 const StrictObjectTool = Tool.make("StrictObjectTool", {
@@ -92,11 +111,11 @@ const UnserializableResultTool = Tool.make("UnserializableResultTool", {
   success: Schema.Unknown
 })
 
-const UntypedTool = Tool.make("UntypedTool")
+const UntypedTool = Tool.make("UntypedTool").annotate(Tool.Readonly, true)
 
 const StructuredResultTool = Tool.make("StructuredResultTool", {
   success: Schema.Struct({ answer: Schema.String })
-})
+}).annotate(Tool.Readonly, true).annotate(Tool.Destructive, true)
 
 const AnnotatedVoidTool = Tool.make("AnnotatedVoidTool", {
   success: Schema.Void.annotate({ description: "No output" })
@@ -784,7 +803,20 @@ describe("McpServer", () => {
             "mcp-session-id": sessionId,
             "mcp-protocol-version": "2025-03-26"
           })
-          assert.strictEqual(response.status, 400)
+          yield* assertHttpRejection(response, 400, /batch/i)
+
+          const pingBatch = [{ jsonrpc: "2.0", id: 4, method: "ping" }]
+          const statelessVersionBatch = yield* harness.post(pingBatch, {
+            "mcp-session-id": sessionId,
+            "mcp-protocol-version": "2026-07-28"
+          })
+          yield* assertHttpRejection(statelessVersionBatch, 400, /batch/i)
+
+          const legacyVersionBatch = yield* harness.post(pingBatch, {
+            "mcp-session-id": sessionId,
+            "mcp-protocol-version": "2025-03-26"
+          })
+          assert.strictEqual(legacyVersionBatch.status, 200)
         }
         assert.strictEqual(yield* Ref.get(calls), 0)
       }))
@@ -1097,6 +1129,193 @@ describe("McpServer", () => {
       assert.deepInclude(remaining.find((message) => message._tag === "Request"), {
         tag: "notifications/tools/list_changed"
       })
+    }))
+
+  it.effect("drops queued progress after cancellation but preserves background progress", () =>
+    Effect.gen(function*() {
+      const outbound = yield* Queue.unbounded<RpcMessage.FromServerEncoded>()
+      const disconnects = yield* Queue.unbounded<number>()
+      const blocked = yield* Deferred.make<void>()
+      const release = yield* Deferred.make<void>()
+      const queued = yield* Deferred.make<void>()
+      const cancelled = yield* Deferred.make<void>()
+      const ready = yield* Deferred.make<
+        (clientId: number, message: RpcMessage.FromClientEncoded) => Effect.Effect<void>
+      >()
+      const transport = yield* RpcServer.Protocol.make((write) =>
+        Deferred.succeed(ready, write).pipe(Effect.as({
+          disconnects,
+          send: Effect.fnUntraced(function*(_clientId, message) {
+            if (message._tag === "Request" && message.tag === "notifications/message") {
+              yield* Deferred.succeed(blocked, undefined)
+              yield* Deferred.await(release)
+            }
+            yield* Queue.offer(outbound, message)
+          }),
+          end: () => Effect.void,
+          clientIds: Effect.succeed(new Set([1])),
+          initialMessage: Effect.succeedNone,
+          supportsAck: false,
+          supportsTransferables: false,
+          supportsSpanPropagation: false,
+          supportsNotifications: true,
+          codecFor: Schema.toCodecJson as RpcSerialization.CodecFor
+        }))
+      )
+      const context = yield* Layer.build(
+        McpServer.layer({ name: "ProgressCancellation", version: "1.0.0", protocols: [McpProtocol.v2025_11_25] })
+          .pipe(Layer.provide(Layer.succeed(RpcServer.Protocol, transport)))
+      )
+      const server = Context.get(context, McpServer.McpServer)
+      yield* server.addTool({
+        tool: new McpSchema.Tool({ name: "Progress", inputSchema: { type: "object" } }),
+        annotations: Context.empty(),
+        handle: Effect.fnUntraced(function*() {
+          yield* server.notifications["notifications/progress"]({ progressToken: "request", progress: 1 }).pipe(
+            Effect.forkChild({ startImmediately: true })
+          )
+          yield* Deferred.succeed(queued, undefined)
+          return yield* Effect.never
+        }, Effect.ensuring(Deferred.succeed(cancelled, undefined)))
+      })
+      const write = yield* Deferred.await(ready)
+      const send = (message: RpcMessage.FromClientEncoded) => write(1, message)
+      yield* send({
+        _tag: "Request",
+        id: "initialize",
+        tag: "initialize",
+        headers: [],
+        payload: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "client", version: "1" } }
+      })
+      yield* Queue.take(outbound)
+      yield* send({
+        _tag: "Request",
+        id: "",
+        tag: "notifications/initialized",
+        payload: {},
+        headers: [],
+        isNotification: true
+      })
+      yield* server.notifications["notifications/message"]({ level: "error", data: "blocked" }).pipe(
+        Effect.forkScoped({ startImmediately: true })
+      )
+      yield* Deferred.await(blocked)
+      yield* send({
+        _tag: "Request",
+        id: "work",
+        tag: "tools/call",
+        headers: [],
+        payload: { name: "Progress", _meta: { progressToken: "request" } }
+      })
+      yield* Deferred.await(queued)
+      yield* send({
+        _tag: "Request",
+        id: "",
+        tag: "notifications/cancelled",
+        headers: [],
+        payload: { requestId: "work" },
+        isNotification: true
+      })
+      yield* Deferred.await(cancelled)
+      yield* Deferred.succeed(release, undefined)
+      // Await a later notification so the assertion cannot race the delivery chain.
+      yield* server.notifications["notifications/progress"]({ progressToken: "background", progress: 1 })
+      assert.deepInclude(yield* Queue.take(outbound), { tag: "notifications/message" })
+      assert.deepInclude(yield* Queue.take(outbound), {
+        tag: "notifications/progress",
+        payload: { progressToken: "background", progress: 1 }
+      })
+      assert.strictEqual(yield* Queue.size(outbound), 0)
+    }))
+
+  it.effect("drops progress when the transport disconnects during projection", () =>
+    Effect.gen(function*() {
+      const outbound = yield* Queue.unbounded<RpcMessage.FromServerEncoded>()
+      const disconnects = yield* Queue.unbounded<number>()
+      const blocked = yield* Deferred.make<void>()
+      const release = yield* Deferred.make<void>()
+      const scope = yield* Effect.scope
+      const delivered = yield* Deferred.make<void>()
+      const clientIds = new Set([1])
+      const cancelled = yield* Deferred.make<void>()
+      const ready = yield* Deferred.make<
+        (clientId: number, message: RpcMessage.FromClientEncoded) => Effect.Effect<void>
+      >()
+      const transport = yield* RpcServer.Protocol.make((write) =>
+        Deferred.succeed(ready, write).pipe(Effect.as({
+          disconnects,
+          send: (_clientId, message) => Queue.offer(outbound, message).pipe(Effect.asVoid),
+          end: () => Effect.void,
+          clientIds: Effect.succeed(clientIds),
+          initialMessage: Effect.succeedNone,
+          supportsAck: false,
+          supportsTransferables: false,
+          supportsSpanPropagation: false,
+          supportsNotifications: true,
+          codecFor: Schema.toCodecJson as RpcSerialization.CodecFor
+        }))
+      )
+      const context = yield* Layer.build(
+        McpServer.layer({
+          name: "ProgressCancellation",
+          version: "1.0.0",
+          protocols: [{
+            ...McpProtocol.v2025_11_25,
+            projectNotification: Effect.fnUntraced(function*(notification) {
+              if (notification._tag === "Progress") {
+                yield* Deferred.succeed(blocked, undefined)
+                yield* Deferred.await(release)
+              }
+              return yield* McpProtocol.v2025_11_25.projectNotification(notification)
+            })
+          }]
+        })
+          .pipe(Layer.provide(Layer.succeed(RpcServer.Protocol, transport)))
+      )
+      const server = Context.get(context, McpServer.McpServer)
+      yield* server.addTool({
+        tool: new McpSchema.Tool({ name: "Progress", inputSchema: { type: "object" } }),
+        annotations: Context.empty(),
+        handle: Effect.fnUntraced(function*() {
+          yield* server.notifications["notifications/progress"]({ progressToken: "request", progress: 1 }).pipe(
+            Effect.ensuring(Deferred.succeed(delivered, undefined)),
+            Effect.forkIn(scope, { startImmediately: true })
+          )
+          return yield* Effect.never
+        }, Effect.ensuring(Deferred.succeed(cancelled, undefined)))
+      })
+      const write = yield* Deferred.await(ready)
+      const send = (message: RpcMessage.FromClientEncoded) => write(1, message)
+      yield* send({
+        _tag: "Request",
+        id: "initialize",
+        tag: "initialize",
+        headers: [],
+        payload: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "client", version: "1" } }
+      })
+      yield* Queue.take(outbound)
+      yield* send({
+        _tag: "Request",
+        id: "",
+        tag: "notifications/initialized",
+        payload: {},
+        headers: [],
+        isNotification: true
+      })
+      yield* send({
+        _tag: "Request",
+        id: "work",
+        tag: "tools/call",
+        headers: [],
+        payload: { name: "Progress", _meta: { progressToken: "request" } }
+      })
+      yield* Deferred.await(blocked)
+      clientIds.delete(1)
+      yield* Queue.offer(disconnects, 1)
+      yield* Deferred.await(cancelled)
+      yield* Deferred.succeed(release, undefined)
+      yield* Deferred.await(delivered)
+      assert.strictEqual(yield* Queue.size(outbound), 0)
     }))
 
   it.effect("should suppress cancelled responses when a custom transport handles MCP messages", () =>
@@ -1577,6 +1796,32 @@ describe("McpServer", () => {
 
         assert.strictEqual(received, "2025-06-18")
       }))
+
+    it.effect("replaces a re-registered tool in place", () =>
+      Effect.gen(function*() {
+        const server = yield* McpServer.McpServer.make
+        const add = (name: string, description: string) =>
+          server.addTool({
+            tool: new McpSchema.Tool({ name, description, inputSchema: { type: "object" } }),
+            annotations: Context.empty(),
+            handle: () =>
+              Effect.succeed(new McpSchema.CallToolResult({ content: [{ type: "text", text: description }] }))
+          })
+
+        yield* add("a", "first a")
+        yield* add("b", "first b")
+        yield* add("a", "second a")
+        yield* add("c", "first c")
+
+        assert.deepStrictEqual(
+          server.tools.map(({ tool }) => [tool.name, tool.description]),
+          [["a", "second a"], ["b", "first b"], ["c", "first c"]]
+        )
+        const result = yield* server.callTool({ name: "a" }).pipe(
+          Effect.provideService(McpSchema.McpServerClient, directClient)
+        )
+        assert.deepStrictEqual(result.content, [{ type: "text", text: "second a" }])
+      }))
   })
 
   it.effect("should reject browser Origins by default while accepting Origin-less clients", () =>
@@ -1651,6 +1896,34 @@ describe("McpServer", () => {
     }))
 
   describe("registerToolkit", () => {
+    it.effect("does not scan the registration context once per tool", () =>
+      Effect.gen(function*() {
+        const first = Tool.make("first")
+        const second = Tool.make("second")
+        const handlers = Toolkit.make(first, second).toLayer({ first: () => Effect.void, second: () => Effect.void })
+        const scans = Effect.fnUntraced(function*(...tools: Array<typeof first | typeof second>) {
+          let iterations = 0
+          class RegistrationMap extends Map<string, unknown> {
+            override [Symbol.iterator]() {
+              iterations++
+              return super[Symbol.iterator]()
+            }
+          }
+          const server = yield* McpServer.McpServer.make
+          const register = McpServer.registerToolkit(Toolkit.make(...tools))
+          yield* register.pipe(
+            Effect.updateContext((context: Context.Context<Effect.Services<typeof register>>) =>
+              Context.makeUnsafe(new RegistrationMap(context.mapUnsafe))
+            ),
+            Effect.provideService(McpServer.McpServer, server),
+            Effect.provide(handlers)
+          )
+          return iterations
+        })
+
+        assert.strictEqual(yield* scans(first, second), yield* scans(first))
+      }))
+
     it.effect("registers non-strict tools with identified input schemas", () =>
       Effect.gen(function*() {
         const IdentifiedTool = Tool.make("IdentifiedTool", {
@@ -1995,7 +2268,38 @@ describe("McpServer", () => {
           }))
           assert.match(message, /cannot register tool 'raw': its raw JSON Schema must have an object root/)
         }))
+
+      it.effect("invalid custom JSON Schema fragment or title annotation", () =>
+        Effect.gen(function*() {
+          const requiredMessage = yield* register(Tool.make("bad-required", {
+            parameters: Schema.Any.check(Schema.makeFilter(() => true, {
+              toJsonSchema: () => ({ type: "object", required: new Array(1) })
+            })),
+            success: Schema.String
+          }))
+          assert.match(requiredMessage, /cannot register tool 'bad-required'/)
+          assert.include(requiredMessage, "Expected string")
+
+          const titleMessage = yield* register(
+            Tool.make("bad-title", { success: Schema.String }).annotate(Tool.Title, 123 as any)
+          )
+          assert.include(titleMessage, "Schema validation failed")
+        }))
     })
+
+    it.effect("lists read-only tools as non-destructive unless explicitly marked destructive", () =>
+      Effect.gen(function*() {
+        const { client } = yield* makeToolkitTestClient()
+        const { tools } = yield* client.listTools({})
+        assert.deepInclude(tools.find((tool) => tool.name === "UntypedTool")?.annotations, {
+          readOnlyHint: true,
+          destructiveHint: false
+        })
+        assert.deepInclude(tools.find((tool) => tool.name === "StructuredResultTool")?.annotations, {
+          readOnlyHint: true,
+          destructiveHint: true
+        })
+      }))
 
     it.effect("lists output schemas only for structured tool results", () =>
       Effect.gen(function*() {
@@ -2021,6 +2325,45 @@ describe("McpServer", () => {
         assert.isFalse("outputSchema" in annotatedVoidTool)
       }))
 
+    it.effect("lists a dynamic tool as registered when its schema and metadata are mutated later", () =>
+      Effect.gen(function*() {
+        const parameters = { type: "object", properties: { id: { type: "string" } } }
+        const meta: Record<string, unknown> = { owner: "a" }
+        const Lookup = Tool.dynamic("lookup", { parameters, success: Schema.String }).annotate(Tool.Meta, meta)
+        const toolkit = Toolkit.make(Lookup)
+        const client = yield* McpTest.makeClient(
+          McpServer.toolkit(toolkit).pipe(Layer.provide(toolkit.toLayer({ lookup: () => Effect.succeed("ok") }))),
+          { protocols: [McpProtocol.v2025_11_25] }
+        )
+
+        parameters.properties.id.type = "number"
+        meta.owner = "b"
+        const [tool] = (yield* client.listTools()).tools
+        assert.deepStrictEqual(tool.inputSchema.properties, { id: { type: "string" } })
+        assert.deepStrictEqual(tool._meta, { owner: "a" })
+      }))
+
+    it.effect("lists the replacement after a listed tool is re-registered", () =>
+      Effect.gen(function*() {
+        const make = (description: string) => {
+          const toolkit = Toolkit.make(Tool.make("lookup", { description, success: Schema.String }))
+          return { toolkit, layer: toolkit.toLayer({ lookup: () => Effect.succeed(description) }) }
+        }
+        const initial = make("initial")
+        const replacement = make("updated")
+        const client = yield* McpTest.makeClient(
+          McpServer.toolkit(initial.toolkit).pipe(Layer.provide(initial.layer)),
+          { protocols: [McpProtocol.v2025_11_25] }
+        )
+
+        assert.strictEqual((yield* client.listTools()).tools[0].description, "initial")
+        yield* McpServer.registerToolkit(replacement.toolkit).pipe(
+          Effect.provideService(McpServer.McpServer, client.server),
+          Effect.provide(replacement.layer)
+        )
+        assert.deepStrictEqual((yield* client.listTools()).tools.map((tool) => tool.description), ["updated"])
+      }))
+
     it.effect("returns concise parameter-validation errors without invoking the handler", () =>
       Effect.gen(function*() {
         let handlerInvoked = false
@@ -2034,14 +2377,14 @@ describe("McpServer", () => {
 
         const error = yield* client.callTool({
           name: "OptionalStringTool",
-          arguments: { signature: null }
+          arguments: { signature: false }
         }).pipe(Effect.flip)
 
         assert.isFalse(handlerInvoked)
         assert.isTrue("code" in error)
         if ("code" in error) assert.strictEqual(error.code, McpSchema.INVALID_PARAMS_ERROR_CODE)
         assert.match(error.message, /Invalid parameters for tool 'OptionalStringTool'/)
-        assert.match(error.message, /Expected string \| undefined/)
+        assert.match(error.message, /Expected string \| null/)
         assert.match(error.message, /at \["signature"\]/)
         assert.lengthOf(reported, 1)
         assert.isTrue(Cause.hasFails(reported[0]))
@@ -2392,6 +2735,134 @@ describe("McpServer", () => {
           assert.strictEqual(error.message, "Tool 'UnknownTool' not found")
         }
       }))
+
+    const invalidParams = Schema.Struct({ id: Schema.String })
+    const invalidParamsToolkit = Toolkit.make(
+      Tool.make("Undeclared", { parameters: invalidParams, success: Schema.String }),
+      Tool.make("Declared", { parameters: invalidParams, success: Schema.String, failure: McpSchema.InvalidParams }),
+      Tool.make("ReturnMode", {
+        parameters: invalidParams,
+        success: Schema.String,
+        failure: McpSchema.InvalidParams,
+        failureMode: "return"
+      })
+    )
+    const rejectInvalidParams = () => Effect.fail(new McpSchema.InvalidParams({ message: "id must be numeric" }))
+    const invalidParamsRegistrations = McpServer.toolkit(invalidParamsToolkit).pipe(
+      Layer.provide(invalidParamsToolkit.toLayer({
+        Undeclared: rejectInvalidParams as () => Effect.Effect<never>,
+        Declared: rejectInvalidParams,
+        ReturnMode: rejectInvalidParams
+      }))
+    )
+
+    it.effect("reports handler InvalidParams as -32602 on 2025-06-18 while preserving return mode", () =>
+      Effect.gen(function*() {
+        const client = yield* McpTest.makeClient(invalidParamsRegistrations, {
+          protocols: [McpProtocol.v2025_06_18]
+        })
+
+        for (const name of ["Undeclared", "Declared"] as const) {
+          const error = yield* client.callTool({ name, arguments: { id: "x" } }).pipe(Effect.flip)
+          assertTrue("code" in error)
+          assert.strictEqual(error.code, McpSchema.INVALID_PARAMS_ERROR_CODE)
+          assert.strictEqual(error.message, "id must be numeric")
+        }
+
+        const returned = yield* client.callTool({ name: "ReturnMode", arguments: { id: "x" } })
+        assert.isTrue(returned.isError)
+        assert.isUndefined(returned.structuredContent)
+        assert.deepStrictEqual(JSON.parse(toolResultText(returned)), {
+          _tag: "InvalidParams",
+          code: McpSchema.INVALID_PARAMS_ERROR_CODE,
+          message: "id must be numeric"
+        })
+      }))
+
+    it.effect("reports handler InvalidParams as an isError tool result on 2025-11-25", () =>
+      Effect.gen(function*() {
+        const client = yield* McpTest.makeClient(invalidParamsRegistrations, {
+          protocols: [McpProtocol.v2025_11_25]
+        })
+
+        for (const name of ["Undeclared", "Declared"] as const) {
+          const result = yield* client.callTool({ name, arguments: { id: "x" } })
+          assert.isTrue(result.isError)
+          assert.isUndefined(result.structuredContent)
+          assert.deepStrictEqual(result.content, [{ type: "text", text: "id must be numeric" }])
+        }
+      }))
+
+    const modelOutputImage = new Uint8Array([1, 2, 3])
+    const modelOutputUrl = new URL("https://example.com/report.png")
+    const modelOutputToolkit = Toolkit.make(
+      Tool.make("ModelOutputTool", {
+        success: Schema.Struct({ ok: Schema.Boolean }),
+        toModelOutput: () => [
+          Prompt.textPart({ text: "Captured" }),
+          Prompt.filePart({ mediaType: "image/png", data: modelOutputImage }),
+          Prompt.filePart({ mediaType: "audio/wav", fileName: "clip.wav", data: "BAUG" }),
+          Prompt.filePart({ mediaType: "image/png", data: modelOutputUrl }),
+          Prompt.filePart({ mediaType: "application/pdf", fileName: "doc.pdf", data: new Uint8Array([7, 8, 9]) })
+        ]
+      }),
+      Tool.make("QuotedModelOutputTool", {
+        success: Schema.String,
+        toModelOutput: (value) => [Prompt.textPart({ text: JSON.stringify(value) })]
+      })
+    )
+    const modelOutputLayer = Layer.effectDiscard(McpServer.registerToolkit(modelOutputToolkit)).pipe(
+      Layer.provide(modelOutputToolkit.toLayer({
+        ModelOutputTool: () => Effect.succeed({ ok: true }),
+        QuotedModelOutputTool: () => Effect.succeed("hello")
+      }))
+    )
+
+    it.effect("uses toModelOutput parts as tool result content while preserving structuredContent", () =>
+      Effect.gen(function*() {
+        const client = yield* McpTest.makeClient(modelOutputLayer, {
+          protocols: [McpProtocol.v2025_06_18]
+        })
+
+        const result = yield* client.callTool({ name: "ModelOutputTool", arguments: {} })
+
+        assert.isFalse(result.isError)
+        assert.deepStrictEqual(result.structuredContent, { ok: true })
+        assert.deepStrictEqual(result.content, [
+          { type: "text", text: "Captured" },
+          { type: "image", data: modelOutputImage, mimeType: "image/png" },
+          { type: "audio", data: new Uint8Array([4, 5, 6]), mimeType: "audio/wav" },
+          {
+            type: "resource_link",
+            uri: modelOutputUrl.href,
+            name: modelOutputUrl.href,
+            mimeType: "image/png"
+          },
+          { type: "text", text: "[application/pdf doc.pdf omitted]" }
+        ])
+
+        const quoted = yield* client.callTool({ name: "QuotedModelOutputTool", arguments: {} })
+        assert.deepStrictEqual(quoted.content, [{ type: "text", text: "\"hello\"" }])
+      }))
+
+    it.effect("downgrades unsupported toModelOutput blocks to text on 2024-11-05", () =>
+      Effect.gen(function*() {
+        const client = yield* McpTest.makeClient(modelOutputLayer, {
+          protocols: [McpProtocol.v2024_11_05]
+        })
+
+        const result = yield* client.callTool({ name: "ModelOutputTool", arguments: {} })
+
+        assert.isFalse(result.isError)
+        assert.isUndefined(result.structuredContent)
+        assert.deepStrictEqual(result.content, [
+          { type: "text", text: "Captured" },
+          { type: "image", data: modelOutputImage, mimeType: "image/png" },
+          { type: "text", text: "[audio/wav clip.wav omitted]" },
+          { type: "text", text: modelOutputUrl.href },
+          { type: "text", text: "[application/pdf doc.pdf omitted]" }
+        ])
+      }))
   })
 
   for (
@@ -2499,7 +2970,8 @@ describe("McpServer", () => {
         allowSessionTermination: true
       }))
       strictEqual((yield* harness.delete()).status, 400)
-      strictEqual((yield* harness.delete({ "Mcp-Session-Id": "unknown" })).status, 404)
+      const unknown = yield* harness.delete({ "Mcp-Session-Id": "unknown" })
+      yield* assertHttpRejection(unknown, 404, /initialize/i, /MCP-Session-Id/i)
     }))
 
   it.effect("rejects disallowed DELETE Origins without terminating the session", () =>
@@ -2749,13 +3221,24 @@ describe("McpServer", () => {
         httpClient.execute
       )
       strictEqual(unsupportedResponse.status, 400)
-      assert.deepInclude(yield* unsupportedResponse.json, {
-        error: {
-          code: -32022,
-          message: "Unsupported protocol version '9999-01-01'",
-          data: { supported: ["2025-06-18"], requested: "9999-01-01" }
-        }
-      })
+      const unsupportedBody = (yield* unsupportedResponse.json) as {
+        readonly error: { readonly code: number; readonly message: string; readonly data: unknown }
+      }
+      strictEqual(unsupportedBody.error.code, -32022)
+      assert.include(unsupportedBody.error.message, "9999-01-01")
+      assert.include(unsupportedBody.error.message, "2025-06-18")
+      assert.deepStrictEqual(unsupportedBody.error.data, { supported: ["2025-06-18"], requested: "9999-01-01" })
+
+      const batchUnsupportedResponse = yield* HttpClientRequest.post("http://localhost/mcp").pipe(
+        HttpClientRequest.setHeader("accept", "application/json, text/event-stream"),
+        HttpClientRequest.setHeader("Mcp-Protocol-Version", "9999-01-01"),
+        HttpClientRequest.bodyJsonUnsafe([pingBody]),
+        httpClient.execute
+      )
+      strictEqual(batchUnsupportedResponse.status, 400)
+      const batchUnsupportedBody = JSON.parse(yield* batchUnsupportedResponse.text)
+      strictEqual(batchUnsupportedBody.id, null)
+      strictEqual(batchUnsupportedBody.error.code, -32022)
       strictEqual(unsupportedResponse.headers["access-control-allow-origin"], "*")
 
       const malformedResponse = yield* HttpClientRequest.post("http://localhost/mcp").pipe(
@@ -2938,6 +3421,52 @@ describe("McpServer", () => {
         assert.strictEqual((yield* fixture.takeMessage).method, "notifications/tools/list_changed")
 
         yield* subscription.cancel()
+      }))
+  })
+
+  describe("resources", () => {
+    it.effect("reads string and byte content with the registered MIME type", () =>
+      Effect.gen(function*() {
+        const bytes = new Uint8Array([1, 2, 3])
+        const name = McpSchema.param("name", Schema.String)
+        const registrations = Layer.mergeAll(
+          McpServer.resource({
+            uri: "test://app",
+            name: "app",
+            mimeType: "text/html;profile=mcp-app",
+            content: Effect.succeed("<p>app</p>")
+          }),
+          McpServer.resource`test://bytes/${name}`({
+            name: "bytes",
+            mimeType: "application/octet-stream",
+            content: () => Effect.succeed(bytes)
+          }),
+          McpServer.resource({
+            uri: "test://plain",
+            name: "plain",
+            content: Effect.succeed("plain")
+          }),
+          McpServer.resource({
+            uri: "test://result",
+            name: "result",
+            mimeType: "text/plain",
+            content: Effect.succeed(McpSchema.ReadResourceResult.make({
+              contents: [{ uri: "test://result#part", text: "part" }]
+            }))
+          })
+        )
+        const client = yield* McpTest.makeClient(registrations, { protocols: [McpProtocol.v2025_11_25] })
+        const read = (uri: string) => client.readResource({ uri }).pipe(Effect.map((result) => result.contents))
+
+        assert.deepStrictEqual(yield* read("test://app"), [
+          { uri: "test://app", mimeType: "text/html;profile=mcp-app", text: "<p>app</p>" }
+        ])
+        assert.deepStrictEqual(yield* read("test://bytes/data"), [
+          { uri: "test://bytes/data", mimeType: "application/octet-stream", blob: bytes }
+        ])
+        assert.deepStrictEqual(yield* read("test://plain"), [{ uri: "test://plain", text: "plain" }])
+        // A full result is the handler's own answer and is returned as is.
+        assert.deepStrictEqual(yield* read("test://result"), [{ uri: "test://result#part", text: "part" }])
       }))
   })
 
@@ -3243,6 +3772,191 @@ describe("McpServer", () => {
   })
 
   describe("stdio", () => {
+    it.effect("should exit successfully when stdin closes after initialization", () =>
+      Effect.gen(function*() {
+        const fixture = yield* makeMcpStdioHarness(McpProtocol.v2025_06_18)
+        yield* fixture.initialize()
+        yield* fixture.close
+        const exit = yield* Fiber.await(fixture.serverFiber)
+        Runtime.defaultTeardown(exit, (code) => assert.strictEqual(code, 0))
+      }))
+
+    it.effect("should answer a malformed line with a parse error and initialize from the same chunk", () =>
+      Effect.gen(function*() {
+        const fixture = yield* makeMcpStdioHarness(McpProtocol.v2025_06_18)
+        const initialize = { jsonrpc: "2.0", id: 1, method: "initialize", params: initializePayload }
+        yield* fixture.sendChunk(`{\n${JSON.stringify(initialize)}\n`)
+        assert.deepStrictEqual(yield* fixture.takeMessage, {
+          jsonrpc: "2.0",
+          id: null,
+          error: { code: -32700, message: "Parse error" }
+        })
+        const response = yield* fixture.takeMessage
+        strictEqual(response.id, 1)
+        assertTrue(response.result !== undefined)
+      }))
+
+    it.effect("should give each layerStdio server its own protocol in one layer graph", () =>
+      Effect.gen(function*() {
+        const encoder = new TextEncoder()
+        const decoder = new TextDecoder()
+        const initialize = (id: number) =>
+          encoder.encode(`${
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id,
+              method: "initialize",
+              params: {
+                protocolVersion: "2025-11-25",
+                capabilities: {},
+                clientInfo: { name: "TestClient", version: "1.0.0" }
+              }
+            })
+          }\n`)
+        const makeStdio = (id: number, stdout: Queue.Queue<string | Uint8Array>) =>
+          Stdio.layerTest({
+            stdin: Stream.make(initialize(id)).pipe(Stream.concat(Stream.never)),
+            stdout: () => Sink.forEach((chunk) => Queue.offer(stdout, chunk))
+          })
+        const server = (name: string) =>
+          McpServer.layerStdio({ name, version: "1.0.0", protocols: [McpProtocol.v2025_11_25] })
+        const read = (stdout: Queue.Queue<string | Uint8Array>) =>
+          Queue.take(stdout).pipe(
+            Effect.map((chunk) => JSON.parse(typeof chunk === "string" ? chunk : decoder.decode(chunk)))
+          )
+
+        const stdoutA = yield* Queue.unbounded<string | Uint8Array>()
+        const stdoutB = yield* Queue.unbounded<string | Uint8Array>()
+        yield* Layer.build(Layer.mergeAll(
+          server("A").pipe(Layer.provide(makeStdio(1, stdoutA))),
+          server("B").pipe(Layer.provide(makeStdio(2, stdoutB)))
+        ))
+
+        const responseA = yield* read(stdoutA)
+        const responseB = yield* read(stdoutB)
+        strictEqual(responseA.id, 1)
+        strictEqual(responseA.result.serverInfo.name, "A")
+        strictEqual(responseB.id, 2)
+        strictEqual(responseB.result.serverInfo.name, "B")
+      }))
+
+    it.effect("should interrupt active tool handlers and exit without remote cancellation when stdin ends with onStdinEnd interrupt", () =>
+      Effect.gen(function*() {
+        const stdin = yield* Queue.unbounded<Uint8Array, Cause.Done>()
+        const output: Array<string> = []
+        const started = yield* Deferred.make<void>()
+        const encoder = new TextEncoder()
+        const decoder = new TextDecoder()
+        let interrupted = false
+        const tools = Toolkit.make(Tool.make("hold", {
+          success: Schema.String,
+          dependencies: [McpSchema.McpServerClient]
+        }))
+        const handlers = tools.toLayer({
+          hold: () =>
+            McpServer.elicit({ message: "Approve", schema: Schema.Struct({ approved: Schema.Boolean }) }).pipe(
+              Effect.as("done"),
+              Effect.orDie,
+              Effect.onInterrupt(() =>
+                Effect.sync(() => {
+                  interrupted = true
+                })
+              )
+            )
+        })
+        const server = yield* Layer.launch(
+          McpServer.layerStdio({
+            name: "TestServer",
+            version: "1.0.0",
+            protocols: [McpProtocol.v2025_06_18],
+            registrations: McpServer.toolkit(tools).pipe(Layer.provide(handlers)),
+            onStdinEnd: "interrupt"
+          }).pipe(Layer.provide(Stdio.layerTest({
+            stdin: Stream.fromQueue(stdin),
+            stdout: () =>
+              Sink.forEach((chunk) => {
+                const line = typeof chunk === "string" ? chunk : decoder.decode(chunk)
+                output.push(line)
+                return line.includes("elicitation/create") ? Deferred.succeed(started, undefined) : Effect.void
+              })
+          })))
+        ).pipe(Effect.forkScoped)
+        const write = (message: unknown) => Queue.offer(stdin, encoder.encode(`${JSON.stringify(message)}\n`))
+
+        yield* write({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "initialize",
+          params: {
+            protocolVersion: "2025-06-18",
+            capabilities: { elicitation: {} },
+            clientInfo: { name: "TestClient", version: "1.0.0" }
+          }
+        })
+        yield* write({ jsonrpc: "2.0", method: "notifications/initialized" })
+        yield* write({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "hold", arguments: {} } })
+        yield* Deferred.await(started)
+        yield* Queue.end(stdin)
+
+        yield* Fiber.await(server)
+        assertTrue(interrupted)
+        // the initialize reply and the pending elicitation, with no notifications/cancelled
+        assert.deepStrictEqual(
+          output.join("").trim().split("\n").map((line) => JSON.parse(line)).map(({ id, method }) => method ?? id),
+          [1, "elicitation/create"]
+        )
+      }))
+
+    it.effect("should finalize interrupted tool handlers without replying when the server is interrupted", () =>
+      Effect.gen(function*() {
+        const stdin = yield* Queue.unbounded<Uint8Array, Cause.Done>()
+        const output: Array<string> = []
+        const started = yield* Deferred.make<void>()
+        const encoder = new TextEncoder()
+        const decoder = new TextDecoder()
+        let finalized = false
+        const tools = Toolkit.make(Tool.make("hold", { success: Schema.String }))
+        const handlers = tools.toLayer({
+          hold: () =>
+            Deferred.succeed(started, undefined).pipe(
+              Effect.andThen(Effect.never),
+              Effect.ensuring(Effect.yieldNow.pipe(Effect.andThen(Effect.sync(() => {
+                finalized = true
+              }))))
+            )
+        })
+        const server = yield* Layer.launch(
+          McpServer.layerStdio({
+            name: "TestServer",
+            version: "1.0.0",
+            protocols: [McpProtocol.v2025_06_18],
+            registrations: McpServer.toolkit(tools).pipe(Layer.provide(handlers))
+          }).pipe(Layer.provide(Stdio.layerTest({
+            stdin: Stream.fromQueue(stdin),
+            stdout: () =>
+              Sink.forEach((chunk) =>
+                Effect.sync(() => {
+                  output.push(typeof chunk === "string" ? chunk : decoder.decode(chunk))
+                })
+              )
+          })))
+        ).pipe(Effect.forkScoped)
+        const write = (message: unknown) => Queue.offer(stdin, encoder.encode(`${JSON.stringify(message)}\n`))
+
+        yield* write({ jsonrpc: "2.0", id: 1, method: "initialize", params: initializePayload })
+        yield* write({ jsonrpc: "2.0", method: "notifications/initialized" })
+        yield* write({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "hold", arguments: {} } })
+        yield* Deferred.await(started)
+
+        yield* Fiber.interrupt(server)
+        assertTrue(finalized)
+        // only the initialize reply; the interrupted call is abandoned
+        assert.deepStrictEqual(
+          output.join("").trim().split("\n").map((line) => JSON.parse(line).id),
+          [1]
+        )
+      }))
+
     it.effect("should deliver stateless request notifications over stdio", () =>
       Effect.gen(function*() {
         const fixture = yield* makeMcpStdioHarness(McpProtocol.v2026_07_28)
@@ -3496,25 +4210,26 @@ describe("McpServer", () => {
     })
     const WeatherToolkit = Toolkit.make(GetWeather)
 
-    // Offers each ended `tools/call` span to `ended`.
-    const makeToolCallTracer = (ended: Queue.Queue<Tracer.NativeSpan>) =>
+    const tracedMethods: ReadonlySet<unknown> = new Set(["tools/call", "prompts/get", "resources/read"])
+
+    const makeRequestTracer = (ended: Queue.Queue<Tracer.NativeSpan>) =>
       Tracer.make({
         span(options) {
           const span = new Tracer.NativeSpan(options)
           const end = span.end.bind(span)
           span.end = (endTime, exit) => {
             end(endTime, exit)
-            if (span.attributes.get("mcp.method.name") === "tools/call") Queue.offerUnsafe(ended, span)
+            if (tracedMethods.has(span.attributes.get("mcp.method.name"))) Queue.offerUnsafe(ended, span)
           }
           return span
         }
       })
 
-    // Returns a function that sends `tools/call` over HTTP and yields its ended MCP span.
     const makeTracedServer = Effect.fnUntraced(function*(recordToolArguments = false) {
       const ended = yield* Queue.unbounded<Tracer.NativeSpan>()
-      const tracer = makeToolCallTracer(ended)
-      const tools = Layer.mergeAll(
+      const tracer = makeRequestTracer(ended)
+      const itemId = McpSchema.param("id", Schema.String)
+      const registrations = Layer.mergeAll(
         McpServer.toolkit(WeatherToolkit).pipe(
           Layer.provideMerge(WeatherToolkit.toLayer({
             get_weather: ({ location }) =>
@@ -3528,21 +4243,36 @@ describe("McpServer", () => {
             annotations: Context.empty(),
             handle: () => Effect.succeed(new McpSchema.CallToolResult({ content: [] }))
           })
-        }))
+        })),
+        McpServer.prompt({
+          name: "greet",
+          content: () => Effect.succeed("hello")
+        }),
+        McpServer.resource({
+          uri: "test://static",
+          name: "static",
+          content: Effect.succeed("ok")
+        }),
+        McpServer.resource`test://items/${itemId}`({
+          name: "item",
+          content: () => Effect.succeed("ok")
+        })
       )
-      const harness = yield* makeHttpHarness(tools.pipe(
+      const harness = yield* makeHttpHarness(registrations.pipe(
         Layer.provideMerge(makeServerLayer({ name: "TracingTest", protocols: [McpProtocol.v2025_06_18] })),
         Layer.provideMerge(Layer.succeed(Tracer.Tracer, tracer)),
         Layer.provideMerge(Layer.succeed(Toolkit.RecordToolArguments, recordToolArguments))
       ))
       const headers = yield* initializeHttpSession(harness, McpProtocol.v2025_06_18)
-      const callTool = Effect.fnUntraced(function*(params: Record<string, unknown>) {
+      let nextId = 1
+      const send = Effect.fnUntraced(function*(method: string, params: Record<string, unknown>) {
         yield* readMcpHttpResponse(
-          yield* harness.post({ jsonrpc: "2.0", id: 1, method: "tools/call", params }, headers)
+          yield* harness.post({ jsonrpc: "2.0", id: nextId++, method, params }, headers)
         )
         return yield* Queue.take(ended)
       })
-      return { headers, callTool }
+      const callTool = (params: Record<string, unknown>) => send("tools/call", params)
+      return { headers, callTool, send }
     })
 
     it.effect("names tool call spans after the tool and does not record arguments by default", () =>
@@ -3568,6 +4298,33 @@ describe("McpServer", () => {
         // `echo` is registered with `addTool`, so `Toolkit.handle` cannot record the arguments for McpServer.
         const span = yield* callTool({ name: "echo", arguments: { text: "hi" } })
         assert.strictEqual(span.attributes.get("gen_ai.tool.call.arguments"), "{\"text\":\"hi\"}")
+      }))
+
+    it.effect("records target telemetry only for registered tools, prompts, and static resources", () =>
+      Effect.gen(function*() {
+        const { callTool, send } = yield* makeTracedServer(true)
+
+        const missingTool = yield* callTool({ name: "not_registered", arguments: { secret: "value" } })
+        assert.strictEqual(missingTool.name, "tools/call")
+        assert.strictEqual(missingTool.attributes.get("gen_ai.operation.name"), "execute_tool")
+        assert.isFalse(missingTool.attributes.has("gen_ai.tool.name"))
+        assert.isFalse(missingTool.attributes.has("gen_ai.tool.call.arguments"))
+
+        const registeredPrompt = yield* send("prompts/get", { name: "greet" })
+        assert.strictEqual(registeredPrompt.name, "prompts/get greet")
+        assert.strictEqual(registeredPrompt.attributes.get("gen_ai.prompt.name"), "greet")
+
+        const missingPrompt = yield* send("prompts/get", { name: "missing_prompt" })
+        assert.strictEqual(missingPrompt.name, "prompts/get")
+        assert.isFalse(missingPrompt.attributes.has("gen_ai.prompt.name"))
+
+        const staticResource = yield* send("resources/read", { uri: "test://static" })
+        assert.strictEqual(staticResource.name, "resources/read")
+        assert.strictEqual(staticResource.attributes.get("mcp.resource.uri"), "test://static")
+
+        const templateResource = yield* send("resources/read", { uri: "test://items/secret-id" })
+        assert.strictEqual(templateResource.name, "resources/read")
+        assert.isFalse(templateResource.attributes.has("mcp.resource.uri"))
       }))
 
     // https://github.com/modelcontextprotocol/modelcontextprotocol/pull/414
@@ -3629,7 +4386,7 @@ describe("McpServer", () => {
         )
         const write = yield* Deferred.await(ready)
         const send = (message: RpcMessage.FromClientEncoded) =>
-          write(1, message).pipe(Effect.provideService(Tracer.Tracer, makeToolCallTracer(ended)))
+          write(1, message).pipe(Effect.provideService(Tracer.Tracer, makeRequestTracer(ended)))
         const clientInfo = { name: "client", version: "1.0.0" }
         const payload = { protocolVersion: "2025-03-26", capabilities: {}, clientInfo }
         yield* send({ _tag: "Request", id: "0", tag: "initialize", payload, headers: [] })
@@ -3647,6 +4404,159 @@ describe("McpServer", () => {
         assert.strictEqual(span.status._tag === "Ended" && span.status.exit._tag, "Failure")
         assert.strictEqual(span.attributes.get("rpc.status_code"), "-32603")
         assert.strictEqual(span.attributes.get("error.type"), "-32603")
+      }))
+  })
+
+  describe("toolSource", () => {
+    const descriptor = (name: string) => new McpSchema.Tool({ name, inputSchema: { type: "object" } })
+    const textResult = (text: string) => new McpSchema.CallToolResult({ content: [{ type: "text", text }] })
+    const listedNames = (message: { readonly result?: unknown }) =>
+      (message.result as { readonly tools: ReadonlyArray<{ readonly name: string }> }).tools.map((tool) => tool.name)
+    const callText = (message: { readonly result?: unknown }) =>
+      (message.result as { readonly content: ReadonlyArray<{ readonly text: string }> }).content[0].text
+
+    it.effect("applies static precedence, owns routing, and per-request listing", () =>
+      Effect.gen(function*() {
+        const StaticVisible = Toolkit.make(Tool.make("Search", { success: Schema.String }))
+        const StaticHidden = Toolkit.make(Tool.make("HiddenStatic", { success: Schema.String }))
+        let dynamicNames = ["Search", "HiddenStatic", "Deploy", "Status", "Deploy"]
+        let duringList: Effect.Effect<void> = Effect.void
+        const failureCodes: Array<number> = []
+        const Observe = McpServer.middleware()((effect) =>
+          Effect.tapError(effect, (error) => Effect.sync(() => failureCodes.push(error.code)))
+        )
+        const registrations = Layer.mergeAll(
+          McpServer.toolkit(StaticVisible).pipe(
+            Layer.provide(StaticVisible.toLayer({ Search: () => Effect.succeed("static") }))
+          ),
+          McpServer.toolkit(StaticHidden).pipe(
+            Layer.provide(McpServer.visibility(() => Effect.succeed(false)).layer),
+            Layer.provide(StaticHidden.toLayer({ HiddenStatic: () => Effect.succeed("hidden") }))
+          ),
+          Layer.effectDiscard(McpServer.registerToolSource({
+            owns: (name) => name !== "Logs",
+            list: Effect.suspend(() => Effect.as(duringList, dynamicNames.map(descriptor))),
+            call: (name, args) =>
+              name === "Unknown"
+                ? Effect.fail(new Cause.NoSuchElementError())
+                : Effect.succeed(textResult(`first:${name}:${JSON.stringify(args)}`))
+          })).pipe(Layer.provide(Observe.layer)),
+          McpServer.toolSource({
+            list: Effect.succeed(["Status", "Logs"].map(descriptor)),
+            call: (name, args) => Effect.succeed(textResult(`second:${name}:${JSON.stringify(args)}`))
+          })
+        )
+        const harness = yield* makeMcpStdioHarness(McpProtocol.v2025_11_25, [McpProtocol.v2025_11_25], registrations)
+        yield* harness.initialize()
+
+        // Direct calls work without a prior list; static and hidden static never fall through.
+        assert.strictEqual(
+          callText(yield* harness.sendRequest("tools/call", { name: "Search", arguments: {} })),
+          "static"
+        )
+        assert.deepStrictEqual(
+          (yield* harness.sendRequest("tools/call", { name: "HiddenStatic", arguments: {} })).error,
+          { code: -32602, message: "Tool 'HiddenStatic' not found" }
+        )
+        assert.strictEqual(
+          callText(yield* harness.sendRequest("tools/call", { name: "Status", arguments: { id: 1 } })),
+          "first:Status:{\"id\":1}"
+        )
+        assert.strictEqual(
+          callText(yield* harness.sendRequest("tools/call", { name: "Logs", arguments: { id: 2 } })),
+          "second:Logs:{\"id\":2}"
+        )
+        // NoSuchElementError maps to ToolNotFound without falling through to later sources,
+        // and reaches middleware as an MCP error.
+        assert.deepStrictEqual(
+          (yield* harness.sendRequest("tools/call", { name: "Unknown", arguments: {} })).error,
+          { code: -32602, message: "Tool 'Unknown' not found" }
+        )
+        assert.deepStrictEqual(failureCodes, [-32602])
+
+        assert.deepStrictEqual(listedNames(yield* harness.sendRequest("tools/list")), [
+          "Search",
+          "Deploy",
+          "Status",
+          "Logs"
+        ])
+        dynamicNames = ["Deploy", "Extra"]
+        assert.deepStrictEqual(listedNames(yield* harness.sendRequest("tools/list")), [
+          "Search",
+          "Deploy",
+          "Extra",
+          "Logs"
+        ])
+        // A tool registered during discovery does not shadow the source in that response.
+        duringList = harness.server.addTool({
+          tool: descriptor("Extra"),
+          annotations: Context.empty(),
+          handle: () => Effect.succeed(textResult("static"))
+        })
+        assert.deepStrictEqual(listedNames(yield* harness.sendRequest("tools/list")), [
+          "Search",
+          "Deploy",
+          "Extra",
+          "Logs"
+        ])
+      }))
+
+    it.effect("advertises tools capability, runs middleware and allowlist visibility, and maps errors", () =>
+      Effect.gen(function*() {
+        class CurrentUser extends Context.Service<CurrentUser, string>()("test/ToolSource/CurrentUser") {}
+        const state = { user: "guest", failList: false }
+        const Auth = McpServer.middleware<{ provides: CurrentUser }>()((effect) =>
+          Effect.provideService(effect, CurrentUser, state.user)
+        )
+        const AllowList = McpServer.visibility(({ target }) =>
+          Effect.map(CurrentUser, (user) => user === "admin" || target === "Deploy")
+        )
+        const registrations = McpServer.toolSource({
+          list: Effect.flatMap(CurrentUser, () =>
+            state.failList
+              ? Effect.fail(new McpSchema.InternalError({ message: "Upstream unavailable" }))
+              : Effect.succeed(["Deploy", "AdminReset"].map(descriptor))),
+          call: Effect.fnUntraced(function*(name) {
+            if (name === "Invalid") {
+              return yield* new McpSchema.InvalidParams({ message: "Missing id" })
+            }
+            if (name === "Broken") {
+              return yield* new McpSchema.InternalError({ message: "Upstream failed" })
+            }
+            return textResult(`${yield* CurrentUser}:${name}`)
+          })
+        }).pipe(Layer.provide(AllowList.combine(Auth).layer))
+
+        const harness = yield* makeMcpStdioHarness(McpProtocol.v2025_11_25, [McpProtocol.v2025_11_25], registrations)
+        const initialized = yield* harness.initialize()
+        assert.deepStrictEqual((initialized.result as any).capabilities.tools, { listChanged: true })
+
+        assert.deepStrictEqual(listedNames(yield* harness.sendRequest("tools/list")), ["Deploy"])
+        assert.deepStrictEqual(
+          (yield* harness.sendRequest("tools/call", { name: "AdminReset", arguments: {} })).error,
+          { code: -32602, message: "Tool 'AdminReset' not found" }
+        )
+
+        state.user = "admin"
+        assert.deepStrictEqual(listedNames(yield* harness.sendRequest("tools/list")), ["Deploy", "AdminReset"])
+        assert.strictEqual(
+          callText(yield* harness.sendRequest("tools/call", { name: "AdminReset", arguments: {} })),
+          "admin:AdminReset"
+        )
+        assert.deepStrictEqual(
+          (yield* harness.sendRequest("tools/call", { name: "Invalid", arguments: {} })).result,
+          { content: [{ type: "text", text: "Missing id" }], isError: true }
+        )
+        assert.deepStrictEqual(
+          (yield* harness.sendRequest("tools/call", { name: "Broken", arguments: {} })).result,
+          { content: [{ type: "text", text: "Upstream failed" }], isError: true }
+        )
+
+        state.failList = true
+        assert.deepInclude(
+          (yield* harness.sendRequest("tools/list")).error,
+          { code: -32603, message: "Upstream unavailable" }
+        )
       }))
   })
 })

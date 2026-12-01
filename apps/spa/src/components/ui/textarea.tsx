@@ -7,7 +7,7 @@ import {
 import { cx } from "@/utils/primitive"
 
 export interface TextAreaProps extends TextAreaPrimitiveProps {
-  ref?: React.Ref<HTMLTextAreaElement>
+  ref?: React.Ref<HTMLTextAreaElement> | undefined
 }
 export function Textarea({ className, ref, ...props }: TextAreaProps) {
   return (

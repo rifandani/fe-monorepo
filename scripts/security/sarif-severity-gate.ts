@@ -67,7 +67,7 @@ interface Blocker {
   ruleId: string;
   severity: number;
   message: string;
-  file?: string;
+  file?: string | undefined;
 }
 
 const [arg] = process.argv.slice(2);

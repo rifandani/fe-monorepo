@@ -24,7 +24,7 @@ const attempt = <A>(
     catch: (cause) =>
       new KeyValueStore.KeyValueStoreError({
         method,
-        key,
+        ...(key !== undefined && { key }),
         message: `MMKV ${method} failed${key === undefined || key === "" ? "" : ` for key ${key}`}`,
         cause,
       }),

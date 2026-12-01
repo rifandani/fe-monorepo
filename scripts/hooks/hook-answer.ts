@@ -13,7 +13,7 @@ const decodePayload = Schema.decodeUnknownOption(
   Schema.fromJsonString(Payload)
 );
 
-export interface HookAnswer {
+interface HookAnswer {
   readonly exitCode: number;
   readonly stderr: string;
   readonly stdout: string;
