@@ -12,6 +12,9 @@ import {
   METRICS_METER_WEB_VITALS_TTFB,
 } from "@/shared/constants/global";
 
+import "./telemetry-delivery";
+import "./web-vitals";
+
 type OnMetric = (callback: (metric: WebVitalsMetric) => void) => void;
 
 const harness = vi.hoisted(() => ({

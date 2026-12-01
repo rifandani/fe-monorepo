@@ -47,7 +47,11 @@ const choiceBoxStyles = tv({
   ],
 })
 
-const ChoiceBoxContext = createContext<{ columns?: number; gap?: number; isReadOnly?: boolean }>({})
+const ChoiceBoxContext = createContext<{
+  columns?: number | undefined
+  gap?: number | undefined
+  isReadOnly?: boolean | undefined
+}>({})
 
 const useChoiceBoxContext = () => use(ChoiceBoxContext)
 
@@ -126,7 +130,8 @@ const choiceBoxItemStyles = tv({
 })
 
 export interface ChoiceBoxItemProps
-  extends GridListItemProps, VariantProps<typeof choiceBoxItemStyles> {
+  extends GridListItemProps,
+    Omit<VariantProps<typeof choiceBoxItemStyles>, "isDisabled"> {
   label?: string
   description?: string
 }
@@ -142,7 +147,7 @@ export function ChoiceBoxItem({
   const { columns, isReadOnly } = useChoiceBoxContext()
   return (
     <GridListItem
-      textValue={textValue}
+      {...(textValue !== undefined && { textValue })}
       data-readonly={isReadOnly}
       data-slot="choice-box-item"
       {...props}
@@ -194,7 +199,7 @@ export function ChoiceBoxItem({
 }
 
 export interface ChoiceBoxLabelProps extends TextProps {
-  ref?: React.Ref<HTMLDivElement>
+  ref?: React.Ref<HTMLDivElement> | undefined
 }
 
 export function ChoiceBoxLabel({ className, ref, ...props }: ChoiceBoxLabelProps) {

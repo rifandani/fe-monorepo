@@ -129,8 +129,10 @@ export function RadialBarChart({
                 typeof legend === "boolean"
                   ? (contentProps) => (
                       <ChartLegendContent
-                        align={contentProps.align}
-                        verticalAlign={contentProps.verticalAlign}
+                        {...(contentProps.align && { align: contentProps.align })}
+                        {...(contentProps.verticalAlign && {
+                          verticalAlign: contentProps.verticalAlign,
+                        })}
                         payload={legendPayload}
                       />
                     )
@@ -155,7 +157,7 @@ export function RadialBarChart({
                 key={item.dataKey}
                 dataKey={item.dataKey}
                 name={item.name ?? item.dataKey}
-                fill={fill}
+                {...(fill !== undefined && { fill })}
                 fillOpacity={isDimmed ? 0.12 : fillOpacity}
                 {...radialBarProps}
               />

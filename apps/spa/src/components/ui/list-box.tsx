@@ -42,7 +42,7 @@ export function ListBoxItem<T extends object>({
   const textValue = typeof children === "string" ? children : undefined
   return (
     <ListBoxItemPrimitive
-      textValue={textValue}
+      {...(textValue !== undefined && { textValue })}
       className={composeRenderProps(className, (className, renderProps) =>
         dropdownItemStyles({
           ...renderProps,

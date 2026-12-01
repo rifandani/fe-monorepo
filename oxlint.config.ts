@@ -8,7 +8,7 @@ import react from "ultracite/oxlint/react";
 import tanstack from "ultracite/oxlint/tanstack";
 import tanstackJsPlugins from "ultracite/oxlint/tanstack/js-plugins";
 
-const presets = [
+const presets: OxlintConfig[] = [
   core,
   antiSlop,
   selectJsPlugins(["react-doctor"]),
@@ -42,6 +42,20 @@ const rules: OxlintConfig["rules"] = {
   "landmines/no-test-doubles": "warn",
   "landmines/no-unowned-task": "error",
   "landmines/no-unsignaled-poll": "error",
+  "landmines-upstream/no-clipboard-read-text": "error",
+  "landmines-upstream/no-cold-import-in-test": "error",
+  "landmines-upstream/no-cold-start-in-test": "error",
+  "landmines-upstream/no-conditional-expect": "error",
+  "landmines-upstream/no-elapsed-time-bound": "error",
+  "landmines-upstream/no-imported-mutation": "error",
+  "landmines-upstream/no-parameter-branch": "error",
+  "landmines-upstream/no-project-max-workers": "error",
+  "landmines-upstream/no-self-container-query": "error",
+  "landmines-upstream/no-shared-signal": "error",
+  "landmines-upstream/no-silent-catch": "error",
+  "landmines-upstream/no-stale-render-assertion": "error",
+  "landmines-upstream/no-styling-class-assertion": "error",
+  "landmines-upstream/strict-msw": "error",
   "sort-keys": "off",
   "no-inline-comments": "off",
   "no-nested-ternary": "off",
@@ -162,6 +176,7 @@ export default defineConfig({
       specifier: "./tools/lint/anti-slop-effect/index.ts",
     },
     { name: "landmines", specifier: "./tools/lint/landmines/index.ts" },
+    { name: "landmines-upstream", specifier: "@interfere/landmines" },
   ],
   rules,
   overrides: [

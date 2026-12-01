@@ -1,6 +1,6 @@
 import { flow, Predicate, Result, Schema, SchemaIssue } from "effect";
 
-export type SeverityBand = "low" | "moderate" | "high" | "critical";
+type SeverityBand = "low" | "moderate" | "high" | "critical";
 
 export const LEVEL_RANK = {
   low: 1,
@@ -90,7 +90,7 @@ const OsvDocumentSchema = Schema.Struct({
 
 export type OsvDocument = typeof OsvDocumentSchema.Type;
 
-export interface Finding {
+interface Finding {
   id: string;
   package: string;
   version: string;
@@ -98,7 +98,7 @@ export interface Finding {
   summary: string;
 }
 
-export type Decoded<T> =
+type Decoded<T> =
   | { readonly ok: true; readonly value: T }
   | { readonly ok: false; readonly error: string };
 
@@ -213,7 +213,7 @@ export const readScannerOutput = (
   return decoded;
 };
 
-export interface AllowlistCheck {
+interface AllowlistCheck {
   active: AllowEntry[];
   errors: string[];
 }

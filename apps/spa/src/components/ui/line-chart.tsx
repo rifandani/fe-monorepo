@@ -80,7 +80,7 @@ export function LineChart({
             right: 0,
             top: 5,
           }}
-          stackOffset={type === "percent" ? "expand" : undefined}
+          {...(type === "percent" && { stackOffset: "expand" as const })}
           {...chartProps}
         >
           {!hideGridLines && <CartesianGrid strokeDasharray="4 4" />}

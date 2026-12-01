@@ -13,7 +13,7 @@ export interface FileTriggerProps
   extends FileTriggerPrimitiveProps, VariantProps<typeof buttonStyles> {
   isDisabled?: boolean
   isPending?: boolean
-  ref?: React.RefObject<HTMLInputElement>
+  ref?: React.RefObject<HTMLInputElement> | undefined
   className?: string
 }
 
@@ -29,7 +29,7 @@ export function FileTrigger({
     <FileTriggerPrimitive ref={ref} {...props}>
       <Button
         className={className}
-        isDisabled={props.isDisabled}
+        {...(props.isDisabled !== undefined && { isDisabled: props.isDisabled })}
         intent={intent}
         size={size}
         isCircle={isCircle}

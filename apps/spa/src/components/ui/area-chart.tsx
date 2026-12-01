@@ -116,7 +116,7 @@ export function AreaChart({
             right: 0,
             top: 5,
           }}
-          stackOffset={type === "percent" ? "expand" : undefined}
+          {...(type === "percent" && { stackOffset: "expand" as const })}
           {...chartProps}
         >
           {!hideGridLines && <CartesianGrid {...cartesianGridProps} strokeDasharray="3 3" />}
@@ -149,11 +149,13 @@ export function AreaChart({
                     {...{
                       hideIndicator: tooltipProps?.hideIndicator,
                       hideLabel: tooltipProps?.hideLabel,
-                      cursor: tooltipProps?.cursor,
+                      ...(tooltipProps?.cursor !== undefined && { cursor: tooltipProps.cursor }),
                       indicator: tooltipProps?.indicator,
                       labelSeparator: tooltipProps?.labelSeparator,
-                      formatter: tooltipProps?.formatter,
-                      labelFormatter: tooltipProps?.labelFormatter,
+                      ...(tooltipProps?.formatter && { formatter: tooltipProps.formatter }),
+                      ...(tooltipProps?.labelFormatter && {
+                        labelFormatter: tooltipProps.labelFormatter,
+                      }),
                     }}
                     accessibilityLayer
                   />
@@ -192,7 +194,7 @@ export function AreaChart({
                       strokeLinecap="round"
                       isAnimationActive={true}
                       connectNulls={connectNulls}
-                      stackId={stacked ? "stack" : undefined}
+                      {...(stacked && { stackId: "stack" })}
                       fill={`url(#${categoryId})`}
                       {...areaProps}
                     />

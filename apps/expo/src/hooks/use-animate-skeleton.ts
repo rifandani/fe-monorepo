@@ -25,12 +25,13 @@ export const useSkeletonAnimation = ({
   }));
 
   useEffect(() => {
+    // oxlint-disable-next-line react/immutability -- a Reanimated shared value is mutable by design; writing .value starts the animation
     shared.value = withRepeat(
       withTiming(1, { duration: speed }),
       Infinity,
       true
     );
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the animation starts once, on mount
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- the animation starts once, on mount
   }, []);
 
   return animatedStyle;

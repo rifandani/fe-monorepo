@@ -19,7 +19,7 @@ function resolveIdentifier(
   return null;
 }
 
-export type EffectModule = "Context" | "Effect" | "Layer" | "ManagedRuntime";
+type EffectModule = "Context" | "Effect" | "Layer" | "ManagedRuntime";
 
 const effectModules: ReadonlySet<string> = new Set<EffectModule>([
   "Context",
@@ -164,7 +164,7 @@ export function moduleCallName(
     : null;
 }
 
-export interface ServiceClass {
+interface ServiceClass {
   readonly node: ESTree.Class;
   readonly name: string | null;
   readonly options: ESTree.ObjectExpression | null;

@@ -44,7 +44,8 @@ const tooltipStyles = tv({
 export const TooltipTrigger = TooltipTriggerPrimitive
 
 export interface TooltipProps
-  extends Omit<TooltipPrimitiveProps, "children">, VariantProps<typeof tooltipStyles> {
+  extends Omit<TooltipPrimitiveProps, "children">,
+    Omit<VariantProps<typeof tooltipStyles>, "isEntering" | "isExiting"> {
   arrow?: boolean
   children?: React.ReactNode
 }

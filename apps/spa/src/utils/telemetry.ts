@@ -4,7 +4,7 @@ type ErrorAttributeValue = boolean | null | number | string | undefined;
 
 export interface ReportedError {
   message: string;
-  stack?: string;
+  stack?: string | undefined;
   [key: string]: ErrorAttributeValue;
 }
 

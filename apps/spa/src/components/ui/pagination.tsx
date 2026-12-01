@@ -59,8 +59,8 @@ export function PaginationItem({
     <li>
       <Link
         data-slot="pagination-item"
-        href={isCurrent ? undefined : props.href}
-        aria-current={isCurrent ? "page" : undefined}
+        {...(!isCurrent && props.href !== undefined && { href: props.href })}
+        {...(isCurrent && { "aria-current": "page" as const })}
         className={buttonStyles({
           size: size,
           isCircle: isCircle,

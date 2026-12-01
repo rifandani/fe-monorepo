@@ -93,7 +93,7 @@ const ModalContent = ({
           className
         )}
       >
-        <Dialog role={role} aria-label={props["aria-label"] ?? undefined}>
+        <Dialog role={role} {...(props["aria-label"] !== undefined && { "aria-label": props["aria-label"] })}>
           {(values) => (
             <>
               {typeof children === "function" ? children(values) : children}

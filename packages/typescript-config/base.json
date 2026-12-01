@@ -13,6 +13,7 @@
     "module": "esnext",
     "moduleDetection": "force",
     "moduleResolution": "nodenext",
+    "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,

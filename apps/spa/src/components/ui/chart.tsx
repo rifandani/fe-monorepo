@@ -326,12 +326,12 @@ export function XAxis({
     <XAxisPrimitive
       className={cn("text-muted-foreground text-xs **:[text]:fill-muted-foreground", className)}
       interval={displayEdgeLabelsOnly ? "preserveStartEnd" : intervalType}
-      tick={tick}
-      ticks={ticks}
+      {...(tick && { tick })}
+      {...(ticks && { ticks })}
       tickLine={false}
       axisLine={false}
       minTickGap={minTickGap}
-      dataKey={layout === "horizontal" ? dataKey : undefined}
+      {...(layout === "horizontal" && dataKey !== undefined && { dataKey })}
       {...props}
     />
   )
@@ -362,9 +362,9 @@ export function YAxis({
       width={width ?? (layout === "horizontal" ? 48 : 80)}
       domain={domain}
       tick={tick}
-      dataKey={layout === "horizontal" ? undefined : dataKey}
+      {...(layout !== "horizontal" && dataKey !== undefined && { dataKey })}
       type={type ?? (layout === "horizontal" ? "number" : "category")}
-      interval={layout === "horizontal" ? undefined : "equidistantPreserveStart"}
+      {...(layout !== "horizontal" && { interval: "equidistantPreserveStart" as const })}
       axisLine={false}
       tickLine={false}
       {...props}
@@ -401,12 +401,12 @@ export function ChartTooltipContent<TValue extends ValueType, TName extends Name
   ref,
 }: TooltipContentProps<TValue, TName> &
   React.ComponentProps<"div"> & {
-    hideLabel?: boolean
-    labelSeparator?: boolean
-    hideIndicator?: boolean
-    indicator?: "line" | "dot" | "dashed"
-    nameKey?: string
-    labelKey?: string
+    hideLabel?: boolean | undefined
+    labelSeparator?: boolean | undefined
+    hideIndicator?: boolean | undefined
+    indicator?: "line" | "dot" | "dashed" | undefined
+    nameKey?: string | undefined
+    labelKey?: string | undefined
   }) {
   const { config } = useChart()
 
@@ -536,7 +536,7 @@ export type ChartLegendContentProps = ToggleButtonGroupProps &
     payload?: ReadonlyArray<LegendPayload>
     hideIcon?: boolean
     nameKey?: string
-    ref?: React.Ref<any>
+    ref?: React.Ref<any> | undefined
   }
 
 export function ChartLegendContent({

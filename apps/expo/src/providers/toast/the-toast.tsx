@@ -30,6 +30,17 @@ const ToastMessage = ({ message }: { message: string | undefined }) => {
   return <Toast.Description>{message}</Toast.Description>;
 };
 
+const toastTiming = ({
+  duration,
+  viewportName,
+}: {
+  duration?: number | undefined;
+  viewportName?: string | undefined;
+}) => ({
+  ...(duration !== undefined && { duration }),
+  ...(viewportName !== undefined && { viewportName }),
+});
+
 export const TheToast = () => {
   const currentToast = useToastState();
 
@@ -43,8 +54,7 @@ export const TheToast = () => {
     <Toast
       theme={themeMapper[preset]}
       key={currentToast.id}
-      duration={currentToast.duration}
-      viewportName={currentToast.viewportName}
+      {...toastTiming(currentToast)}
       enterStyle={{ opacity: 0, scale: 0.25, y: 25 }}
       exitStyle={{ opacity: 0, scale: 0.5, y: 25 }}
       opacity={1}

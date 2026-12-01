@@ -90,8 +90,11 @@ export const buttonStyles = tv({
   },
 })
 
-export interface ButtonProps extends ButtonPrimitiveProps, VariantProps<typeof buttonStyles> {
-  ref?: React.Ref<HTMLButtonElement>
+export interface ButtonProps
+  extends Omit<ButtonPrimitiveProps, "className">,
+    VariantProps<typeof buttonStyles> {
+  className?: ButtonPrimitiveProps["className"] | undefined
+  ref?: React.Ref<HTMLButtonElement> | undefined
 }
 
 export function Button({ className, intent, size, isCircle, ref, ...props }: ButtonProps) {

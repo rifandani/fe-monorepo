@@ -93,7 +93,7 @@ const EditProfileSection = () => {
     <XStack mb="$3" height="$10" gap="$5">
       <Image
         testID="profile-image"
-        source={image}
+        source={image ?? null}
         placeholder={{ blurhash: BLURHASH }}
         transition={1000}
         contentFit="fill"

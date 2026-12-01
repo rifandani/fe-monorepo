@@ -95,10 +95,10 @@ export function BarChart({
             top: 5,
           }}
           layout={layout === "radial" ? "horizontal" : layout}
-          barGap={barGap}
-          barSize={barSize}
+          {...(barGap !== undefined && { barGap })}
+          {...(barSize !== undefined && { barSize })}
           barCategoryGap={barCategoryGap}
-          stackOffset={type === "percent" ? "expand" : stacked ? "sign" : undefined}
+          {...(stacked && { stackOffset: type === "percent" ? ("expand" as const) : ("sign" as const) })}
           {...chartProps}
         >
           {!hideGridLines && <CartesianGrid strokeDasharray="4 4" {...cartesianGridProps} />}
@@ -137,6 +137,7 @@ export function BarChart({
                 const color = getColorValue(values.color || categoryColors.get(category))
                 const strokeOpacity = selectedLegend && selectedLegend !== category ? 0.2 : 0
                 const fillOpacity = selectedLegend && selectedLegend !== category ? 0.1 : 1
+                const radius = barRadius ?? defaultBarRadius
 
                 return (
                   <Bar
@@ -145,7 +146,7 @@ export function BarChart({
                     dataKey={category}
                     stroke={color}
                     strokeWidth={1}
-                    stackId={stacked ? "stack" : undefined}
+                    {...(stacked && { stackId: "stack" })}
                     onClick={(_item, _number, event) => {
                       event.stopPropagation()
 
@@ -153,7 +154,7 @@ export function BarChart({
                         onLegendSelect(category)
                       })
                     }}
-                    radius={barRadius ?? defaultBarRadius}
+                    {...(radius !== undefined && { radius })}
                     strokeOpacity={strokeOpacity}
                     fillOpacity={fillOpacity}
                     fill={color}

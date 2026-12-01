@@ -60,7 +60,7 @@ export function Menu<T extends object>({ className, placement, popover, ...props
   return (
     <Popover
       className={cx("min-w-32 *:data-[slot=popover-inner]:overflow-hidden", popover?.className)}
-      placement={placement}
+      {...(placement !== undefined && { placement })}
       {...popover}
     >
       <MenuPrimitive data-slot="menu-content" className={menuStyles({ className })} {...props} />
@@ -69,7 +69,8 @@ export function Menu<T extends object>({ className, placement, popover, ...props
 }
 
 export interface MenuItemProps
-  extends MenuItemPrimitiveProps, VariantProps<typeof dropdownItemStyles> {}
+  extends MenuItemPrimitiveProps,
+    Omit<VariantProps<typeof dropdownItemStyles>, "isDisabled"> {}
 
 export function MenuItem({ className, intent, children, ...props }: MenuItemProps) {
   const textValue = props.textValue || (typeof children === "string" ? children : undefined)
@@ -92,7 +93,7 @@ export function MenuItem({ className, intent, children, ...props }: MenuItemProp
             : className,
         })
       )}
-      textValue={textValue}
+      {...(textValue !== undefined && { textValue })}
       {...props}
     >
       {(values) => (
@@ -138,7 +139,7 @@ export function MenuHeader({ className, separator = false, ...props }: MenuHeade
 const { section, header } = dropdownSectionStyles()
 
 export interface MenuSectionProps<T> extends MenuSectionPrimitiveProps<T> {
-  ref?: React.Ref<HTMLDivElement>
+  ref?: React.Ref<HTMLDivElement> | undefined
   label?: string
 }
 
@@ -156,7 +157,7 @@ export function MenuSection<T extends object>({
       {...props}
     >
       {"label" in props && <Header className={header()}>{props.label}</Header>}
-      <Collection items={props.items}>{children}</Collection>
+      <Collection {...(props.items !== undefined && { items: props.items })}>{children}</Collection>
     </MenuSectionPrimitive>
   )
 }

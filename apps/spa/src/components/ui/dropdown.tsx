@@ -34,7 +34,7 @@ export function DropdownSection<T extends object>({
   return (
     <ListBoxSection className={section({ className })}>
       {"title" in props && <Header className={header()}>{props.title}</Header>}
-      <Collection items={props.items}>{children}</Collection>
+      <Collection {...(props.items !== undefined && { items: props.items })}>{children}</Collection>
     </ListBoxSection>
   )
 }
@@ -108,7 +108,7 @@ export function DropdownItem({ className, children, intent, ...props }: Dropdown
   const textValue = typeof children === "string" ? children : undefined
   return (
     <ListBoxItemPrimitive
-      textValue={textValue}
+      {...(textValue !== undefined && { textValue })}
       className={composeRenderProps(className, (className, renderProps) =>
         dropdownItemStyles({ ...renderProps, intent, className })
       )}

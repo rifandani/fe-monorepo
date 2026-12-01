@@ -84,8 +84,10 @@ export function Dialog({
           )}
         >
           <PrimitiveDialog
-            aria-label={props["aria-label"] ?? undefined}
-            aria-labelledby={props["aria-labelledby"]}
+            {...(props["aria-label"] !== undefined && { "aria-label": props["aria-label"] })}
+            {...(props["aria-labelledby"] !== undefined && {
+              "aria-labelledby": props["aria-labelledby"],
+            })}
             data-slot="dialog"
             role={role}
             className={cn(

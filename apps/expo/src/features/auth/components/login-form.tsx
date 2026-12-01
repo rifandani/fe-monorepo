@@ -71,7 +71,7 @@ const LoginTextField = ({
     <Controller
       name={name}
       control={control}
-      rules={rules}
+      {...(rules && { rules })}
       render={({
         field: { onChange, onBlur, value },
         fieldState: { error },

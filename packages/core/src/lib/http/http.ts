@@ -28,8 +28,8 @@ export interface HttpAuthConfig {
 
 export interface HttpConfig {
   baseUrl: string;
-  auth?: HttpAuthConfig;
-  timeout?: Duration.Input;
+  auth?: HttpAuthConfig | undefined;
+  timeout?: Duration.Input | undefined;
 }
 
 export type HttpError =

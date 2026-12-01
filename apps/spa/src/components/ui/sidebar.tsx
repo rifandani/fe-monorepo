@@ -433,7 +433,7 @@ export function SidebarItem({
     <Link
       ref={ref}
       data-slot="sidebar-item"
-      aria-current={isCurrent ? "page" : undefined}
+      {...(isCurrent && { "aria-current": "page" as const })}
       className={composeRenderProps(
         className,
         (className, { isFocusVisible, isPressed, isHovered, isDisabled }) =>
@@ -515,7 +515,7 @@ export function SidebarBadge({ className, ...props }: React.ComponentProps<"span
 }
 
 export interface SidebarLinkProps extends LinkProps {
-  ref?: React.RefObject<HTMLAnchorElement>
+  ref?: React.RefObject<HTMLAnchorElement> | undefined
 }
 
 export function SidebarLink({ className, ref, ...props }: SidebarLinkProps) {
@@ -572,7 +572,7 @@ export function SidebarDisclosureGroup({
 }
 
 export interface SidebarDisclosureProps extends DisclosureProps {
-  ref?: React.Ref<HTMLDivElement>
+  ref?: React.Ref<HTMLDivElement> | undefined
 }
 
 export function SidebarDisclosure({ className, ref, ...props }: SidebarDisclosureProps) {
@@ -588,7 +588,7 @@ export function SidebarDisclosure({ className, ref, ...props }: SidebarDisclosur
 }
 
 export interface SidebarDisclosureTriggerProps extends ButtonProps {
-  ref?: React.Ref<HTMLButtonElement>
+  ref?: React.Ref<HTMLButtonElement> | undefined
 }
 
 export function SidebarDisclosureTrigger({

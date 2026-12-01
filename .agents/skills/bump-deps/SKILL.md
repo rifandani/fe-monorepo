@@ -15,6 +15,7 @@ Pull each vendored upstream **first**: `git subtree pull` commits, so it needs t
 | prefix | remote | branch |
 | --- | --- | --- |
 | `repos/effect` | `https://github.com/Effect-TS/effect.git` | `main` |
+| `repos/xstate` | `https://github.com/statelyai/xstate.git` | `next` |
 
 ```bash
 git subtree pull --prefix=<prefix> <remote> <branch> --squash
@@ -34,9 +35,31 @@ For an imported skill missing from the lock, verify its upstream from metadata o
 
 Run `bun bump:deps`, then `bun i`, then `bun bump:skills`.
 
+### Impeccable per-agent copies
+
+Only `impeccable` works this way. Upstream `pbakaus/impeccable` publishes a different build of the skill for each agent. This repo keeps those builds as real directories, not links. Each copy has different content on purpose. Do not delete a copy, and do not replace it with a link. All other skills have one copy in `.agents/skills`, and agent directories link to it.
+
+| agent | path (same in upstream and here) |
+| --- | --- |
+| Codex and other `.agents` readers | `.agents/skills/impeccable` |
+| Claude Code | `.claude/skills/impeccable` |
+| Cursor | `.cursor/skills/impeccable` |
+
+`bun bump:skills` updates only the `.agents` copy, and it can change the `.claude` copy into a link. After it, sync each row from the upstream commit in `skills-lock.json`:
+
+```bash
+sha=$(jq -r '.skills.impeccable.commit' skills-lock.json)
+tmp=$(mktemp -d) && gh api "repos/pbakaus/impeccable/tarball/$sha" | tar -xz -C "$tmp" --strip-components=1
+for p in .agents/skills/impeccable .claude/skills/impeccable .cursor/skills/impeccable; do
+  rm -rf "$p" && mkdir -p "$(dirname "$p")" && cp -R "$tmp/$p" "$p"
+done
+```
+
+When you support a new agent, add its row. A row is stale when upstream no longer ships its path: report it, and keep the local copy.
+
 Then bump the node runtime: set `.node-version` to the newest release on the 26.x line (`curl -s https://nodejs.org/dist/index.json | head -c 200`). Leave `engines.node` alone — it is the support floor, not the pin.
 
-**Done when:** dependency install and skill updates succeeded, `.node-version` is current, and every project skill is accounted for as updated, already current, repo-owned, or blocked with a reason. An unchanged version or hash is valid when already current.
+**Done when:** dependency install and skill updates succeeded, each impeccable per-agent copy is a real directory that matches its upstream path at the locked commit, `.node-version` is current, and every project skill is accounted for as updated, already current, repo-owned, or blocked with a reason. An unchanged version or hash is valid when already current.
 
 ## 3. Classify
 
@@ -60,7 +83,7 @@ Apply the required code/config/instruction changes from step 3. Reapply local sk
 
 ## 5. Gates
 
-Check each updated skill's frontmatter, referenced files, required tools, and agent links. Run any validation supplied by its source. Recheck project updates with `npx --yes skills check --project`; resolve failed checks and updates still available. If preserved local changes cause a hash mismatch, compare them with upstream and report the reason.
+Check each updated skill's frontmatter, referenced files, required tools, and agent links. For each impeccable per-agent copy, run `diff -rq "$tmp/<path>" <path>`; it must print nothing. Run any validation supplied by its source. Recheck project updates with `npx --yes skills check --project`; resolve failed checks and updates still available. If preserved local changes cause a hash mismatch, compare them with upstream and report the reason.
 
 Loop until all green, in parallel/subagent:
 

@@ -1,6 +1,8 @@
 import { fc, test } from "@fast-check/vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import "./telemetry-delivery";
+
 const exporters = vi.hoisted(() => ({
   flushed: new Array<string>(),
   metricReader: { forceFlush: async () => {} },

@@ -27,6 +27,7 @@ Apply every rule below to every touched spa UI file (and toast/globals where nam
 - Copy chart `className` tokens from `chart.tsx` into `apps/spa/src/styles/globals.css`.
 - React 19 context: render `<SomeContext value={…}>` (not `SomeContext.Provider`).
 - Hoist every regex to module scope (stable reference outside components/hooks).
+- Keep `exactOptionalPropertyTypes` green (it is on repo-wide). In a props or context type that this folder owns, write optional fields as `?: T | undefined` (for example `ref?: React.Ref<HTMLButtonElement> | undefined`). For a prop that goes to React Aria or Recharts, leave out the key when the value is `undefined`: `{...(value !== undefined && { prop: value })}`, not `prop={cond ? x : undefined}`. When an interface extends both a primitive's props and `VariantProps`, `Omit` the shared key from `VariantProps`.
 
 **Done when:** every rule is checked against every matching spa file; toast merge + chart CSS done; generated `toast.tsx` gone.
 

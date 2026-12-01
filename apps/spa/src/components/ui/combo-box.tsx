@@ -65,7 +65,7 @@ export function ComboBoxContent<T extends object>({
           "grid max-h-[inherit] w-full grid-cols-[auto_1fr] flex-col gap-y-1 overflow-y-auto p-1 outline-hidden *:[[role='group']+[role=group]]:mt-4 *:[[role='group']+[role=separator]]:mt-1",
           className
         )}
-        items={items}
+        {...(items !== undefined && { items })}
         {...props}
       >
         {children}
@@ -81,7 +81,7 @@ export function ComboBoxInput(props: InputProps) {
       data-slot="control"
       className="relative isolate block has-[[data-slot=icon]:last-child]:[&_input]:pe-10"
     >
-      <Input {...props} placeholder={props?.placeholder} />
+      <Input {...props} />
       <Button className="absolute end-0 top-0 grid h-full w-11 cursor-default place-content-center sm:w-9">
         {!context?.inputValue && (
           <HiChevronUpDown

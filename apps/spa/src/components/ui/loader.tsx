@@ -76,7 +76,7 @@ export interface LoaderProps extends Omit<
   percentage?: number
   isIndeterminate?: boolean
   formatOptions?: Intl.NumberFormatOptions
-  ref?: React.RefObject<SVGSVGElement>
+  ref?: React.RefObject<SVGSVGElement> | undefined
   "data-slot"?: string
 }
 
@@ -88,7 +88,7 @@ export function Loader({ isIndeterminate = true, ref, ...props }: LoaderProps) {
     <ProgressBar
       data-slot={props["data-slot"] ?? "loader"}
       aria-label={props["aria-label"] ?? "Pending..."}
-      formatOptions={props.formatOptions}
+      {...(props.formatOptions !== undefined && { formatOptions: props.formatOptions })}
       isIndeterminate={isIndeterminate}
     >
       <LoaderPrimitive

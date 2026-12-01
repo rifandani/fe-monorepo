@@ -25,7 +25,7 @@ export const PopoverFooter = DialogFooter
 
 export interface PopoverProps extends PopoverPrimitiveProps {
   arrow?: boolean
-  ref?: React.Ref<HTMLDivElement>
+  ref?: React.Ref<HTMLDivElement> | undefined
 }
 
 export function Popover({ children, arrow = false, className, ref, ...props }: PopoverProps) {

@@ -18,7 +18,7 @@ export function NumberField({ className, ...props }: NumberFieldProps) {
 }
 
 interface InputProps extends PrimitiveInputProps {
-  ref?: React.RefObject<HTMLInputElement>
+  ref?: React.RefObject<HTMLInputElement> | undefined
 }
 
 export function NumberInput({ className, ...props }: InputProps) {

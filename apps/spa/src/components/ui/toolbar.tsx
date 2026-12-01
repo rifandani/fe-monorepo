@@ -19,7 +19,7 @@ const ToolbarContext = createContext<ToolbarProps>({
 })
 
 export interface ToolbarProps extends ToolbarPrimitiveProps {
-  isCircle?: boolean
+  isCircle?: boolean | undefined
 }
 
 export function Toolbar({
@@ -48,7 +48,7 @@ export function Toolbar({
   )
 }
 
-const ToolbarGroupContext = createContext<{ isDisabled?: boolean; isCircle?: boolean }>({})
+const ToolbarGroupContext = createContext<{ isDisabled?: boolean | undefined; isCircle?: boolean | undefined }>({})
 
 export interface ToolbarGroupProps extends GroupProps {}
 export function ToolbarGroup({ isDisabled, className, ...props }: ToolbarGroupProps) {
@@ -92,7 +92,7 @@ export function ToolbarItem({
         effectiveIsCircle ? "rounded-full" : "rounded-[calc(var(--radius-lg)-1px)]",
         className
       )}
-      isDisabled={effectiveIsDisabled}
+      {...(effectiveIsDisabled !== undefined && { isDisabled: effectiveIsDisabled })}
       {...props}
     />
   )

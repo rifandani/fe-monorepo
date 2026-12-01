@@ -105,12 +105,13 @@ export function useControllableValue<
     }
 
     return defaultValue;
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the initial value is read once, on mount
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/memo-dependencies -- the initial value is read once, on mount
   }, []);
 
   const stateRef = useRef(initialValue);
 
   if (isControlled) {
+    // oxlint-disable-next-line react/refs, react-doctor/no-ref-current-in-render -- a controlled value mirrors the prop into the ref on each render, so setState reads the newest value
     stateRef.current = value;
   }
 
@@ -131,5 +132,6 @@ export function useControllableValue<
     }
   };
 
+  // oxlint-disable-next-line react/refs -- the ref holds the current state; useUpdate redraws after each uncontrolled write
   return [stateRef.current, useMemoizedFn(setState)] as const;
 }

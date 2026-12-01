@@ -32,12 +32,12 @@ import { cx } from "@/utils/primitive"
 import { Checkbox, CheckboxField } from "./checkbox"
 
 export interface TableProps extends Omit<TablePrimitiveProps, "className"> {
-  allowResize?: boolean
+  allowResize?: boolean | undefined
   className?: string
-  bleed?: boolean
-  grid?: boolean
-  striped?: boolean
-  ref?: React.Ref<HTMLTableElement>
+  bleed?: boolean | undefined
+  grid?: boolean | undefined
+  striped?: boolean | undefined
+  ref?: React.Ref<HTMLTableElement> | undefined
 }
 
 const TableContext = createContext<TableProps>({
@@ -337,7 +337,7 @@ export function TableColumn({ isResizable = false, className, ...props }: TableC
 }
 
 export interface TableHeaderProps<T extends object> extends HeaderProps<T> {
-  ref?: React.Ref<HTMLTableSectionElement>
+  ref?: React.Ref<HTMLTableSectionElement> | undefined
 }
 
 export function TableHeader<T extends object>({
@@ -379,13 +379,13 @@ export function TableHeader<T extends object>({
           )}
         </Column>
       )}
-      <Collection items={columns}>{children}</Collection>
+      <Collection {...(columns !== undefined && { items: columns })}>{children}</Collection>
     </TableHeaderPrimitive>
   )
 }
 
 export interface TableRowProps<T extends object> extends RowProps<T> {
-  ref?: React.Ref<HTMLTableRowElement>
+  ref?: React.Ref<HTMLTableRowElement> | undefined
 }
 
 export function TableRow<T extends object>({
@@ -402,7 +402,7 @@ export function TableRow<T extends object>({
     <Row
       ref={ref}
       data-slot="table-row"
-      id={id}
+      {...(id !== undefined && { id })}
       {...props}
       className={composeRenderProps(
         className,
@@ -470,13 +470,13 @@ export function TableRow<T extends object>({
           </CheckboxField>
         </TableCell>
       )}
-      <Collection items={columns}>{children}</Collection>
+      <Collection {...(columns !== undefined && { items: columns })}>{children}</Collection>
     </Row>
   )
 }
 
 export interface TableCellProps extends CellProps {
-  ref?: React.Ref<HTMLTableCellElement>
+  ref?: React.Ref<HTMLTableCellElement> | undefined
 }
 export function TableCell({ className, ref, ...props }: TableCellProps) {
   const { allowResize, bleed, grid, striped } = useTableContext()

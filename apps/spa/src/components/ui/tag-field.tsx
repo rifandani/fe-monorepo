@@ -132,7 +132,7 @@ export function TagField({
       </TextField>
       {selection ? (
         <TagGroup
-          disabledKeys={props.isDisabled ? new Set(list) : undefined}
+          {...(props.isDisabled && { disabledKeys: new Set(list) })}
           className="mt-1"
           aria-label="Selected tags"
           {...(!props.isReadOnly && !props.isDisabled ? { onRemove: removeKeys } : {})}
