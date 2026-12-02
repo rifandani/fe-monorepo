@@ -33,7 +33,7 @@ Ask for replacement assets or their paths and for brand colors. Apply available 
 
 - Replace `public/favicon.svg`. Generate PWA icons again using the source and command in `pwa-assets.config.ts` and the current package scripts.
 - Replace `public/og.png`, `public/screenshot-wide.png`, and `public/screenshot-narrow.png`. Check metadata and manifest dimensions against the files.
-- Use the installed Impeccable `init`, then `shape` workflow with the user's product choices to update `PRODUCT.md` and `DESIGN.md`. These describe the template until updated. Read its skill for the current invocation syntax.
+- Use the installed Impeccable `init`, then `shape` workflow with the user's product choices to update `PRODUCT.md` and `DESIGN.md`. These describe the template until updated. Use the repo root `product.md` from step 4 as the source for the product facts; `PRODUCT.md` adds only the design context. Read its skill for the current invocation syntax.
 - Update the project title in the applicable `.impeccable/design.json` or current Impeccable config. Locate the file that exists.
 - Change the template author placeholder in `src/features/master-design/showcases/text-field.tsx`.
 

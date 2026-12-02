@@ -1,6 +1,6 @@
 ---
 name: getting-started
-description: Set up a new app from this boilerplate after a fork or clone, or continue a partial setup. Collect project choices and apply repo, SPA, Expo, and CI changes.
+description: Set up a new app from this boilerplate after a fork or clone, or continue a partial setup. Collect project choices, rewrite product.md for the user's product, and apply repo, SPA, Expo, and CI changes.
 disable-model-invocation: true
 ---
 
@@ -36,7 +36,13 @@ Read [Repo setup](references/repo.md). Apply each relevant item with the collect
 
 **Done:** Every repo setup item is done, pending, or not applicable. Retained workspace dependencies resolve to existing packages.
 
-## 4. Set up retained apps
+## 4. Write the product
+
+Read [Product setup](references/product.md). Interview the user about each section of the root `product.md`, then rewrite the file. Do this before the app setup: the SPA design workflow in step 5 uses `product.md` as its source.
+
+**Done:** Each section has the user's answer or is marked pending. No template-only line stays unless the user chose to keep it. Each link in `product.md` goes to a file that exists. The user approved the full file.
+
+## 5. Set up retained apps
 
 Read only the reference for each retained app:
 
@@ -47,7 +53,7 @@ Both apps share `packages/core`. Coordinate API and locale changes across them. 
 
 **Done:** Every item for each retained app has a status. Demo content, missing assets, and unavailable API details are named in pending work.
 
-## 5. Configure CI and external services
+## 6. Configure CI and external services
 
 For a retained SPA, inspect the workflows, then configure the GitHub `dev` and `prod` environments, their `SPA_ENV_FILE` secrets, and the `SPA_TARGET_URL` repository variable. The local env files are the source of truth: `apps/spa/.env.local` supplies `dev`, and `apps/spa/.env.prod` supplies `prod`. With the `gh` CLI, set the target `owner/repo` and the deployed SPA URL:
 
@@ -67,7 +73,7 @@ Prepare local configuration first. Use existing authorization for GitHub or EAS 
 
 **Done:** Each required environment, secret, variable, and EAS link is verified by name and target, or is listed as pending. Secret values stay private.
 
-## 6. Verify and hand back
+## 7. Verify and hand back
 
 Search tracked and untracked, non-ignored files for template values. This command is a starting point; also search the old names found during inspection:
 
@@ -76,8 +82,8 @@ git grep --untracked --exclude-standard -n -i -E 'rifandani|rizeki|tri_rizeki|fe
   -- . ':!*CHANGELOG.md' ':!bun.lock' ':!skills-lock.json' ':!.agents' ':!.claude/skills' ':!.cursor/skills' ':!repos' ':!docs/adr' ':!packages/core/docs/adr'
 ```
 
-Examine each match. Fix project placeholders, explain intentional references, and record unresolved values. Keep vendored source under `repos/` unchanged. Review template ADRs in `docs/adr/` and `packages/core/docs/adr/` separately: keep applicable decisions and remove others according to the user's choices. Preserve required license and attribution notices.
+Examine each match. Fix project placeholders, explain intentional references, and record unresolved values. Keep vendored source under `repos/` unchanged. Review template ADRs in `docs/adr/` and `packages/core/docs/adr/` separately: keep applicable decisions and remove others according to the user's choices. When you remove an ADR or a glossary, also remove its link from `product.md`. Preserve required license and attribution notices.
 
 Run the relevant formatting, lint, type, unit, and build checks from the current package scripts. Check generated assets and workspace resolution when those change. Run browser or device checks when available and relevant; report checks that need an unavailable service or device.
 
-**Done:** Every setup item has a status, every remaining placeholder match has a reason, and check results are recorded. Report changed areas, checks, and pending actions with file paths. State that setup is complete only when all required items are done; otherwise name what remains. Commit, push, deploy, or submit to stores only when the user's request includes that action.
+**Done:** Every setup item has a status, every remaining placeholder match has a reason, and check results are recorded. Report changed areas, checks, pending `product.md` sections, and pending actions with file paths. State that setup is complete only when all required items are done; otherwise name what remains. Commit, push, deploy, or submit to stores only when the user's request includes that action.
