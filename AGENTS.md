@@ -2,6 +2,10 @@
 
 Always talk in ASD-STE100 Simplified Technical English.
 
+## Product
+
+Read [product.md](product.md) before you plan, scope or triage a feature. It gives the vision, the users, the core features, the business rules, the non-goals and the success metrics.
+
 ## Vendored Repositories
 
 This project vendors external repositories under @repos/ for coding-agent reference.

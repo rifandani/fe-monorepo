@@ -4,6 +4,10 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 ## Language
 
+### Template
+
+**Reference Feature**: A user-visible feature of an app (login, home, profile, theme toggle, language toggle, the Component Catalog) that exists to show how a pattern of the template works, not to serve end users. _Avoid_: demo, sample, example feature, product feature
+
 ### Internationalization
 
 **Locale**: One of the supported lowercase BCP-47 language tags (`en-us`, `id-id`), listed once in core with its display name and Message Catalog. A raw tag that is not one of them is never a Locale; it is first mapped to a Device Locale. It selects which Message Catalog to use. _Avoid_: language, languageCode, lng, resolvedLanguage
