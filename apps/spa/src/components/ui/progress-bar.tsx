@@ -58,7 +58,7 @@ export function ProgressBarValue({
   return (
     <span
       data-slot="progress-bar-value"
-      className={cn("text-base/6 sm:text-sm/6", className)}
+      className={cn("text-base/6 tabular-nums sm:text-sm/6", className)}
       {...props}
     >
       {valueText}

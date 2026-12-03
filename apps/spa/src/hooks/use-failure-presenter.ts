@@ -12,7 +12,7 @@ export const useFailurePresenter = (): FailurePresenter => {
   return {
     translate: t,
     showError: (message) => {
-      toast.error(message);
+      toast.error(message, { testId: "failure-toast" });
     },
     reportDefect: (cause) => {
       // oxlint-disable-next-line landmines/no-unowned-task -- appRuntime owns the fiber and interrupts it on dispose; recordException cannot fail

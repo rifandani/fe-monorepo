@@ -40,7 +40,7 @@ export const MasterDesignCatalog = () => {
           <div className="ml-auto flex min-w-0 items-center gap-3">
             <SearchField
               aria-label="Filter components"
-              className="w-full max-w-56 min-w-0"
+              className="w-56 min-w-0"
               onChange={setFilter}
               value={filter}
             >

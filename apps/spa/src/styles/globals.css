@@ -1,19 +1,56 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap");
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "tailwindcss-react-aria-components";
 
 @variant dark (&:is(.dark *));
 
+/*
+ * Metric-matched fallbacks. Until the web fonts arrive, text renders in a
+ * local font scaled to the same width and line metrics, so the swap changes
+ * the letterforms but does not move the layout. The numbers were measured in
+ * Chrome against the Google Fonts files that index.html loads, on the text of
+ * every SPA page.
+ * Inter's semibold and bold are narrower relative to Arial Bold than its
+ * regular is to Arial, so heavy weights get their own face. Measure the
+ * numbers again if the font or its URL changes.
+ */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 100 549;
+  size-adjust: 105.8%;
+  ascent-override: 91.59%;
+  descent-override: 22.78%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 550 900;
+  size-adjust: 99.5%;
+  ascent-override: 97.39%;
+  descent-override: 24.22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local("Courier New"), local("CourierNewPSMT");
+  size-adjust: 100%;
+  ascent-override: 100.52%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}
+
 @theme inline {
   --font-sans:
-    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-mono:
-    "Geist Mono", "ui-monospace", "SFMono-Regular", "Menlo", "Monaco",
-    "Consolas", '"Liberation Mono"', '"Courier New"', "monospace";
+    "Geist Mono", "Geist Mono Fallback", "ui-monospace", "SFMono-Regular",
+    "Menlo", "Monaco", "Consolas", '"Liberation Mono"', '"Courier New"',
+    "monospace";
 
   --font-sans--font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   --font-mono--font-feature-settings: "ss02", "zero";
