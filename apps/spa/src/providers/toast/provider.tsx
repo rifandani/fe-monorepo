@@ -28,7 +28,7 @@ const toasterStyle: CSSProperties & Record<`--${string}`, string> = {
 };
 
 const toastClassName = twJoin(
-  "will-change-transform not-has-data-[slot=note]:backdrop-blur-3xl *:data-icon:mt-0.5 *:data-icon:self-start has-data-description:*:data-icon:mt-1 *:data-[slot=note]:relative *:data-[slot=note]:z-50",
+  "will-change-transform not-has-data-[slot=note]:backdrop-blur-md *:data-icon:mt-0.5 *:data-icon:self-start has-data-description:*:data-icon:mt-1 *:data-[slot=note]:relative *:data-[slot=note]:z-50",
   "**:data-action:[--normal-bg:var(--color-primary-foreground)] **:data-action:[--normal-text:var(--color-primary)]"
 );
 

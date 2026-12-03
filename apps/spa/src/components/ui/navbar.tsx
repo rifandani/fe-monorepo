@@ -1,8 +1,7 @@
 'use client'
 
 import { HiBars2 } from "react-icons/hi2"
-import { LayoutGroup, motion } from "motion/react"
-import { createContext, use, useCallback, useId, useMemo, useState } from "react"
+import { createContext, use, useCallback, useMemo, useState } from "react"
 import { twJoin, cn } from "cn"
 import { Link, type LinkProps } from "@/components/ui/link"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -135,7 +134,7 @@ export function Navbar({
           <Sheet
             position={side}
             aria-label="Mobile Navbar"
-            className="entering:blur-in exiting:blur-out [&>button]:hidden"
+            className="[&>button]:hidden"
           >
             <SheetBody className="p-[calc(var(--gutter)-(--spacing(2)))] sm:p-[calc(var(--gutter)-(--spacing(4)))]">
               {children}
@@ -183,10 +182,8 @@ export function Navbar({
 }
 
 export function NavbarSection({ className, ...props }: React.ComponentProps<"div">) {
-  const id = useId()
   return (
-    <LayoutGroup id={id}>
-      <div
+    <div
         data-slot="navbar-section"
         className={cn(
           "col-span-full grid grid-cols-[auto_1fr] flex-col gap-3 gap-y-0.5 md:flex md:flex-none md:grid-cols-none md:flex-row md:items-center md:gap-2.5",
@@ -195,8 +192,7 @@ export function NavbarSection({ className, ...props }: React.ComponentProps<"div
         {...props}
       >
         {props.children}
-      </div>
-    </LayoutGroup>
+    </div>
   )
 }
 
@@ -233,12 +229,11 @@ export function NavbarItem({ className, isCurrent, ...props }: NavbarItemProps) 
           {typeof props.children === "function" ? props.children(values) : props.children}
 
           {(isCurrent || values.isCurrent) && (
-            <motion.span
+            <span
               data-slot="current-indicator"
-              layoutId="current-indicator"
-              transition={{ type: "spring", stiffness: 500, damping: 40 }}
               className={twJoin(
                 "absolute rounded-full bg-foreground [--gutter:--spacing(0.5)]",
+                "motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-50 motion-safe:duration-200 motion-safe:ease-out",
                 "inset-y-[calc(var(--navbar-gutter)---spacing(0.5))] -start-4 w-(--gutter) md:inset-y-auto md:w-auto",
                 "md:inset-x-2 md:-bottom-[calc(var(--navbar-gutter)+1px)] md:h-(--gutter)"
               )}

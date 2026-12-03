@@ -57,8 +57,11 @@ export function MeterTrack({ className, ...props }: React.ComponentProps<"div">)
     >
       <div
         data-slot="meter-fill"
-        className="absolute start-0 top-0 h-full rounded-full transition-[width] duration-200 ease-linear will-change-[width] motion-reduce:transition-none forced-colors:bg-[Highlight]"
-        style={{ width: `${percentage}%`, backgroundColor: color ?? getMeterColor(percentage) }}
+        className="absolute start-0 top-0 h-full w-full rounded-full transition-[translate,background-color] duration-200 ease-linear motion-reduce:transition-none rtl:[--meter-dir:-1] forced-colors:bg-[Highlight]"
+        style={{
+          translate: `calc(${percentage - 100}% * var(--meter-dir, 1))`,
+          backgroundColor: color ?? getMeterColor(percentage),
+        }}
       />
     </div>
   )
