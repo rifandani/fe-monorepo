@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { FieldError, Label } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { TextField } from "@/components/ui/text-field";
@@ -12,6 +14,10 @@ interface LoginFieldApi {
   };
   handleChange: (value: string) => void;
 }
+
+const ErrorLineReservedWhenValid = ({ children }: { children: ReactNode }) => (
+  <div className="mt-2 min-h-6">{children}</div>
+);
 
 export const LoginTextField = ({
   field,
@@ -39,6 +45,10 @@ export const LoginTextField = ({
   >
     <Label htmlFor={id}>{label}</Label>
     <Input id={id} aria-label={label} placeholder={placeholder} type={type} />
-    <FieldError>{field.state.meta.errorMap.onChange?.[0]?.message}</FieldError>
+    <ErrorLineReservedWhenValid>
+      <FieldError>
+        {field.state.meta.errorMap.onChange?.[0]?.message}
+      </FieldError>
+    </ErrorLineReservedWhenValid>
   </TextField>
 );

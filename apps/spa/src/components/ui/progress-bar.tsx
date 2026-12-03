@@ -41,7 +41,10 @@ export function ProgressBarHeader({ className, ...props }: React.ComponentProps<
   return (
     <div
       data-slot="progress-bar-header"
-      className={cn("flex items-center justify-between", className)}
+      className={cn(
+        "flex items-center justify-between gap-x-2 *:first:min-w-0 *:first:truncate *:last:shrink-0",
+        className
+      )}
       {...props}
     />
   )
@@ -55,7 +58,7 @@ export function ProgressBarValue({
   return (
     <span
       data-slot="progress-bar-value"
-      className={cn("text-base/6 sm:text-sm/6", className)}
+      className={cn("text-base/6 tabular-nums sm:text-sm/6", className)}
       {...props}
     >
       {valueText}
@@ -69,9 +72,9 @@ export function ProgressBarTrack({ className, ref, ...props }: React.ComponentPr
     <span data-slot="progress-bar-track" className="relative block w-full">
       <style>{`
         @keyframes progress-slide {
-          0% { inset-inline-start: 0% }
-          50% { inset-inline-start: 100% }
-          100% { inset-inline-start: 0% }
+          0% { transform: translateX(0) }
+          50% { transform: translateX(calc(250% * var(--progress-dir, 1))) }
+          100% { transform: translateX(0) }
         }
       `}</style>
       <div ref={ref} className="flex w-full items-center gap-x-2" {...props}>
@@ -79,20 +82,20 @@ export function ProgressBarTrack({ className, ref, ...props }: React.ComponentPr
           data-slot="progress-container"
           className={cn(
             "[--progress-content-bg:var(--color-primary)]",
-            "relative h-1.5 w-full min-w-52 overflow-hidden rounded-full bg-(--progress-container-bg,var(--color-secondary)) outline-1 outline-transparent -outline-offset-1 will-change-transform",
+            "relative h-1.5 w-full min-w-52 overflow-hidden rounded-full bg-(--progress-container-bg,var(--color-secondary)) outline-1 outline-transparent -outline-offset-1",
             className
           )}
         >
           {!isIndeterminate ? (
             <div
               data-slot="progress-content"
-              className="absolute start-0 top-0 h-full rounded-full bg-(--progress-content-bg) transition-[width] duration-200 ease-linear will-change-[width] motion-reduce:transition-none forced-colors:bg-[Highlight]"
-              style={{ width: `${percentage}%` }}
+              className="absolute start-0 top-0 h-full w-full rounded-full bg-(--progress-content-bg) transition-transform duration-200 ease-linear motion-reduce:transition-none rtl:[--progress-dir:-1] forced-colors:bg-[Highlight]"
+              style={{ transform: `translateX(calc(${(percentage ?? 0) - 100}% * var(--progress-dir, 1)))` }}
             />
           ) : (
             <div
               data-slot="progress-content"
-              className="absolute top-0 h-full animate-[progress-slide_2000ms_ease-in-out_infinite] rounded-full bg-primary forced-colors:bg-[Highlight]"
+              className="absolute start-0 top-0 h-full animate-[progress-slide_2000ms_ease-in-out_infinite] rounded-full bg-primary rtl:[--progress-dir:-1] forced-colors:bg-[Highlight]"
               style={{ width: "40%" }}
             />
           )}

@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { failureMessage, toFailure } from "@workspace/core/http/failure";
 import { Schema } from "effect";
 
 import {
@@ -8,7 +7,6 @@ import {
 } from "@/app/providers/router/session-gate";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
-import { Note } from "@/components/ui/note";
 import { LoginTextField } from "@/features/auth/components/login-text-field";
 import { useLoginForm } from "@/features/auth/hooks/use-login-form";
 import { useSeo } from "@/hooks/use-seo";
@@ -16,7 +14,7 @@ import { useTranslation } from "@/providers/i18n/context";
 
 const LoginForm = () => {
   const { t } = useTranslation();
-  const { form, loginMutation } = useLoginForm();
+  const { form } = useLoginForm();
 
   return (
     <form
@@ -51,24 +49,13 @@ const LoginForm = () => {
         )}
       </form.Field>
 
-      {loginMutation.error && (
-        <Note
-          data-testid="mutation-error"
-          aria-label="Mutation error alert"
-          intent="danger"
-          className="mt-4"
-        >
-          {failureMessage(toFailure(loginMutation.error), t)}
-        </Note>
-      )}
-
       <form.Subscribe
         selector={(state) => [state.canSubmit, state.isSubmitting] as const}
       >
         {([canSubmit, isSubmitting]) => (
           <Button
             type="submit"
-            className="mt-8"
+            className="mt-4"
             isDisabled={!canSubmit || isSubmitting}
           >
             {t(isSubmitting ? "loginLoading" : "login")} (emilyspass)
@@ -89,7 +76,7 @@ const LoginRoute = () => {
 
   return (
     <div className="flex min-h-screen w-full">
-      <section className="flex min-h-screen w-full flex-col justify-center px-10 md:w-1/2 xl:px-20">
+      <section className="flex min-h-screen w-full flex-col px-10 pt-[max(--spacing(12),calc(50svh-15.5rem))] md:w-1/2 xl:px-20">
         <h1 className="text-primary text-center text-3xl">{t("welcome")}</h1>
 
         <LoginForm />

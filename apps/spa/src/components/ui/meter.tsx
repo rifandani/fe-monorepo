@@ -57,8 +57,11 @@ export function MeterTrack({ className, ...props }: React.ComponentProps<"div">)
     >
       <div
         data-slot="meter-fill"
-        className="absolute start-0 top-0 h-full rounded-full transition-[width] duration-200 ease-linear will-change-[width] motion-reduce:transition-none forced-colors:bg-[Highlight]"
-        style={{ width: `${percentage}%`, backgroundColor: color ?? getMeterColor(percentage) }}
+        className="absolute start-0 top-0 h-full w-full rounded-full transition-[translate,background-color] duration-200 ease-linear motion-reduce:transition-none rtl:[--meter-dir:-1] forced-colors:bg-[Highlight]"
+        style={{
+          translate: `calc(${percentage - 100}% * var(--meter-dir, 1))`,
+          backgroundColor: color ?? getMeterColor(percentage),
+        }}
       />
     </div>
   )
@@ -70,7 +73,7 @@ export function MeterValue({
 }: Omit<React.ComponentProps<"span">, "children">) {
   const { valueText } = use(MeterContext)!
   return (
-    <span data-slot="meter-value" className={cn("text-base/6 sm:text-sm/6", className)} {...props}>
+    <span data-slot="meter-value" className={cn("text-base/6 tabular-nums sm:text-sm/6", className)} {...props}>
       {valueText}
     </span>
   )
@@ -80,7 +83,10 @@ export function MeterHeader({ className, ...props }: React.ComponentProps<"div">
   return (
     <div
       data-slot="meter-header"
-      className={cn("flex items-center justify-between", className)}
+      className={cn(
+        "flex items-center justify-between gap-x-2 *:first:min-w-0 *:first:truncate *:last:shrink-0",
+        className
+      )}
       {...props}
     />
   )

@@ -9,6 +9,7 @@ import {
   ChartTooltipContent,
   DEFAULT_COLORS,
   getColorValue,
+  formatChartValue,
 } from "./chart"
 
 function sumNumericArray(arr: number[]): number {
@@ -67,7 +68,7 @@ export function PieChart({
 
   chartProps,
 
-  valueFormatter = (value: number) => value.toString(),
+  valueFormatter = formatChartValue,
   pieProps,
   ...props
 }: PieChartProps) {

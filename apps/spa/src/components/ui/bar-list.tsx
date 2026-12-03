@@ -3,6 +3,7 @@
 import { useMemo } from "react"
 import { Button } from "react-aria-components/Button"
 import { twJoin, cn } from "cn"
+import { formatChartValue } from "./chart"
 import { Link } from "./link"
 
 type Bar<T> = T & {
@@ -22,7 +23,7 @@ interface BarListProps<T = unknown> extends React.ComponentProps<"div"> {
 /** @deprecated Use Leaderboard component instead */
 export function BarList<T>({
   data = [],
-  valueFormatter = (value) => value.toString(),
+  valueFormatter = formatChartValue,
   onValueChange,
   sortOrder = "descending",
   className,

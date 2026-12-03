@@ -6,5 +6,5 @@ export const loginForm = () => ({
   usernameAlert: page.getByText(/username must contain at least/iu),
   passwordAlert: page.getByText(/password must contain at least/iu),
   submitButton: page.getByRole("button", { name: /login|masuk/iu }),
-  mutationError: page.getByTestId("mutation-error"),
+  mutationError: page.getByTestId("failure-toast"),
 });

@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import { demoUsers } from "../fixtures";
+import { useCatalogData } from "../use-catalog-data";
 
 const statusIntent = {
   Active: "success",
@@ -16,25 +16,31 @@ const statusIntent = {
   Suspended: "danger",
 } as const;
 
-export const TableShowcase = () => (
-  <Table aria-label="Team members">
-    <TableHeader>
-      <TableColumn isRowHeader>Name</TableColumn>
-      <TableColumn>Email</TableColumn>
-      <TableColumn>Role</TableColumn>
-      <TableColumn>Status</TableColumn>
-    </TableHeader>
-    <TableBody items={demoUsers}>
-      {(user) => (
-        <TableRow id={user.id}>
-          <TableCell className="font-medium">{user.name}</TableCell>
-          <TableCell className="text-muted-foreground">{user.email}</TableCell>
-          <TableCell>{user.role}</TableCell>
-          <TableCell>
-            <Badge intent={statusIntent[user.status]}>{user.status}</Badge>
-          </TableCell>
-        </TableRow>
-      )}
-    </TableBody>
-  </Table>
-);
+export const TableShowcase = () => {
+  const { users } = useCatalogData();
+
+  return (
+    <Table aria-label="Team members">
+      <TableHeader>
+        <TableColumn isRowHeader>Name</TableColumn>
+        <TableColumn>Email</TableColumn>
+        <TableColumn>Role</TableColumn>
+        <TableColumn>Status</TableColumn>
+      </TableHeader>
+      <TableBody items={users}>
+        {(user) => (
+          <TableRow id={user.id}>
+            <TableCell className="font-medium">{user.name}</TableCell>
+            <TableCell className="text-muted-foreground">
+              {user.email}
+            </TableCell>
+            <TableCell>{user.role}</TableCell>
+            <TableCell>
+              <Badge intent={statusIntent[user.status]}>{user.status}</Badge>
+            </TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  );
+};

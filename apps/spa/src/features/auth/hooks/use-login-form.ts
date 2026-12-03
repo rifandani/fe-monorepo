@@ -22,5 +22,5 @@ export const useLoginForm = () => {
     },
   });
 
-  return { form, loginMutation };
+  return { form };
 };

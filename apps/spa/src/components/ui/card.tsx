@@ -52,7 +52,7 @@ export function CardDescription({ className, ...props }: React.HTMLAttributes<HT
     <div
       {...props}
       data-slot="card-description"
-      className={cn("row-start-2 text-pretty text-muted-foreground text-sm/6", className)}
+      className={cn("row-start-2 text-pretty text-muted-foreground text-sm/6 [overflow-wrap:anywhere]", className)}
       {...props}
     />
   )

@@ -21,9 +21,16 @@ import {
   type DropdownSectionProps,
 } from "./dropdown"
 
-export function ListBox<T extends object>({ className, ...props }: ListBoxProps<T>) {
+export function ListBox<T extends object>({
+  className,
+  renderEmptyState = () => (
+    <div className="col-span-full px-3 py-2 text-muted-foreground text-sm/6">No items</div>
+  ),
+  ...props
+}: ListBoxProps<T>) {
   return (
     <ListBoxPrimitive
+      renderEmptyState={renderEmptyState}
       {...props}
       data-slot="list-box"
       className={cx(

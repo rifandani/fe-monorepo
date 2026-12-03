@@ -1,5 +1,7 @@
 "use client"
 
+import { Children } from "react"
+
 import { Label, type LabelProps } from "react-aria-components/Label"
 import { ProgressBar, type ProgressBarProps } from "react-aria-components/ProgressBar"
 import { twJoin, cn } from "cn"
@@ -47,13 +49,23 @@ export function LeaderboardAction({ className, ...props }: React.ComponentProps<
   )
 }
 
-export function LeaderboardContent({ className, ...props }: React.ComponentProps<"ul">) {
+export function LeaderboardContent({ className, children, ...props }: React.ComponentProps<"ul">) {
+  if (Children.count(children) === 0) {
+    return (
+      <p data-slot="leaderboard-empty" className="px-1.5 text-muted-foreground text-sm/6">
+        No data
+      </p>
+    )
+  }
+
   return (
     <ul
       data-slot="leaderboard-content"
       className={cn("flex max-h-96 list-none flex-col gap-y-1", className)}
       {...props}
-    />
+    >
+      {children}
+    </ul>
   )
 }
 
@@ -82,7 +94,7 @@ export function LeaderboardItem({
       >
         {(values) => (
           <>
-            <span className="relative z-2 flex items-center justify-between font-medium">
+            <span className="relative z-2 flex items-center justify-between gap-x-3 font-medium">
               {typeof children === "function" ? children(values) : children}
             </span>
             <span
@@ -103,12 +115,12 @@ export function LeaderboardStart({ className, ...props }: LabelProps) {
   return (
     <Label
       data-slot="leaderboard-start"
-      className={cn("flex items-center gap-x-2", className)}
+      className={cn("flex min-w-0 items-center gap-x-2 [overflow-wrap:anywhere]", className)}
       {...props}
     />
   )
 }
 
 export function LeaderboardEnd({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="leaderboard-start" className={cn("tabular-nums", className)} {...props} />
+  return <div data-slot="leaderboard-end" className={cn("shrink-0 tabular-nums", className)} {...props} />
 }

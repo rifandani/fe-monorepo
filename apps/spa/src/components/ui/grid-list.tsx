@@ -13,9 +13,16 @@ import { cn } from "cn"
 import { cx } from "@/utils/primitive"
 import { Checkbox, CheckboxField } from "./checkbox"
 
-export function GridList<T extends object>({ className, ...props }: GridListProps<T>) {
+export function GridList<T extends object>({
+  className,
+  renderEmptyState = () => (
+    <GridListEmptyState className="text-muted-foreground text-sm/6">No items</GridListEmptyState>
+  ),
+  ...props
+}: GridListProps<T>) {
   return (
     <GridListPrimitive
+      renderEmptyState={renderEmptyState}
       data-slot="grid-list"
       className={cx(
         "relative divide-y overflow-hidden rounded-lg border bg-background *:drop-target:border-accent sm:text-sm/6 dark:bg-muted",
@@ -142,7 +149,7 @@ export interface GridListTextProps extends TextProps {
 }
 
 export function GridListLabel({ className, ref, ...props }: GridListTextProps) {
-  return <Text ref={ref} className={cn("font-medium", className)} {...props} />
+  return <Text ref={ref} className={cn("font-medium [overflow-wrap:anywhere]", className)} {...props} />
 }
 
 export function GridListDescription({ className, ref, ...props }: GridListTextProps) {
@@ -150,7 +157,7 @@ export function GridListDescription({ className, ref, ...props }: GridListTextPr
     <Text
       slot="description"
       ref={ref}
-      className={cn("font-normal text-muted-foreground text-sm", className)}
+      className={cn("font-normal text-muted-foreground text-sm [overflow-wrap:anywhere]", className)}
       {...props}
     />
   )

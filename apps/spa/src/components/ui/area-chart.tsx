@@ -16,6 +16,7 @@ import {
   valueToPercent,
   XAxis,
   YAxis,
+  formatChartValue,
 } from "./chart"
 
 const slugRegExp = /[^a-zA-Z0-9]/g
@@ -77,7 +78,7 @@ export function AreaChart({
 
   intervalType = "equidistantPreserveStart",
 
-  valueFormatter = (value: number) => value.toString(),
+  valueFormatter = formatChartValue,
 
   // XAxis
   displayEdgeLabelsOnly = false,

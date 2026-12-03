@@ -1,8 +1,7 @@
 'use client'
 
 import { HiBars2 } from "react-icons/hi2"
-import { LayoutGroup, motion } from "motion/react"
-import { createContext, use, useCallback, useId, useMemo, useState } from "react"
+import { createContext, use, useCallback, useMemo, useState } from "react"
 import { twJoin, cn } from "cn"
 import { Link, type LinkProps } from "@/components/ui/link"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -135,7 +134,7 @@ export function Navbar({
           <Sheet
             position={side}
             aria-label="Mobile Navbar"
-            className="entering:blur-in exiting:blur-out [&>button]:hidden"
+            className="[&>button]:hidden"
           >
             <SheetBody className="p-[calc(var(--gutter)-(--spacing(2)))] sm:p-[calc(var(--gutter)-(--spacing(4)))]">
               {children}
@@ -183,20 +182,17 @@ export function Navbar({
 }
 
 export function NavbarSection({ className, ...props }: React.ComponentProps<"div">) {
-  const id = useId()
   return (
-    <LayoutGroup id={id}>
-      <div
+    <div
         data-slot="navbar-section"
         className={cn(
-          "col-span-full grid grid-cols-[auto_1fr] flex-col gap-3 gap-y-0.5 md:flex md:flex-none md:grid-cols-none md:flex-row md:items-center md:gap-2.5",
+          "col-span-full grid grid-cols-[auto_1fr] flex-col gap-3 gap-y-0.5 md:flex md:min-w-0 md:flex-initial md:grid-cols-none md:flex-row md:flex-wrap md:items-center md:gap-2.5",
           className
         )}
         {...props}
       >
         {props.children}
-      </div>
-    </LayoutGroup>
+    </div>
   )
 }
 
@@ -215,7 +211,7 @@ export function NavbarItem({ className, isCurrent, ...props }: NavbarItemProps) 
           "group/sidebar-item pressed:bg-secondary pressed:text-secondary-foreground hover:bg-secondary hover:text-secondary-foreground",
           "aria-[current=page]:text-foreground aria-[current=page]*:[svg]:text-foreground",
           "col-span-full grid grid-cols-[auto_1fr_1.5rem_0.5rem_auto] supports-[grid-template-columns:subgrid]:grid-cols-subgrid md:supports-[grid-template-columns:subgrid]:grid-cols-none",
-          "relative min-w-0 items-center gap-x-3 rounded-lg p-2 text-start font-medium text-base/6 md:gap-x-(--navbar-gutter) md:px-(--navbar-gutter) md:py-[calc(var(--navbar-gutter)---spacing(0.5))] md:text-sm/5",
+          "relative min-w-0 items-center gap-x-3 rounded-lg p-2 md:shrink-0 md:whitespace-nowrap text-start font-medium text-base/6 md:gap-x-(--navbar-gutter) md:px-(--navbar-gutter) md:py-[calc(var(--navbar-gutter)---spacing(0.5))] md:text-sm/5",
           "*:[svg]:size-5 *:[svg]:shrink-0 *:[svg]:text-muted-foreground md:*:[svg]:size-4",
           "*:data-[slot=loader]:size-5 *:data-[slot=loader]:shrink-0 md:*:data-[slot=loader]:size-4",
           "*:not-nth-2:last:[svg]:row-start-1 *:not-nth-2:last:[svg]:ms-auto *:not-nth-2:last:[svg]:size-5 md:*:not-nth-2:last:[svg]:size-4",
@@ -233,12 +229,11 @@ export function NavbarItem({ className, isCurrent, ...props }: NavbarItemProps) 
           {typeof props.children === "function" ? props.children(values) : props.children}
 
           {(isCurrent || values.isCurrent) && (
-            <motion.span
+            <span
               data-slot="current-indicator"
-              layoutId="current-indicator"
-              transition={{ type: "spring", stiffness: 500, damping: 40 }}
               className={twJoin(
                 "absolute rounded-full bg-foreground [--gutter:--spacing(0.5)]",
+                "motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-50 motion-safe:duration-200 motion-safe:ease-out",
                 "inset-y-[calc(var(--navbar-gutter)---spacing(0.5))] -start-4 w-(--gutter) md:inset-y-auto md:w-auto",
                 "md:inset-x-2 md:-bottom-[calc(var(--navbar-gutter)+1px)] md:h-(--gutter)"
               )}
@@ -255,7 +250,7 @@ export function NavbarSpacer({ className, ref, ...props }: React.ComponentProps<
 }
 
 export function NavbarStart({ className, ref, ...props }: React.ComponentProps<"div">) {
-  return <div ref={ref} className={cn("relative p-2 py-4 md:p-0.5", className)} {...props} />
+  return <div ref={ref} className={cn("relative p-2 py-4 md:shrink-0 md:p-0.5 md:whitespace-nowrap", className)} {...props} />
 }
 
 export function NavbarGap({ className, ref, ...props }: React.ComponentProps<"div">) {

@@ -1,6 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Effect, Schema } from "effect";
 import { lazy } from "react";
 
+import { datasetModes } from "@/features/master-design/datasets";
 import { isFeatureEnabled } from "@/lib/feature-flags/is-enabled";
 
 const MasterDesignPage = lazy(async () => {
@@ -9,7 +11,16 @@ const MasterDesignPage = lazy(async () => {
   return { default: m.MasterDesignPage };
 });
 
+const masterDesignSearchSchema = Schema.Struct({
+  data: Schema.optionalKey(
+    Schema.UndefinedOr(Schema.Literals(datasetModes)).pipe(
+      Schema.catchDecoding(() => Effect.succeedSome(undefined))
+    )
+  ),
+});
+
 export const Route = createFileRoute("/master-design")({
+  validateSearch: Schema.toStandardSchemaV1(masterDesignSearchSchema),
   beforeLoad: () => {
     if (!isFeatureEnabled("componentCatalog")) {
       throw notFound();
