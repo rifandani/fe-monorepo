@@ -13,16 +13,14 @@ export const initialsOf = (name: string): string => {
     .split(/\s+/u)
     .filter((word) => word !== "" && !nameSuffixes.has(word.toLowerCase()));
 
-  const first = words.at(0);
-  const last = words.at(-1);
-
-  if (first === undefined || last === undefined) {
-    return "";
-  }
-
   if (words.length === 1) {
-    return graphemes(first).slice(0, 2).join("").toUpperCase();
+    return graphemes(words.join("")).slice(0, 2).join("").toUpperCase();
   }
 
-  return `${graphemes(first)[0] ?? ""}${graphemes(last)[0] ?? ""}`.toUpperCase();
+  const firstAndLastWords = [...words.slice(0, 1), ...words.slice(1).slice(-1)];
+
+  return firstAndLastWords
+    .map((word) => graphemes(word).slice(0, 1).join(""))
+    .join("")
+    .toUpperCase();
 };
