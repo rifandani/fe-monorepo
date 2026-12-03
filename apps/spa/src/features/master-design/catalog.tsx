@@ -6,6 +6,7 @@ import { SearchField, SearchInput } from "@/components/ui/search-field";
 import { useScrollSpy } from "@/hooks/use-scroll-spy";
 
 import { CatalogNav } from "./catalog-nav";
+import { DatasetToggle } from "./dataset-toggle";
 import { categories, entryIds } from "./registry";
 
 export const MasterDesignCatalog = () => {
@@ -36,10 +37,10 @@ export const MasterDesignCatalog = () => {
               {entryIds.length} components · dev only
             </p>
           </div>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex min-w-0 items-center gap-3">
             <SearchField
               aria-label="Filter components"
-              className="w-56"
+              className="w-full max-w-56 min-w-0"
               onChange={setFilter}
               value={filter}
             >
@@ -73,6 +74,7 @@ export const MasterDesignCatalog = () => {
           <div aria-hidden className="h-[50vh]" />
         </div>
       </main>
+      {import.meta.env.DEV ? <DatasetToggle /> : null}
     </div>
   );
 };

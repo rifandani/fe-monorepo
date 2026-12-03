@@ -16,6 +16,7 @@ import {
   valueToPercent,
   XAxis,
   YAxis,
+  formatChartValue,
 } from "./chart"
 
 export interface LineChartProps extends BaseChartProps {
@@ -42,7 +43,7 @@ export function LineChart({
 
   intervalType = "equidistantPreserveStart",
 
-  valueFormatter = (value: number) => value.toString(),
+  valueFormatter = formatChartValue,
 
   // XAxis
   displayEdgeLabelsOnly = false,

@@ -135,7 +135,7 @@ export function DropdownItem({ className, children, intent, ...props }: Dropdown
 
 export function DropdownLabel({ className, ...props }: TextProps) {
   return (
-    <Text slot="label" className={cn("col-start-2 [&:has(+svg)]:pe-6", className)} {...props} />
+    <Text slot="label" className={cn("col-start-2 min-w-0 [overflow-wrap:anywhere] [&:has(+svg)]:pe-6", className)} {...props} />
   )
 }
 

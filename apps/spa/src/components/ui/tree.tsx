@@ -89,7 +89,12 @@ export function TreeContent({ className, children, ...props }: TreeContentProps)
           ) : (
             <span aria-hidden className="block w-5 shrink-0" />
           )}
-          {typeof children === "function" ? children(values) : children}
+          <span
+            className="min-w-0 truncate"
+            {...(typeof children === "string" && { title: children })}
+          >
+            {typeof children === "function" ? children(values) : children}
+          </span>
         </div>
       )}
     </TreeItemContent>

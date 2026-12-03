@@ -23,6 +23,7 @@ import {
 import { persistence } from "@/lib/layers/persistence";
 import { appRuntime } from "@/lib/layers/runtime";
 import { useTranslation } from "@/providers/i18n/context";
+import { initialsOf } from "@/utils/initials";
 
 const logout = async () => {
   await appRuntime.runPromise(endSession);
@@ -40,7 +41,7 @@ export const ProfileMenu = () => {
         className="focus-visible:ring-primary relative inline text-start outline-hidden focus-visible:ring-1"
         data-slot="menu-trigger"
       >
-        <Avatar initials={user?.username?.slice(0, 2).toUpperCase() ?? "??"} />
+        <Avatar initials={initialsOf(user?.username ?? "")} />
         {isRefreshing ? (
           <span className="bg-background absolute -right-1 -bottom-1 rounded-full p-0.5">
             <Loader className="size-3" aria-label={t("sessionRefreshing")} />

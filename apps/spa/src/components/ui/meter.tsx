@@ -83,7 +83,10 @@ export function MeterHeader({ className, ...props }: React.ComponentProps<"div">
   return (
     <div
       data-slot="meter-header"
-      className={cn("flex items-center justify-between", className)}
+      className={cn(
+        "flex items-center justify-between gap-x-2 *:first:min-w-0 *:first:truncate *:last:shrink-0",
+        className
+      )}
       {...props}
     />
   )

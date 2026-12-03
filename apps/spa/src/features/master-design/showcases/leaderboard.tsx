@@ -8,30 +8,34 @@ import {
   LeaderboardTitle,
 } from "@/components/ui/leaderboard";
 
+import { useCatalogData } from "../use-catalog-data";
 import { Variant, VariantGrid } from "../variant";
 
-export const LeaderboardShowcase = () => (
-  <VariantGrid>
-    <Variant className="w-72" label="sources">
-      <Leaderboard className="w-72">
-        <LeaderboardHeader>
-          <LeaderboardTitle>Top sources</LeaderboardTitle>
-        </LeaderboardHeader>
-        <LeaderboardContent>
-          <LeaderboardItem maxValue={100} value={82}>
-            <LeaderboardStart>Direct</LeaderboardStart>
-            <LeaderboardEnd>82</LeaderboardEnd>
-          </LeaderboardItem>
-          <LeaderboardItem maxValue={100} value={64}>
-            <LeaderboardStart>Organic</LeaderboardStart>
-            <LeaderboardEnd>64</LeaderboardEnd>
-          </LeaderboardItem>
-          <LeaderboardItem maxValue={100} value={41}>
-            <LeaderboardStart>Referral</LeaderboardStart>
-            <LeaderboardEnd>41</LeaderboardEnd>
-          </LeaderboardItem>
-        </LeaderboardContent>
-      </Leaderboard>
-    </Variant>
-  </VariantGrid>
-);
+const numberFormat = new Intl.NumberFormat();
+
+export const LeaderboardShowcase = () => {
+  const { leaderboard, leaderboardTitle } = useCatalogData();
+  const max = Math.max(100, ...leaderboard.map((row) => row.value));
+
+  return (
+    <VariantGrid>
+      <Variant className="w-72" label="sources">
+        <Leaderboard className="w-72">
+          <LeaderboardHeader>
+            <LeaderboardTitle>{leaderboardTitle}</LeaderboardTitle>
+          </LeaderboardHeader>
+          <LeaderboardContent>
+            {leaderboard.map((row) => (
+              <LeaderboardItem key={row.label} maxValue={max} value={row.value}>
+                <LeaderboardStart>{row.label}</LeaderboardStart>
+                <LeaderboardEnd>
+                  {numberFormat.format(row.value)}
+                </LeaderboardEnd>
+              </LeaderboardItem>
+            ))}
+          </LeaderboardContent>
+        </Leaderboard>
+      </Variant>
+    </VariantGrid>
+  );
+};

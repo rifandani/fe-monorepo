@@ -16,6 +16,7 @@ import {
   valueToPercent,
   XAxis,
   YAxis,
+  formatChartValue,
 } from "./chart"
 
 export interface BarChartProps extends BaseChartProps {
@@ -52,7 +53,7 @@ export function BarChart({
   barRadius,
   barProps,
 
-  valueFormatter = (value: number) => value.toString(),
+  valueFormatter = formatChartValue,
 
   // XAxis
   displayEdgeLabelsOnly = false,

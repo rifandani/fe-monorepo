@@ -6,47 +6,46 @@ import {
 } from "@/components/ui/combo-box";
 import { Label } from "@/components/ui/field";
 
+import { useCatalogData } from "../use-catalog-data";
 import { Variant, VariantGrid } from "../variant";
 
-const fruits = [
-  { id: "apple", name: "Apple" },
-  { id: "banana", name: "Banana" },
-  { id: "cherry", name: "Cherry" },
-];
+export const ComboBoxShowcase = () => {
+  const { options } = useCatalogData();
 
-export const ComboBoxShowcase = () => (
-  <VariantGrid>
-    <Variant label="default">
-      <ComboBox className="w-56" defaultValue="apple">
-        <Label>Fruit</Label>
-        <ComboBoxInput />
-        <ComboBoxContent items={fruits}>
-          {(item) => <ComboBoxItem>{item.name}</ComboBoxItem>}
-        </ComboBoxContent>
-      </ComboBox>
-    </Variant>
+  return (
+    <VariantGrid>
+      <Variant label="default">
+        <ComboBox className="w-56" defaultValue={options[1]?.id ?? null}>
+          <Label>Fruit</Label>
+          <ComboBoxInput />
+          <ComboBoxContent items={options}>
+            {(item) => <ComboBoxItem>{item.name}</ComboBoxItem>}
+          </ComboBoxContent>
+        </ComboBox>
+      </Variant>
 
-    <Variant label="placeholder">
-      <ComboBox aria-label="Fruit" className="w-56">
-        <ComboBoxInput placeholder="Pick a fruit…" />
-        <ComboBoxContent items={fruits}>
-          {(item) => <ComboBoxItem>{item.name}</ComboBoxItem>}
-        </ComboBoxContent>
-      </ComboBox>
-    </Variant>
+      <Variant label="placeholder">
+        <ComboBox aria-label="Fruit" className="w-56">
+          <ComboBoxInput placeholder="Pick a fruit…" />
+          <ComboBoxContent items={options}>
+            {(item) => <ComboBoxItem>{item.name}</ComboBoxItem>}
+          </ComboBoxContent>
+        </ComboBox>
+      </Variant>
 
-    <Variant label="isDisabled">
-      <ComboBox
-        aria-label="Fruit"
-        className="w-56"
-        defaultValue="banana"
-        isDisabled
-      >
-        <ComboBoxInput />
-        <ComboBoxContent items={fruits}>
-          {(item) => <ComboBoxItem>{item.name}</ComboBoxItem>}
-        </ComboBoxContent>
-      </ComboBox>
-    </Variant>
-  </VariantGrid>
-);
+      <Variant label="isDisabled">
+        <ComboBox
+          aria-label="Fruit"
+          className="w-56"
+          defaultValue={options[0]?.id ?? null}
+          isDisabled
+        >
+          <ComboBoxInput />
+          <ComboBoxContent items={options}>
+            {(item) => <ComboBoxItem>{item.name}</ComboBoxItem>}
+          </ComboBoxContent>
+        </ComboBox>
+      </Variant>
+    </VariantGrid>
+  );
+};

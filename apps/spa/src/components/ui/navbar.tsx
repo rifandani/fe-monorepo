@@ -186,7 +186,7 @@ export function NavbarSection({ className, ...props }: React.ComponentProps<"div
     <div
         data-slot="navbar-section"
         className={cn(
-          "col-span-full grid grid-cols-[auto_1fr] flex-col gap-3 gap-y-0.5 md:flex md:flex-none md:grid-cols-none md:flex-row md:items-center md:gap-2.5",
+          "col-span-full grid grid-cols-[auto_1fr] flex-col gap-3 gap-y-0.5 md:flex md:min-w-0 md:flex-initial md:grid-cols-none md:flex-row md:flex-wrap md:items-center md:gap-2.5",
           className
         )}
         {...props}
@@ -211,7 +211,7 @@ export function NavbarItem({ className, isCurrent, ...props }: NavbarItemProps) 
           "group/sidebar-item pressed:bg-secondary pressed:text-secondary-foreground hover:bg-secondary hover:text-secondary-foreground",
           "aria-[current=page]:text-foreground aria-[current=page]*:[svg]:text-foreground",
           "col-span-full grid grid-cols-[auto_1fr_1.5rem_0.5rem_auto] supports-[grid-template-columns:subgrid]:grid-cols-subgrid md:supports-[grid-template-columns:subgrid]:grid-cols-none",
-          "relative min-w-0 items-center gap-x-3 rounded-lg p-2 text-start font-medium text-base/6 md:gap-x-(--navbar-gutter) md:px-(--navbar-gutter) md:py-[calc(var(--navbar-gutter)---spacing(0.5))] md:text-sm/5",
+          "relative min-w-0 items-center gap-x-3 rounded-lg p-2 md:shrink-0 md:whitespace-nowrap text-start font-medium text-base/6 md:gap-x-(--navbar-gutter) md:px-(--navbar-gutter) md:py-[calc(var(--navbar-gutter)---spacing(0.5))] md:text-sm/5",
           "*:[svg]:size-5 *:[svg]:shrink-0 *:[svg]:text-muted-foreground md:*:[svg]:size-4",
           "*:data-[slot=loader]:size-5 *:data-[slot=loader]:shrink-0 md:*:data-[slot=loader]:size-4",
           "*:not-nth-2:last:[svg]:row-start-1 *:not-nth-2:last:[svg]:ms-auto *:not-nth-2:last:[svg]:size-5 md:*:not-nth-2:last:[svg]:size-4",
@@ -250,7 +250,7 @@ export function NavbarSpacer({ className, ref, ...props }: React.ComponentProps<
 }
 
 export function NavbarStart({ className, ref, ...props }: React.ComponentProps<"div">) {
-  return <div ref={ref} className={cn("relative p-2 py-4 md:p-0.5", className)} {...props} />
+  return <div ref={ref} className={cn("relative p-2 py-4 md:shrink-0 md:p-0.5 md:whitespace-nowrap", className)} {...props} />
 }
 
 export function NavbarGap({ className, ref, ...props }: React.ComponentProps<"div">) {

@@ -90,14 +90,14 @@ const EditProfileSection = () => {
   const { birthDate, email, image, username } = data ?? {};
 
   return (
-    <XStack mb="$3" height="$10" gap="$5">
+    <XStack mb="$3" minH="$10" gap="$5">
       <Image
         testID="profile-image"
         source={image ?? null}
         placeholder={{ blurhash: BLURHASH }}
         transition={1000}
-        contentFit="fill"
-        style={{ borderRadius: 1000, width: 100 }}
+        contentFit="cover"
+        style={{ borderRadius: 1000, width: 100, height: 100 }}
       />
 
       <YStack flex={1}>

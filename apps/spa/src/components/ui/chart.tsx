@@ -174,6 +174,14 @@ export interface BaseChartProps extends React.HTMLAttributes<HTMLDivElement> {
   hideYAxis?: boolean
 }
 
+const compactNumberFormat = new Intl.NumberFormat(undefined, {
+  notation: "compact",
+  maximumFractionDigits: 1,
+})
+
+export const formatChartValue = (value: number): string =>
+  Number.isFinite(value) ? compactNumberFormat.format(value) : String(value)
+
 export function Chart({
   id,
   className,
@@ -226,9 +234,19 @@ export function Chart({
         {...props}
       >
         <ChartStyle id={chartId} config={config} />
-        <ResponsiveContainer height={containerHeight ?? (isMobile ? 200 : 370)}>
-          {typeof children === "function" ? children(value) : children}
-        </ResponsiveContainer>
+        {_data.length === 0 ? (
+          <div
+            data-slot="chart-empty"
+            className="grid w-full place-content-center text-muted-foreground text-sm"
+            style={{ height: containerHeight ?? (isMobile ? 200 : 370) }}
+          >
+            No data
+          </div>
+        ) : (
+          <ResponsiveContainer height={containerHeight ?? (isMobile ? 200 : 370)}>
+            {typeof children === "function" ? children(value) : children}
+          </ResponsiveContainer>
+        )}
       </div>
     </ChartContext>
   )

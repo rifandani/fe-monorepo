@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from "react"
+import { HiUser } from "react-icons/hi2"
 import { cn } from "cn"
 
 export interface AvatarProps {
@@ -33,6 +35,10 @@ export function Avatar({
   className,
   ...props
 }: AvatarProps & React.ComponentPropsWithoutRef<"span">) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const showImage = src !== null && src !== "" && failedSrc !== src
+  const hasInitials = initials !== undefined && initials.trim() !== ""
+
   return (
     <span
       data-slot="avatar"
@@ -58,7 +64,10 @@ export function Avatar({
         className
       )}
     >
-      {initials && (
+      {!showImage && !hasInitials && (
+        <HiUser aria-hidden className="size-full p-[20%] text-muted-foreground" />
+      )}
+      {hasInitials && (
         <svg
           className="size-full select-none fill-current p-[5%] font-md text-[48px] uppercase"
           viewBox="0 0 100 100"
@@ -77,7 +86,16 @@ export function Avatar({
           </text>
         </svg>
       )}
-      {src && <img className="size-full object-cover object-center" src={src} alt={alt} />}
+      {showImage && (
+        <img
+          className="size-full object-cover object-center"
+          src={src}
+          alt={alt}
+          onError={() => {
+            setFailedSrc(src)
+          }}
+        />
+      )}
     </span>
   )
 }

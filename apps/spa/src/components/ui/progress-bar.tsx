@@ -41,7 +41,10 @@ export function ProgressBarHeader({ className, ...props }: React.ComponentProps<
   return (
     <div
       data-slot="progress-bar-header"
-      className={cn("flex items-center justify-between", className)}
+      className={cn(
+        "flex items-center justify-between gap-x-2 *:first:min-w-0 *:first:truncate *:last:shrink-0",
+        className
+      )}
       {...props}
     />
   )
