@@ -22,7 +22,7 @@ Briefly state what you found. Ask for the next missing choice with the available
 
 Start with:
 
-1. **Apps:** offer to keep both apps, keep SPA and remove Expo, or keep Expo and remove SPA. Identify any user work in an app before proposing its removal.
+1. **Apps:** offer to keep both apps, keep SPA and remove Expo, or keep Expo and remove SPA. Tell the user that a removal also removes the app's code, configuration, agent skills, and MCP servers. Identify any user work in an app before proposing its removal.
 2. **Identity:** project name, description, author, target GitHub `owner/repo`, report contact, and license. A fork can have an upstream remote; confirm the destination when the remotes are unclear.
 3. **Package history:** offer to keep the internal `@workspace` scope. Ask whether to keep package versions or reset them to `0.0.0` or `1.0.0`, and whether to clear template changelog entries.
 
@@ -32,9 +32,9 @@ Collect app-specific choices when you reach that app's reference. A user can def
 
 ## 3. Apply repo setup
 
-Read [Repo setup](references/repo.md). Apply each relevant item with the collected choices. Resolve any remaining choice before its dependent edit. If an app is removed, also remove its references from scripts, workspace configuration, CI, and documentation. Keep shared packages that a retained app needs.
+Read [Repo setup](references/repo.md). Apply each relevant item with the collected choices. Resolve any remaining choice before its dependent edit. If an app is removed, also remove its references from scripts, workspace configuration, CI, and documentation. Keep shared packages that a retained app needs. Then read [Agent tooling](references/agent-tooling.md) and remove the skills and MCP servers that serve only the removed app.
 
-**Done:** Every repo setup item is done, pending, or not applicable. Retained workspace dependencies resolve to existing packages.
+**Done:** Every repo setup item is done, pending, or not applicable. Retained workspace dependencies resolve to existing packages. No file, skill, or MCP server serves only a removed app.
 
 ## 4. Write the product
 

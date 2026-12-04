@@ -24,6 +24,20 @@ If the user changes `@workspace`, find every consumer. Include `.changeset/confi
 
 Read the runtime and package-manager requirements from `.node-version` and `package.json`. Install dependencies if needed. Use the current prepare script to initialize Husky and other required local setup. Verify that Git uses the intended hooks path.
 
-For an app selected for removal, inspect its dependents first. Remove its directory and references from root scripts, Changesets groups, Vitest projects and aliases, TypeScript configuration, Portless, security tooling, workflows, Docker configuration, and README links where present. Keep tooling used by the retained app. Regenerate the lockfile with the package manager and check that references to removed workspace packages are resolved.
+For an app selected for removal, inspect its dependents first. Remove its directory and references from root scripts, Changesets groups, Vitest projects and aliases, TypeScript configuration, Portless, security tooling, workflows, Docker configuration, and README links where present. Also examine:
+
+- Lint, format, Fallow, Stryker, and editor configuration, `.gitignore`, `.dockerignore`, and `.worktreeinclude`.
+- Agent instructions: `AGENTS.md`, `GLOSSARY-MAP.md`, and `docs/agents/`.
+- Docs and ADRs about the removed app, for example the SPA DAST scan in `docs/security/` and `docs/adr/`.
+- Root dev dependencies that only the removed app uses, and app-specific code in `packages/core`.
+
+Find the remaining references; the second command finds files that name the app but not its path:
+
+```bash
+git grep -l -i -E 'apps/<app>|@workspace/<app>|bun <app>' -- . ':!apps' ':!repos' ':!.agents' ':!.claude/skills' ':!.cursor/skills' ':!bun.lock' ':!*CHANGELOG.md'
+git grep -l -i -w '<app>' -- . ':!apps' ':!repos' ':!.agents' ':!.claude/skills' ':!.cursor/skills' ':!bun.lock' ':!*CHANGELOG.md'
+```
+
+Keep tooling used by the retained app. Regenerate the lockfile with the package manager and check that references to removed workspace packages are resolved.
 
 Review all items, including those in files that have moved. Record absent optional files as not applicable and unresolved choices as pending.
