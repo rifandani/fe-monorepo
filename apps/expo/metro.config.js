@@ -15,6 +15,7 @@ const SINGLETON_PACKAGES = [
   "expo-constants",
   "expo-font",
   "expo-linking",
+  "expo-status-bar",
 ];
 
 const appPackageJsonPath = path.join(__dirname, "package.json");

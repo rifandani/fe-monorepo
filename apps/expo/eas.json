@@ -1,6 +1,6 @@
 {
   "cli": {
-    "version": ">=27.11.0",
+    "version": ">=28.0.0",
     "requireCommit": true,
     "appVersionSource": "remote"
   },

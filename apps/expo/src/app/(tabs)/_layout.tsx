@@ -1,5 +1,7 @@
 import Feather from "@expo/vector-icons/Feather";
+import { Predicate } from "effect";
 import { Tabs } from "expo-router";
+import type { ColorValue } from "react-native";
 
 import { useTranslation } from "@/providers/i18n/context";
 
@@ -7,12 +9,25 @@ export const unstable_settings = {
   initialRouteName: "index",
 };
 
-const HomeTabIcon = ({ color }: { color: string }) => (
-  <Feather testID="home-tab-icon" name="home" size={24} color={color} />
+const toIconColor = (color: ColorValue) =>
+  Predicate.isString(color) ? color : undefined;
+
+const HomeTabIcon = ({ color }: { color: ColorValue }) => (
+  <Feather
+    testID="home-tab-icon"
+    name="home"
+    size={24}
+    color={toIconColor(color)}
+  />
 );
 
-const ProfileTabIcon = ({ color }: { color: string }) => (
-  <Feather testID="profile-tab-icon" name="user" size={24} color={color} />
+const ProfileTabIcon = ({ color }: { color: ColorValue }) => (
+  <Feather
+    testID="profile-tab-icon"
+    name="user"
+    size={24}
+    color={toIconColor(color)}
+  />
 );
 
 const TabsLayout = () => {

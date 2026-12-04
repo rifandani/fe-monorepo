@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { Theme } from "@react-navigation/native";
-import { ThemeProvider } from "@react-navigation/native";
 import { Match } from "effect";
+import { ThemeProvider } from "expo-router/react-navigation";
+import type { Theme } from "expo-router/react-navigation";
 import { StatusBar } from "expo-status-bar";
 import { Platform, useColorScheme } from "react-native";
 import type { TamaguiProviderProps } from "tamagui";

@@ -53,6 +53,7 @@ const getDynamicAppConfig = (environment?: AppVariant) => {
 };
 
 const PLUGINS = [
+  "expo-image",
   "expo-localization",
   "expo-router",
   [
