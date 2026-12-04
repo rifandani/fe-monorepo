@@ -16,11 +16,6 @@
 > Full list of [EAS CLI commands](https://github.com/expo/eas-cli/blob/main/packages/eas-cli/README.md)
 
 ```bash
-# setup EAS CLI autocomplete
-eas autocomplete zsh # then, follow the instructions
-```
-
-```bash
 # login into EAS account
 eas login # then, follow the instructions
 ```
