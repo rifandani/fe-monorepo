@@ -55,6 +55,10 @@
     "expo:test:unit": "vitest run --project expo"
   },
   "devDependencies": {
+    "@babel/generator": "7.29.7",
+    "@babel/parser": "7.29.7",
+    "@babel/traverse": "7.29.7",
+    "@babel/types": "7.29.7",
     "@changesets/cli": "3.1.0",
     "@chenglou/freerange": "0.0.5",
     "@effect/tsgo": "0.74.1",
@@ -87,7 +91,6 @@
   },
   "overrides": {
     "@react-navigation/core": "7.25.0",
-    "@xmldom/xmldom": "0.9.12",
     "cross-spawn": "7.1.2",
     "postcss": "8.5.32"
   },
