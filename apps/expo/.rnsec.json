@@ -1,0 +1,9 @@
+{
+  "ignoredRules": [],
+  "exclude": [],
+  "severityOverrides": {},
+  "respectGitignore": true,
+  "npmVulnerabilityScanning": {
+    "enabled": false
+  }
+}
