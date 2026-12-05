@@ -2,3 +2,6 @@ sandbox_mode = "workspace-write"
 
 [mcp_servers.expo]
 url = "https://mcp.expo.dev/mcp"
+
+[mcp_servers.maestro-docs]
+url = "https://docs.maestro.dev/~gitbook/mcp"
