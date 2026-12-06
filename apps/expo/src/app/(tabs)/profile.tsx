@@ -1,7 +1,13 @@
 import { useAtomValue } from "@effect/atom-react";
-import Feather from "@expo/vector-icons/Feather";
-import { useToastController } from "@tamagui/toast";
-import type { Locale } from "@workspace/core/i18n/locale";
+import {
+  Button,
+  Column,
+  FieldGroup,
+  Icon,
+  ListItem,
+  RNHostView,
+  Row,
+} from "@expo/ui";
 import {
   endSession,
   sessionActivityAtom,
@@ -11,50 +17,70 @@ import { Image } from "expo-image";
 import { useFocusEffect } from "expo-router";
 import {
   checkForUpdateAsync,
-  reloadAsync,
   fetchUpdateAsync,
+  reloadAsync,
   useUpdates,
 } from "expo-updates";
-import { Platform } from "react-native";
-import {
-  H6,
-  ListItem,
-  Paragraph,
-  Separator,
-  Spinner,
-  useTheme,
-  XStack,
-  YStack,
-} from "tamagui";
+import { useCallback } from "react";
+import { ActivityIndicator, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { BaseButton } from "@/components/button/base-button";
+import { AppHost } from "@/components/app-host";
+import { AppText } from "@/components/app-text";
 import { ProfileLanguageChanger } from "@/features/user/components/profile-language-changer";
-import { ProfileListItem } from "@/features/user/components/profile-list-item";
 import { ProfileThemeChanger } from "@/features/user/components/profile-theme-changer";
 import { useGetUser } from "@/features/user/hooks/use-get-user";
+import { useAppTheme } from "@/hooks/use-app-theme";
+import { useBaseSheet } from "@/hooks/use-base-sheet";
 import { persistence } from "@/lib/layers/persistence";
 import { appRuntime } from "@/lib/layers/runtime";
 import { useTranslation } from "@/providers/i18n/context";
 import { BLURHASH } from "@/shared/constants/global";
+import { ICONS } from "@/shared/constants/icons";
 import { formatDisplayDate } from "@/utils/date";
-import type { ToastCustomData } from "@/utils/toast";
+import { toast } from "@/utils/toast";
 
-const BirthDate = ({
-  birthDate,
-  locale,
-}: {
-  birthDate: string | undefined;
-  locale: Locale;
-}) => {
-  if (birthDate === undefined || birthDate === "") {
-    return null;
-  }
+const ICON_SIZE = 20;
+const AVATAR_SIZE = 88;
 
-  return (
-    <Paragraph size="$2" opacity={0.7}>
-      {formatDisplayDate(birthDate, locale)}
-    </Paragraph>
+const runOrToast = (task: () => Promise<void>) => {
+  void (async () => {
+    try {
+      await task();
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : String(error), {
+        preset: "error",
+      });
+    }
+  })();
+};
+
+const useUpdateCheck = () => {
+  const { isUpdateAvailable, isUpdatePending } = useUpdates();
+
+  useFocusEffect(
+    useCallback(() => {
+      runOrToast(async () => {
+        await checkForUpdateAsync();
+      });
+    }, [])
   );
+  useFocusEffect(
+    useCallback(() => {
+      if (isUpdatePending) {
+        runOrToast(reloadAsync);
+      }
+    }, [isUpdatePending])
+  );
+
+  return {
+    isUpdateAvailable,
+    handleDownloadUpdate: () => {
+      runOrToast(async () => {
+        await fetchUpdateAsync();
+      });
+    },
+  };
 };
 
 const SessionRefreshing = () => {
@@ -66,155 +92,167 @@ const SessionRefreshing = () => {
   }
 
   return (
-    <XStack items="center" gap="$2">
-      <Spinner size="small" />
-      <Paragraph size="$2" opacity={0.7}>
+    <Row alignment="center" spacing={8}>
+      <RNHostView matchContents>
+        <ActivityIndicator size="small" />
+      </RNHostView>
+      <AppText variant="caption" tone="muted">
         {t("sessionRefreshing")}
-      </Paragraph>
-    </XStack>
+      </AppText>
+    </Row>
   );
 };
 
-const EditProfileSection = () => {
+const ProfileHeader = () => {
   const { t, locale } = useTranslation();
   const user = useAtomValue(persistence.sessionAtom);
-
-  const { data } = useGetUser(
-    user
-      ? {
-          id: user.id,
-        }
-      : undefined
-  );
-
+  const { data } = useGetUser(user ? { id: user.id } : undefined);
   const { birthDate, email, image, username } = data ?? {};
 
   return (
-    <XStack mb="$3" minH="$10" gap="$5">
-      <Image
-        testID="profile-image"
-        source={image ?? null}
-        placeholder={{ blurhash: BLURHASH }}
-        transition={1000}
-        contentFit="cover"
-        style={{ borderRadius: 1000, width: 100, height: 100 }}
-      />
+    <Row alignment="center" spacing={16}>
+      <RNHostView matchContents>
+        <Image
+          testID="profile-image"
+          source={image ?? null}
+          placeholder={{ blurhash: BLURHASH }}
+          transition={1000}
+          contentFit="cover"
+          style={{
+            borderRadius: AVATAR_SIZE / 2,
+            height: AVATAR_SIZE,
+            width: AVATAR_SIZE,
+          }}
+        />
+      </RNHostView>
 
-      <YStack flex={1}>
-        <H6 size="$4">{username}</H6>
-        <Paragraph size="$3">{email}</Paragraph>
-        <BirthDate birthDate={birthDate} locale={locale} />
+      <Column spacing={4}>
+        <AppText variant="heading">{username ?? ""}</AppText>
+        <AppText variant="caption">{email ?? ""}</AppText>
+        {birthDate === undefined || birthDate === "" ? null : (
+          <AppText variant="caption" tone="muted">
+            {formatDisplayDate(birthDate, locale)}
+          </AppText>
+        )}
         <SessionRefreshing />
-
-        <BaseButton mt="auto" p="$2" width="$11" icon={<Feather name="edit" />}>
-          {t("editProfile")}
-        </BaseButton>
-      </YStack>
-    </XStack>
-  );
-};
-
-const CheckForUpdatesListItem = () => {
-  const { show } = useToastController();
-  const { t } = useTranslation();
-  const { isUpdateAvailable, isUpdatePending } = useUpdates();
-  useFocusEffect(() => {
-    void (async () => {
-      try {
-        await checkForUpdateAsync();
-      } catch (error) {
-        show(error instanceof Error ? error.message : String(error), {
-          customData: {
-            preset: "error",
-          } satisfies ToastCustomData,
-        });
-      }
-    })();
-  });
-  useFocusEffect(() => {
-    if (isUpdatePending) {
-      void (async () => {
-        try {
-          await reloadAsync();
-        } catch (error) {
-          show(error instanceof Error ? error.message : String(error), {
-            customData: {
-              preset: "error",
-            } satisfies ToastCustomData,
-          });
-        }
-      })();
-    }
-  });
-
-  if (!isUpdateAvailable) {
-    return null;
-  }
-
-  return (
-    <ProfileListItem
-      icon={<Feather name="download-cloud" />}
-      onPress={() => {
-        void (async () => {
-          try {
-            await fetchUpdateAsync();
-          } catch (error) {
-            show(error instanceof Error ? error.message : String(error), {
-              customData: {
-                preset: "error",
-              } satisfies ToastCustomData,
-            });
-          }
-        })();
-      }}
-    >
-      <ListItem.Text>{t("newUpdateAvailable")}</ListItem.Text>
-      <ListItem.Subtitle>{t("downloadAndInstallUpdate")}</ListItem.Subtitle>
-    </ProfileListItem>
-  );
-};
-
-const LogoutListItem = () => {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  const $red10 = theme?.red10?.get() || "";
-
-  return (
-    <ProfileListItem
-      pressStyle={{
-        bg: "$red2",
-        radiused: true,
-      }}
-      icon={<Feather name="log-out" color={$red10} />}
-      iconAfter={<Feather name="chevron-right" color={$red10} />}
-      onPress={() => {
-        void appRuntime.runPromise(endSession);
-      }}
-    >
-      <ListItem.Text color="$red10">{t("logout")}</ListItem.Text>
-    </ProfileListItem>
+        <Button variant="outlined" label={t("editProfile")} />
+      </Column>
+    </Row>
   );
 };
 
 export { BaseErrorBoundary as ErrorBoundary } from "@/components/base-error-boundary";
 
-const TabsProfileScreen = () => (
-  <YStack flex={1} p="$3" pt={Platform.select({ android: "$6", ios: "$9" })}>
-    <EditProfileSection />
-    <ProfileThemeChanger />
-    <ProfileLanguageChanger />
+const TabsProfileScreen = () => {
+  const { t } = useTranslation();
+  const { colors } = useAppTheme();
+  const { top } = useSafeAreaInsets();
+  const themeSheet = useBaseSheet();
+  const languageSheet = useBaseSheet();
+  const { isUpdateAvailable, handleDownloadUpdate } = useUpdateCheck();
 
-    <Separator my="$2" />
+  const chevron = (
+    <Icon name={ICONS.chevronRight} size={14} color={colors.mutedText} />
+  );
 
-    <CheckForUpdatesListItem />
-    <LogoutListItem />
-    <Paragraph mt="auto" size="$2" text="center">
-      {"Version "}
-      {nativeApplicationVersion}
-      {" Build "}
-      {nativeBuildVersion}
-    </Paragraph>
-  </YStack>
-);
+  return (
+    <View
+      style={{
+        backgroundColor: colors.groupedBackground,
+        flex: 1,
+        paddingTop: top,
+      }}
+    >
+      <AppHost style={{ flex: 1 }}>
+        <FieldGroup>
+          <FieldGroup.Section>
+            <ProfileHeader />
+          </FieldGroup.Section>
+
+          <FieldGroup.Section>
+            <ListItem
+              testID="profile-theme"
+              leading={
+                <Icon
+                  name={ICONS.dark}
+                  size={ICON_SIZE}
+                  color={colors.primary}
+                />
+              }
+              trailing={chevron}
+              onPress={themeSheet.handleOpen}
+            >
+              {t("theme")}
+            </ListItem>
+            <ListItem
+              testID="profile-language"
+              leading={
+                <Icon
+                  name={ICONS.language}
+                  size={ICON_SIZE}
+                  color={colors.primary}
+                />
+              }
+              trailing={chevron}
+              onPress={languageSheet.handleOpen}
+            >
+              {t("language")}
+            </ListItem>
+          </FieldGroup.Section>
+
+          <FieldGroup.Section>
+            {isUpdateAvailable ? (
+              <ListItem
+                testID="profile-update"
+                leading={
+                  <Icon
+                    name={ICONS.download}
+                    size={ICON_SIZE}
+                    color={colors.primary}
+                  />
+                }
+                supportingText={t("downloadAndInstallUpdate")}
+                trailing={chevron}
+                onPress={handleDownloadUpdate}
+              >
+                {t("newUpdateAvailable")}
+              </ListItem>
+            ) : null}
+            <ListItem
+              testID="profile-logout"
+              leading={
+                <Icon
+                  name={ICONS.logout}
+                  size={ICON_SIZE}
+                  color={colors.danger}
+                />
+              }
+              onPress={() => {
+                void appRuntime.runPromise(endSession);
+              }}
+            >
+              <AppText tone="danger">{t("logout")}</AppText>
+            </ListItem>
+
+            <FieldGroup.SectionFooter>
+              <AppText variant="caption" tone="muted">
+                {`Version ${nativeApplicationVersion ?? "-"} Build ${nativeBuildVersion ?? "-"}`}
+              </AppText>
+            </FieldGroup.SectionFooter>
+          </FieldGroup.Section>
+        </FieldGroup>
+      </AppHost>
+
+      <ProfileThemeChanger
+        isPresented={themeSheet.isPresented}
+        onDismiss={themeSheet.handleClose}
+      />
+      <ProfileLanguageChanger
+        isPresented={languageSheet.isPresented}
+        onDismiss={languageSheet.handleClose}
+      />
+    </View>
+  );
+};
 
 export default TabsProfileScreen;

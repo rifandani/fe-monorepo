@@ -1,21 +1,27 @@
-import Feather from "@expo/vector-icons/Feather";
+import { Button, Column, Spacer } from "@expo/ui";
 import type { ErrorBoundaryProps } from "expo-router";
-import { H5, Paragraph, YStack } from "tamagui";
 
-import { BaseButton } from "@/components/button/base-button";
+import { AppHost } from "@/components/app-host";
+import { AppText } from "@/components/app-text";
 
 export const BaseErrorBoundary = ({ error, retry }: ErrorBoundaryProps) => (
-  <YStack flex={1} justify="center" gap="$3" px="$5">
-    <H5 color="$red10">{error.name}</H5>
-    <Paragraph fontStyle="italic">{error.message}</Paragraph>
-
-    <BaseButton
-      icon={<Feather name="repeat" />}
-      onPress={() => {
-        void retry();
-      }}
+  <AppHost style={{ flex: 1 }}>
+    <Column
+      spacing={12}
+      style={{ height: "100%", paddingHorizontal: 20, width: "100%" }}
     >
-      Try Again
-    </BaseButton>
-  </YStack>
+      <Spacer flexible />
+      <AppText variant="heading" tone="danger">
+        {error.name}
+      </AppText>
+      <AppText>{error.message}</AppText>
+      <Button
+        label="Try Again"
+        onPress={() => {
+          void retry();
+        }}
+      />
+      <Spacer flexible />
+    </Column>
+  </AppHost>
 );

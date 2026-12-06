@@ -5,12 +5,15 @@ import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
+import { syncAppearanceWithTheme } from "@/lib/appearance";
 import { persistence } from "@/lib/layers/persistence";
 import { DevPlugins } from "@/providers/dev-plugins";
 import { TranslationProvider, useTranslation } from "@/providers/i18n/context";
 import { AppQueryProvider } from "@/providers/query/provider";
-import { AppTamaguiProvider } from "@/providers/tamagui/provider";
+import { AppThemeProvider } from "@/providers/theme/provider";
 import { AppToastProvider } from "@/providers/toast/provider";
+
+syncAppearanceWithTheme();
 
 SplashScreen.setOptions({
   duration: 1000,
@@ -52,12 +55,12 @@ const RootLayout = () => (
     <PersistenceProvider persistence={persistence}>
       <TranslationProvider>
         <AppQueryProvider>
-          <AppTamaguiProvider>
+          <AppThemeProvider>
             <AppToastProvider>
               <App />
               <DevPlugins />
             </AppToastProvider>
-          </AppTamaguiProvider>
+          </AppThemeProvider>
         </AppQueryProvider>
       </TranslationProvider>
     </PersistenceProvider>

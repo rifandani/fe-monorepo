@@ -1,59 +1,55 @@
 import { useAtom } from "@effect/atom-react";
-import Feather from "@expo/vector-icons/Feather";
-import { Fragment } from "react";
-import { ListItem } from "tamagui";
+import { Icon, ListItem } from "@expo/ui";
 
-import { FitSheet } from "@/components/sheet/fit-sheet";
-import { ProfileListItem } from "@/features/user/components/profile-list-item";
-import { useBaseSheet } from "@/hooks/use-base-sheet";
+import { BaseSheet } from "@/components/sheet/base-sheet";
+import { useAppTheme } from "@/hooks/use-app-theme";
 import { persistence } from "@/lib/layers/persistence";
 import { useTranslation } from "@/providers/i18n/context";
+import { ICONS } from "@/shared/constants/icons";
 
 const THEME_OPTIONS = [
-  { icon: "sun", value: "light" },
-  { icon: "moon", value: "dark" },
-  { icon: "tablet", value: "system" },
+  { icon: ICONS.light, value: "light" },
+  { icon: ICONS.dark, value: "dark" },
+  { icon: ICONS.system, value: "system" },
 ] as const;
 
-export const ProfileThemeChanger = () => {
+interface ProfileThemeChangerProps {
+  isPresented: boolean;
+  onDismiss: () => void;
+}
+
+export const ProfileThemeChanger = ({
+  isPresented,
+  onDismiss,
+}: ProfileThemeChangerProps) => {
   const { t } = useTranslation();
+  const { colors } = useAppTheme();
   const [theme, setTheme] = useAtom(persistence.themeAtom);
-  const { state, setState, open } = useBaseSheet();
 
   return (
-    <>
-      <ProfileListItem
-        title={t("theme")}
-        icon={<Feather name="moon" />}
-        onPress={open}
-      />
-
-      <FitSheet state={state} setState={setState}>
-        {THEME_OPTIONS.map((option, index) => (
-          <Fragment key={option.value}>
-            {index > 0 && <FitSheet.Separator />}
-            <FitSheet.Item>
-              <ListItem
-                pressTheme
-                title={t(option.value)}
-                icon={<Feather name={option.icon} size={20} />}
-                iconAfter={
-                  theme === option.value ? (
-                    <Feather
-                      testID={`profile-theme-${option.value}-checked`}
-                      name="check-circle"
-                      size={20}
-                    />
-                  ) : undefined
-                }
-                onPress={() => {
-                  setTheme(option.value);
-                }}
+    <BaseSheet isPresented={isPresented} onDismiss={onDismiss}>
+      {THEME_OPTIONS.map((option) => (
+        <ListItem
+          key={`${option.value}-${String(theme === option.value)}`}
+          testID={`profile-theme-${option.value}`}
+          leading={<Icon name={option.icon} size={20} color={colors.text} />}
+          trailing={
+            theme === option.value ? (
+              <Icon
+                testID={`profile-theme-${option.value}-checked`}
+                name={ICONS.check}
+                size={20}
+                color={colors.primary}
               />
-            </FitSheet.Item>
-          </Fragment>
-        ))}
-      </FitSheet>
-    </>
+            ) : null
+          }
+          onPress={() => {
+            setTheme(option.value);
+          }}
+        >
+          {t(option.value)}
+        </ListItem>
+      ))}
+    </BaseSheet>
   );
 };

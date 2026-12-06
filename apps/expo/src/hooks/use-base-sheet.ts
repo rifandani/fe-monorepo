@@ -1,20 +1,15 @@
 import { useState } from "react";
 
-import type { BaseSheetState } from "@/components/sheet/types";
-
 export const useBaseSheet = () => {
-  const [state, setState] = useState<BaseSheetState>({
-    open: false,
-    position: 0,
-  });
+  const [isPresented, setIsPresented] = useState(false);
 
-  const open = () => {
-    setState((prev) => ({ ...prev, open: true }));
+  const handleOpen = () => {
+    setIsPresented(true);
   };
 
-  const close = () => {
-    setState((prev) => ({ ...prev, open: false }));
+  const handleClose = () => {
+    setIsPresented(false);
   };
 
-  return { state, setState, open, close };
+  return { isPresented, handleOpen, handleClose };
 };

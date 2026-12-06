@@ -3,20 +3,24 @@ onFlowStart:
   - runFlow: ../shared/_on-flow-start.yaml
 ---
 # run failed login
-- tapOn: "Your username..."
+- tapOn:
+    id: "login-form-username-input"
 - inputText: "em"
 - assertVisible: "username must contain at least 3 characters"
 - inputText: "ilys"
-- tapOn: "Your password..."
+- tapOn:
+    id: "login-form-password-input"
 - inputText: "em"
 - assertVisible: "password must contain at least 6 characters"
-- inputText: "ilyspass_incorrect"
+- inputText: "ilyspass_wrong"
 - tapOn: "Remember me"
 - tapOn: "Login"
 - assertVisible: "Invalid credentials"
-- tapOn: "Your username..."
+- tapOn:
+    id: "login-form-username-input"
 - eraseText
-- tapOn: "Your password..."
+- tapOn:
+    id: "login-form-password-input"
 - eraseText
 
 # run successful login

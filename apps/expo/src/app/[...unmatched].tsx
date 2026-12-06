@@ -1,8 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import { Link, Stack } from "expo-router";
-import { H3, YStack } from "tamagui";
+import { Button, Column, Spacer } from "@expo/ui";
+import { router, Stack } from "expo-router";
 
-import { BaseButton } from "@/components/button/base-button";
+import { AppHost } from "@/components/app-host";
+import { AppText } from "@/components/app-text";
 import { persistence } from "@/lib/layers/persistence";
 import { useTranslation } from "@/providers/i18n/context";
 
@@ -14,15 +15,25 @@ const Unmatched = () => {
     <>
       <Stack.Screen options={{ headerShown: false }} />
 
-      <YStack flex={1} items="center" justify="center" p={5}>
-        <H3 className="text-2xl font-bold">{t("notFound")}</H3>
-
-        <Link href={user ? "/" : "/login"} replace asChild>
-          <BaseButton mt="$3">
-            {t("backTo", { target: user ? "home" : "login" })}
-          </BaseButton>
-        </Link>
-      </YStack>
+      <AppHost style={{ flex: 1 }}>
+        <Column
+          alignment="center"
+          spacing={12}
+          style={{ height: "100%", padding: 16, width: "100%" }}
+        >
+          <Spacer flexible />
+          <AppText variant="title" align="center">
+            {t("notFound")}
+          </AppText>
+          <Button
+            label={t("backTo", { target: user ? "home" : "login" })}
+            onPress={() => {
+              router.replace(user ? "/" : "/login");
+            }}
+          />
+          <Spacer flexible />
+        </Column>
+      </AppHost>
     </>
   );
 };

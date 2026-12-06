@@ -5,7 +5,6 @@
 **/build
 **/.turbo
 **/.expo
-**/.tamagui
 **/dev-dist
 **/e2e/.artifacts
 **/html

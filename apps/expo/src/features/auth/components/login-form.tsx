@@ -1,44 +1,26 @@
-import Feather from "@expo/vector-icons/Feather";
+import { Button, Checkbox, Column, TextInput } from "@expo/ui";
 import { effectTsResolver } from "@hookform/resolvers/effect-ts";
 import { authLoginRequestSchema } from "@workspace/core/auth/schemas";
-import type { ComponentProps } from "react";
 import { useState } from "react";
 import type { Control, RegisterOptions } from "react-hook-form";
 import { Controller, useForm } from "react-hook-form";
-import {
-  Checkbox,
-  Form,
-  Input,
-  Label,
-  Paragraph,
-  Spinner,
-  XStack,
-} from "tamagui";
 
-import { BaseButton } from "@/components/button/base-button";
+import { AppText } from "@/components/app-text";
 import { useAuthLogin } from "@/features/auth/hooks/use-auth-login";
+import { useAppTheme } from "@/hooks/use-app-theme";
 import { useTranslation } from "@/providers/i18n/context";
 
 const RememberMeCheckbox = () => {
   const { t } = useTranslation();
-  const [state, setState] = useState({ rememberMe: false });
+  const [rememberMe, setRememberMe] = useState(false);
 
   return (
-    <XStack my="$2" items="center" gap="$2">
-      <Checkbox
-        id="rememberMe"
-        checked={state.rememberMe}
-        onCheckedChange={(checked) => {
-          setState((prev) => ({ ...prev, rememberMe: checked === true }));
-        }}
-      >
-        <Checkbox.Indicator>
-          <Feather name="check" />
-        </Checkbox.Indicator>
-      </Checkbox>
-
-      <Label htmlFor="rememberMe">{t("rememberMe")}</Label>
-    </XStack>
+    <Checkbox
+      testID="login-form-remember-me"
+      label={t("rememberMe")}
+      value={rememberMe}
+      onValueChange={setRememberMe}
+    />
   );
 };
 
@@ -52,22 +34,19 @@ const LoginTextField = ({
   name,
   label,
   placeholder,
-  labelProps,
-  secureTextEntry,
+  secureTextEntry = false,
   rules,
 }: {
   control: Control<LoginFormValues>;
   name: keyof LoginFormValues;
   label: string;
   placeholder: string;
-  labelProps: ComponentProps<typeof Label>;
   secureTextEntry?: boolean;
   rules?: RegisterOptions<LoginFormValues>;
-}) => (
-  <>
-    <Label htmlFor={name} {...labelProps}>
-      {label}
-    </Label>
+}) => {
+  const { colors } = useAppTheme();
+
+  return (
     <Controller
       name={name}
       control={control}
@@ -76,24 +55,43 @@ const LoginTextField = ({
         field: { onChange, onBlur, value },
         fieldState: { error },
       }) => (
-        <>
-          <Input
-            secureTextEntry={secureTextEntry}
+        <Column spacing={6} style={{ width: "100%" }}>
+          <AppText>{label}</AppText>
+          <TextInput
+            testID={`login-form-${name}-input`}
+            accessibilityLabel={label}
+            defaultValue={value}
             placeholder={placeholder}
-            value={value}
+            placeholderTextColor={colors.mutedText}
+            secureTextEntry={secureTextEntry}
+            autoCapitalize="none"
+            autoCorrect={false}
             onBlur={onBlur}
             onChangeText={onChange}
+            textStyle={{ color: colors.text, fontSize: 16 }}
+            style={{
+              borderColor: colors.border,
+              borderRadius: 10,
+              borderWidth: 1,
+              paddingHorizontal: 12,
+              paddingVertical: 10,
+              width: "100%",
+            }}
           />
           {error?.message !== undefined && error.message !== "" ? (
-            <Paragraph testID={`login-form-${name}-error`} color="$red10">
+            <AppText
+              testID={`login-form-${name}-error`}
+              variant="caption"
+              tone="danger"
+            >
               {error.message}
-            </Paragraph>
+            </AppText>
           ) : null}
-        </>
+        </Column>
       )}
     />
-  </>
-);
+  );
+};
 
 export const LoginForm = () => {
   const { t } = useTranslation();
@@ -110,17 +108,10 @@ export const LoginForm = () => {
   const loginMutation = useAuthLogin();
 
   return (
-    <Form
-      onSubmit={() => {
-        void form.handleSubmit((values) => {
-          loginMutation.mutate(values);
-        })();
-      }}
-    >
+    <Column spacing={12} style={{ width: "100%" }}>
       <LoginTextField
         control={form.control}
         label={t("username")}
-        labelProps={{ mb: "$1" }}
         name="username"
         placeholder={t("usernamePlaceholder")}
       />
@@ -128,7 +119,6 @@ export const LoginForm = () => {
       <LoginTextField
         control={form.control}
         label={t("password")}
-        labelProps={{ my: "$2" }}
         name="password"
         placeholder={t("passwordPlaceholder")}
         rules={{
@@ -140,20 +130,16 @@ export const LoginForm = () => {
 
       <RememberMeCheckbox />
 
-      <Form.Trigger asChild>
-        <BaseButton
-          icon={
-            loginMutation.isPending ? (
-              <Spinner size="small" />
-            ) : (
-              <Feather name="log-in" />
-            )
-          }
-          disabled={loginMutation.isPending || !form.formState.isValid}
-        >
-          {loginMutation.isPending ? t("loginLoading") : t("login")}
-        </BaseButton>
-      </Form.Trigger>
-    </Form>
+      <Button
+        testID="login-form-submit"
+        label={loginMutation.isPending ? t("loginLoading") : t("login")}
+        disabled={loginMutation.isPending || !form.formState.isValid}
+        onPress={() => {
+          void form.handleSubmit((values) => {
+            loginMutation.mutate(values);
+          })();
+        }}
+      />
+    </Column>
   );
 };

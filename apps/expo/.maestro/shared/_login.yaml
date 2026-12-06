@@ -5,9 +5,11 @@ appId: ${MAESTRO_APP_ID}
 - assertVisible: "Username"
 - assertVisible: "Password"
 - assertVisible: "Don't have an account? Register here"
-- tapOn: "Your username..."
+- tapOn:
+    id: "login-form-username-input"
 - inputText: "emilys"
-- tapOn: "Your password..."
+- tapOn:
+    id: "login-form-password-input"
 - inputText: "emilyspass"
 - tapOn: "Remember me"
 - tapOn: "Login"

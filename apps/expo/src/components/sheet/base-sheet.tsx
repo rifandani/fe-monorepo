@@ -1,48 +1,22 @@
-import { Sheet } from "tamagui";
+import { BottomSheet, Column } from "@expo/ui";
+import type { ReactNode } from "react";
 
-import type { BaseSheetProps, BaseSheetState } from "@/components/sheet/types";
+import { AppHost } from "@/components/app-host";
 
-export const BaseSheet = <T extends BaseSheetState>({
-  state,
-  setState,
-  sheetProps,
-  frameProps,
+export interface BaseSheetProps {
+  isPresented: boolean;
+  onDismiss: () => void;
+  children: ReactNode;
+}
+
+export const BaseSheet = ({
+  isPresented,
+  onDismiss,
   children,
-}: BaseSheetProps<T>) => {
-  const onOpenChange = (open: boolean) => {
-    setState({ ...state, open });
-  };
-
-  const onPositionChange = (position: number) => {
-    setState({ ...state, position });
-  };
-
-  return (
-    <Sheet
-      modal
-      dismissOnSnapToBottom
-      snapPointsMode="percent"
-      snapPoints={[75, 50, 25]}
-      zIndex={100_000}
-      open={state.open}
-      forceRemoveScrollEnabled={state.open}
-      position={state.position}
-      onOpenChange={onOpenChange}
-      onPositionChange={onPositionChange}
-      animation="medium"
-      {...sheetProps}
-    >
-      <Sheet.Overlay
-        animation="lazy"
-        enterStyle={{ opacity: 0 }}
-        exitStyle={{ opacity: 0 }}
-      />
-
-      <Sheet.Handle theme="blue" />
-
-      <Sheet.Frame theme="blue" {...frameProps}>
-        {children}
-      </Sheet.Frame>
-    </Sheet>
-  );
-};
+}: BaseSheetProps) => (
+  <AppHost style={{ position: "absolute" }} pointerEvents="none">
+    <BottomSheet isPresented={isPresented} onDismiss={onDismiss}>
+      <Column spacing={4}>{children}</Column>
+    </BottomSheet>
+  </AppHost>
+);
