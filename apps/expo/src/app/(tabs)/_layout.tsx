@@ -6,7 +6,7 @@ import type { ColorValue } from "react-native";
 import { useTranslation } from "@/providers/i18n/context";
 
 export const unstable_settings = {
-  initialRouteName: "index",
+  anchor: "index",
 };
 
 const toIconColor = (color: ColorValue) =>
@@ -34,7 +34,7 @@ const TabsLayout = () => {
   const { t } = useTranslation();
 
   return (
-    <Tabs screenOptions={{ headerShown: false }}>
+    <Tabs backBehavior="initialRoute" screenOptions={{ headerShown: false }}>
       <Tabs.Screen
         name="index"
         options={{
