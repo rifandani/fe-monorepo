@@ -7,7 +7,7 @@ export interface ToastItem {
   preset: ToastPreset;
 }
 
-export interface ShowToastOptions {
+interface ShowToastOptions {
   message?: string;
   preset?: ToastPreset;
   duration?: number;

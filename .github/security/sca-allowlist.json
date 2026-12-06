@@ -3,18 +3,11 @@
   "expires_format": "YYYY-MM-DD",
   "entries": [
     {
-      "id": "GHSA-5p2g-fcmc-qvqq",
-      "package": "image-size",
+      "id": "GHSA-mrhx-c7xc-m3w5",
+      "package": "zod",
       "severity": "high",
-      "expires": "2026-12-16",
-      "reason": "Transitive via metro@0.82 (Expo SDK 53), which needs image-size ^1.0.2; the fix 2.0.3 is a new major. metro@0.88 drops image-size, so remove this entry with the Expo SDK upgrade. Build-time asset tooling only, not in the app bundle."
-    },
-    {
-      "id": "GHSA-w3rx-r6r6-pgpr",
-      "package": "image-size",
-      "severity": "high",
-      "expires": "2026-12-16",
-      "reason": "Transitive via metro@0.82 (Expo SDK 53), which needs image-size ^1.0.2; the fix 2.0.3 is a new major. metro@0.88 drops image-size, so remove this entry with the Expo SDK upgrade. Build-time asset tooling only, not in the app bundle."
+      "expires": "2027-03-06",
+      "reason": "Transitive zod@3.25.76 via expo-mcp@0.2.4 and @expo/mcp-tunnel@0.2.4 (latest releases), which need zod ^3.25.76; the fix 4.6.6 is a new major. expo-mcp is a dev-only MCP server for coding agents, not in the app bundle, and it validates local agent messages only. Remove this entry when expo-mcp moves to zod 4."
     }
   ]
 }

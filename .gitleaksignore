@@ -4,3 +4,8 @@
 # apps/spa/PRODUCT.md line 26 is prose describing what the sample app teaches; the
 # generic-api-key rule matches a high-entropy slash-joined word pair in it.
 aa4ad01508964c22af2b88aec6303119b855020b:apps/spa/PRODUCT.md:generic-api-key:26
+
+# .agents/skills/modern-web-guidance client-side-encryption.md lines 187 and 201 pass the
+# WebCrypto algorithm name 'MLKEM768-X25519' to SubtleCrypto.supports(); it is not a key.
+e03a1a749c207c8c02c08a4b6039dbf317ce6767:.agents/skills/modern-web-guidance/guides/security/client-side-encryption.md:generic-api-key:187
+e03a1a749c207c8c02c08a4b6039dbf317ce6767:.agents/skills/modern-web-guidance/guides/security/client-side-encryption.md:generic-api-key:201

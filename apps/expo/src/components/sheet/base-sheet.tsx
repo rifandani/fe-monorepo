@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { AppHost } from "@/components/app-host";
 
-export interface BaseSheetProps {
+interface BaseSheetProps {
   isPresented: boolean;
   onDismiss: () => void;
   children: ReactNode;

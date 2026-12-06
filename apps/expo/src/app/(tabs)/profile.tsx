@@ -30,6 +30,7 @@ import { AppText } from "@/components/app-text";
 import { ProfileLanguageChanger } from "@/features/user/components/profile-language-changer";
 import { ProfileThemeChanger } from "@/features/user/components/profile-theme-changer";
 import { useGetUser } from "@/features/user/hooks/use-get-user";
+import { toProfileHeaderView } from "@/features/user/utils/profile-header";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useBaseSheet } from "@/hooks/use-base-sheet";
 import { persistence } from "@/lib/layers/persistence";
@@ -37,7 +38,6 @@ import { appRuntime } from "@/lib/layers/runtime";
 import { useTranslation } from "@/providers/i18n/context";
 import { BLURHASH } from "@/shared/constants/global";
 import { ICONS } from "@/shared/constants/icons";
-import { formatDisplayDate } from "@/utils/date";
 import { toast } from "@/utils/toast";
 
 const ICON_SIZE = 20;
@@ -107,14 +107,14 @@ const ProfileHeader = () => {
   const { t, locale } = useTranslation();
   const user = useAtomValue(persistence.sessionAtom);
   const { data } = useGetUser(user ? { id: user.id } : undefined);
-  const { birthDate, email, image, username } = data ?? {};
+  const header = toProfileHeaderView(data, locale);
 
   return (
     <Row alignment="center" spacing={16}>
       <RNHostView matchContents>
         <Image
           testID="profile-image"
-          source={image ?? null}
+          source={header.image}
           placeholder={{ blurhash: BLURHASH }}
           transition={1000}
           contentFit="cover"
@@ -127,11 +127,11 @@ const ProfileHeader = () => {
       </RNHostView>
 
       <Column spacing={4}>
-        <AppText variant="heading">{username ?? ""}</AppText>
-        <AppText variant="caption">{email ?? ""}</AppText>
-        {birthDate === undefined || birthDate === "" ? null : (
+        <AppText variant="heading">{header.username}</AppText>
+        <AppText variant="caption">{header.email}</AppText>
+        {header.birthDate === null ? null : (
           <AppText variant="caption" tone="muted">
-            {formatDisplayDate(birthDate, locale)}
+            {header.birthDate}
           </AppText>
         )}
         <SessionRefreshing />

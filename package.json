@@ -100,6 +100,14 @@
     "node": ">=26.0.0"
   },
   "packageManager": "bun@1.4.5",
+  "sherif": {
+    "ignoreDependency": [
+      "react",
+      "react-dom",
+      "typescript",
+      "vite"
+    ]
+  },
   "trustedDependencies": [
     "@tailwindcss/oxide",
     "esbuild",
