@@ -14,7 +14,7 @@
     "prepare": "husky && effect-tsgo patch --no-typescript --oxlint",
     "compose:up": "docker compose -f docker/docker-compose.yml up --build",
     "clean": "rimraf --glob \"**/node_modules\" \"**/dev-dist\" \"**/dist\" \"**/build\" \"**/html\" \"**/e2e/.artifacts\" \"**/.vitest\" \"**/bun.lock\" \"**/.next\" \"**/.tanstack\" \"**/.expo\" && bun pm cache rm && bun install",
-    "bump:deps": "bunx npm-check-updates --workspaces -u --peer -x expo*,@expo*,@dev-plugins*,@babel*,metro*,react-native*",
+    "bump:deps": "bunx npm-check-updates --workspaces -u --peer -x expo*,@expo*,@babel*,metro*,react-native*",
     "bump:skills": "npx --yes skills update --project --yes",
     "bump:ui": "bunx shadcn@latest add @intentui/all -o -c apps/spa",
     "portless": "portless proxy start --https",

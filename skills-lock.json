@@ -357,6 +357,13 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "rozenite": {
+      "commit": "af8af7b0db98212973acad73fbb6b0dba740c51b",
+      "computedHash": "4d2c8855b95e1a7bc061ffc4b6c21b29b52cac4f87d4f537601cc8c85d379386",
+      "skillPath": "packages/cli/skills/rozenite/SKILL.md",
+      "source": "callstackincubator/rozenite",
+      "sourceType": "github"
+    },
     "security-audit": {
       "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
       "computedHash": "8513eb3b2c39b8d05ef4f47b32ef4d18280b93a5efb91d8df6272f7435034af5",

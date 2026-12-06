@@ -34,6 +34,24 @@ Local capabilities (simulator screenshots, tap, find view by `testID`, app logs,
 
 Limits: one dev server connection at a time. iOS tools work only on simulators on a macOS host. Docs: https://docs.expo.dev/mcp/index.md
 
+## Rozenite (React Native DevTools plugins)
+
+`bun expo dev` builds `@workspace/rozenite-feature-flags-plugin`, then starts Metro with `WITH_ROZENITE=true`. Without that variable, `metro.config.js` does not load Rozenite. `src/providers/dev-plugins.tsx` connects the plugins. The bridges do nothing in a production bundle.
+
+Use Rozenite for Agents to read and change the running app. Run the commands from `apps/expo` while the app is connected to the dev server:
+
+```bash
+bunx rozenite agent domains                                  # list the plugin domains
+bunx rozenite agent workspace/feature-flags                  # list the tools and their arguments
+bunx rozenite agent workspace/feature-flags list-flags       # list the local Feature Flags
+bunx rozenite agent workspace/feature-flags set-override --id designOverlay --enabled true
+bunx rozenite skills show core                               # read the agent guide
+```
+
+- Feature Flags are DEV-only, like in `apps/spa` (see `apps/spa/docs/adr/0001-local-dev-feature-flags.md`). Define them in `src/lib/feature-flags/registry.ts`. Read them with `useFeatureEnabled(id)` in components and `isFeatureEnabled(id)` elsewhere. Outside DEV, every flag is off.
+- The plugin source is in `packages/rozenite-feature-flags-plugin`. After you change its panel, run `bun expo rozenite:build`.
+- The `designOverlay` flag mounts the Rozenite overlay (layout grid and rulers). It is off by default.
+
 ## Navigation & Routing
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
