@@ -57,7 +57,6 @@ export default {
     "**/.gradle/**",
     "**/dist/**",
     "**/build/**",
-    "**/.tamagui/**",
     "**/.tanstack/**",
     "**/.vercel/**",
     "**/.repos/**",

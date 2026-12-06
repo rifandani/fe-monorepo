@@ -1,45 +1,133 @@
 import { fc, test } from "@fast-check/vitest";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { resolveToastPreset } from "./toast";
+import { makeToastStore } from "./toast";
 
-const PRESETS = ["default", "success", "error", "warning", "info"] as const;
+beforeEach(() => {
+  vi.useFakeTimers();
+});
 
-const unknownPresetArb = fc
-  .anything()
-  .filter((value) => !PRESETS.some((preset) => preset === value));
+afterEach(() => {
+  vi.useRealTimers();
+});
 
-describe("resolveToastPreset", () => {
-  it("should pass through every known preset", () => {
-    for (const preset of PRESETS) {
-      const resolved = resolveToastPreset({ preset });
+describe("makeToastStore", () => {
+  it("should show a toast with the default preset and no message", () => {
+    const store = makeToastStore();
 
-      expect(resolved).toBe(preset);
+    store.show("Saved");
+
+    expect(store.getSnapshot()).toEqual([
+      expect.objectContaining({
+        message: undefined,
+        preset: "default",
+        title: "Saved",
+      }),
+    ]);
+  });
+
+  it("should keep the message and the preset of a toast", () => {
+    const store = makeToastStore();
+
+    store.show("Login failed", {
+      message: "Invalid credentials",
+      preset: "error",
+    });
+
+    expect(store.getSnapshot()).toEqual([
+      expect.objectContaining({
+        message: "Invalid credentials",
+        preset: "error",
+      }),
+    ]);
+  });
+
+  it("should close a toast when it is dismissed", () => {
+    const store = makeToastStore();
+    const id = store.show("Saved");
+
+    store.dismiss(id);
+
+    expect(store.getSnapshot()).toEqual([]);
+  });
+
+  it("should keep a toast open until its duration ends", () => {
+    const store = makeToastStore();
+    store.show("Saved", { duration: 1000 });
+
+    vi.advanceTimersByTime(999);
+
+    expect(store.getSnapshot()).toHaveLength(1);
+  });
+
+  it("should close a toast by itself when its duration ends", () => {
+    const store = makeToastStore();
+    store.show("Saved", { duration: 1000 });
+
+    vi.advanceTimersByTime(1000);
+
+    expect(store.getSnapshot()).toEqual([]);
+  });
+
+  it("should tell subscribers when the toasts change", () => {
+    const store = makeToastStore();
+    let notifications = 0;
+    store.subscribe(() => {
+      notifications += 1;
+    });
+
+    store.show("Saved");
+
+    expect(notifications).toBe(1);
+  });
+
+  it("should stop telling a subscriber after it unsubscribes", () => {
+    const store = makeToastStore();
+    let notifications = 0;
+
+    const unsubscribe = store.subscribe(() => {
+      notifications += 1;
+    });
+
+    unsubscribe();
+    store.show("Saved");
+
+    expect(notifications).toBe(0);
+  });
+
+  it("should keep the same snapshot when nothing changes", () => {
+    const store = makeToastStore();
+    store.show("Saved");
+    const before = store.getSnapshot();
+
+    store.dismiss(-1);
+
+    expect(store.getSnapshot()).toBe(before);
+  });
+
+  test.prop([fc.array(fc.string(), { minLength: 1 })])(
+    "should always show only the three newest toasts",
+    (titles) => {
+      const store = makeToastStore();
+
+      for (const title of titles) {
+        store.show(title);
+      }
+
+      expect(store.getSnapshot().map((item) => item.title)).toEqual(
+        titles.slice(-3)
+      );
     }
-  });
+  );
 
-  it("should fall back to default when customData is absent", () => {
-    const resolved = [
-      resolveToastPreset(),
-      resolveToastPreset(null),
-      resolveToastPreset({}),
-    ];
+  test.prop([fc.array(fc.string())])(
+    "should always give each toast its own id",
+    (titles) => {
+      const store = makeToastStore();
 
-    expect(resolved).toEqual(["default", "default", "default"]);
-  });
+      const ids = titles.map((title) => store.show(title));
 
-  it("should fall back to default for an unknown preset", () => {
-    const resolved = resolveToastPreset({ preset: "bogus" });
-
-    expect(resolved).toBe("default");
-  });
-
-  test.prop([unknownPresetArb])(
-    "should always fall back to default for a value that is not a preset",
-    (preset) => {
-      const resolved = resolveToastPreset({ preset });
-
-      expect(resolved).toBe("default");
+      expect(new Set(ids).size).toBe(ids.length);
     }
   );
 });

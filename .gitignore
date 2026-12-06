@@ -92,8 +92,6 @@ build-*.tar.gz
 # Metro
 .metro-health-check*
 
-# tamagui
-.tamagui
 
 # expo router
 expo-env.d.ts
@@ -153,3 +151,4 @@ otel-lgtm
 
 # OWASP ZAP writes DAST reports here. They are rebuilt on demand.
 .zap-reports/
+rnsec.sarif

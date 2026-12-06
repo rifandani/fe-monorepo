@@ -16,11 +16,6 @@
 > Full list of [EAS CLI commands](https://github.com/expo/eas-cli/blob/main/packages/eas-cli/README.md)
 
 ```bash
-# setup EAS CLI autocomplete
-eas autocomplete zsh # then, follow the instructions
-```
-
-```bash
 # login into EAS account
 eas login # then, follow the instructions
 ```
@@ -220,7 +215,7 @@ bun submit:ios
 
 ## 🧪 Testing
 
-End to end testing is done with maestro. Follow their [installation steps](https://docs.maestro.dev/getting-started/installing-maestro) to install maestro CLI. We can't run test on regular CI like github actions, because we need to have a physical device/simulator to run the test.
+End to end testing is done with maestro (CLI v2, requires Java 17 or higher). Follow their [installation steps](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli) to install maestro CLI. To update it, run the install script again. We can't run test on regular CI like github actions, because we need to have a physical device/simulator to run the test.
 
 > Note: As of 18 May 2025, Maestro does not support physical iOS devices
 
@@ -230,15 +225,14 @@ bun test:dev
 
 # run end to end test on production variant
 bun test:prod
+
+# check the syntax of all flow files (no device needed)
+bun test:check
 ```
 
-To help us write and debug Maestro Flows better, we can open Maestro Studio.
+To help us write and debug Maestro Flows better, use the [Maestro Studio desktop app](https://studio.maestro.dev/MaestroStudio.dmg). Maestro CLI v2 does not include `maestro studio` anymore.
 
-```bash
-# DO NOT run this and `bun run test:dev` at the same time, it will cause "(Unable to launch app com.rifandani.expoapp.development: null)"
-# open Maestro Studio in http://localhost:9999/interact
-bun test:ui
-```
+> Note: Do not run Maestro Studio and `bun test:dev` at the same time. It causes "(Unable to launch app com.rifandani.expoapp.development: null)".
 
 ## ⏳ EAS Workflow
 

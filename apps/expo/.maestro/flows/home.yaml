@@ -1,7 +1,7 @@
 appId: ${MAESTRO_APP_ID}
 ---
 - runFlow: ./login.yaml
-- assertVisible: "Expo App using:"
+- assertVisible: "Expo App"
 - assertVisible:
     id: "home-tab-icon"
 - tapOn:

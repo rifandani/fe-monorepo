@@ -1,10 +1,6 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
-  "entry": [
-    "src/index.{ts,tsx,js,jsx}",
-    "src/main.{ts,tsx,js,jsx}",
-    "apps/expo/tamagui.config.ts"
-  ],
+  "entry": ["src/index.{ts,tsx,js,jsx}", "src/main.{ts,tsx,js,jsx}"],
   "workspaces": {
     "patterns": ["apps/*", "packages/*"]
   },
@@ -50,7 +46,9 @@
         "apps/spa/e2e/support/setup.ts",
         "apps/spa/e2e/support/global-setup.ts",
         "scripts/hooks/block-git-hook-bypass.ts",
-        "tools/lint/vitest.rule-tester.ts"
+        "tools/lint/vitest.rule-tester.ts",
+        "packages/rozenite-feature-flags-plugin/rozenite.config.ts",
+        "packages/rozenite-feature-flags-plugin/src/panel/**"
       ],
       "rules": {
         "unused-files": "off"
@@ -92,15 +90,14 @@
     "workbox-core",
     "@expo-google-fonts/space-grotesk",
     "@expo/metro-config",
-    "@tamagui/animations-moti",
-    "burnt",
     "expo-atlas",
     "expo-dev-client",
     "expo-system-ui",
     "babel-plugin-react-compiler",
     "metro-minify-terser",
     "oxlint-plugin-react-doctor",
-    "tailwindcss"
+    "tailwindcss",
+    "react-native-web"
   ],
   "rules": {
     "boundary-violation": "error"

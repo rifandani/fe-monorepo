@@ -10,6 +10,7 @@ export default defineConfig({
     passWithNoTests: false,
     projects: [
       "packages/core",
+      "packages/rozenite-feature-flags-plugin",
       "apps/spa",
       "apps/expo",
       "tools/lint",

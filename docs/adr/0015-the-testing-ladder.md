@@ -29,7 +29,7 @@ A lint rule cannot know which kind of failure a change can cause. Thus this ADR 
 
 "PR gate" tells if a red result blocks a pull request. Route Tests do not run on pull requests (ADR-0008). DAST scans the deployed SPA and is inert until `SPA_TARGET_URL` is set (ADR-0005). A failure that only Rungs 6–8 can catch is found after the merge.
 
-The security scans (gitleaks, zizmor, SCA, CodeQL) are not on the ladder. Each one has one failure kind only, and the table below names it.
+The security scans (gitleaks, zizmor, SCA, CodeQL, rnsec) are not on the ladder. Each one has one failure kind only, and the table below names it.
 
 ## Decisions
 
@@ -59,6 +59,7 @@ The security scans (gitleaks, zizmor, SCA, CodeQL) are not on the ladder. Each o
 | A key or a password in a commit                                                                       | gitleaks (`ci.yml`)               | —                                                                                    | —                  |
 | A dependency with a known vulnerability                                                              | SCA (`security.yml`)              | —                                                                                    | —                  |
 | An unsafe data flow in the source (injection, an open redirect)                                      | CodeQL (`security.yml`)           | A test checks only the inputs that it sends                                          | —                  |
+| An insecure React Native or Expo pattern (a hardcoded key, an insecure store, a debug flag, an unsafe WebView or app config) | rnsec (`security.yml`, `bun run audit:rnsec`) | A test does not read the app config or the native settings | — |
 
 ## Considered Options
 

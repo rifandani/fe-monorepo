@@ -4,6 +4,7 @@ onFlowStart:
 ---
 - assertVisible: "Don't have an account? Register here"
 - tapOn: "Register here"
-- assertVisible: "404: Not Found"
-- assertVisible: "Go back to login"
-- tapOn: "Go back to login"
+- assertVisible: "Not Found"
+- assertVisible: "Back to login page"
+- tapOn: "Back to login page"
+- assertVisible: "Welcome Back"

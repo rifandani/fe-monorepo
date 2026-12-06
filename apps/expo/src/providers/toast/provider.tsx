@@ -1,22 +1,10 @@
-import type { ToastProviderProps } from "@tamagui/toast";
-import { ToastProvider } from "@tamagui/toast";
+import type { PropsWithChildren } from "react";
 
-import { SafeToastViewport } from "@/providers/toast/safe-toast-viewport";
-import { TheToast } from "@/providers/toast/the-toast";
+import { ToastViewport } from "@/providers/toast/toast-viewport";
 
-const SWIPE_DIRECTION = "horizontal";
-const DURATION = 3000;
-
-export const AppToastProvider = ({ children, ...rest }: ToastProviderProps) => (
-  <ToastProvider
-    swipeDirection={SWIPE_DIRECTION}
-    duration={DURATION}
-    burntOptions={{ from: "bottom" }}
-    {...rest}
-  >
+export const AppToastProvider = ({ children }: PropsWithChildren) => (
+  <>
     {children}
-
-    <TheToast />
-    <SafeToastViewport />
-  </ToastProvider>
+    <ToastViewport />
+  </>
 );

@@ -1,3 +1,10 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "expo": {
+      "url": "https://mcp.expo.dev/mcp"
+    },
+    "maestro-docs": {
+      "url": "https://docs.maestro.dev/~gitbook/mcp"
+    }
+  }
 }

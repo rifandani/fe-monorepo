@@ -13,8 +13,8 @@
   "scripts": {
     "prepare": "husky && effect-tsgo patch --no-typescript --oxlint",
     "compose:up": "docker compose -f docker/docker-compose.yml up --build",
-    "clean": "rimraf --glob \"**/node_modules\" \"**/dev-dist\" \"**/dist\" \"**/build\" \"**/html\" \"**/e2e/.artifacts\" \"**/.vitest\" \"**/bun.lock\" \"**/.next\" \"**/.tanstack\" \"**/.expo\" \"**/.tamagui\" && bun pm cache rm && bun install",
-    "bump:deps": "bunx npm-check-updates --workspaces -u --peer -x expo*,@expo*,@dev-plugins*,@babel*,metro*,react-native*,@react-navigation*,tamagui,@tamagui*",
+    "clean": "rimraf --glob \"**/node_modules\" \"**/dev-dist\" \"**/dist\" \"**/build\" \"**/html\" \"**/e2e/.artifacts\" \"**/.vitest\" \"**/bun.lock\" \"**/.next\" \"**/.tanstack\" \"**/.expo\" && bun pm cache rm && bun install",
+    "bump:deps": "bunx npm-check-updates --workspaces -u --peer -x expo*,@expo*,@babel*,metro*,react-native*",
     "bump:skills": "npx --yes skills update --project --yes",
     "bump:ui": "bunx shadcn@latest add @intentui/all -o -c apps/spa",
     "portless": "portless proxy start --https",
@@ -30,6 +30,7 @@
     "check:security": "fallow security --surface  --quiet",
     "check:security:survivors": "fallow security --format json --quiet -o node_modules/.cache/fallow-security.json && fallow security survivors --candidates node_modules/.cache/fallow-security.json --verdicts .fallow/security-verdicts.json --require-verdict-for-each-candidate",
     "audit:sca": "node scripts/security/sca-gate.ts",
+    "audit:rnsec": "node scripts/security/rnsec-gate.ts",
     "zap:spa:serve": "VITE_API_BASE_URL=http://127.0.0.1:9/api bun spa build && bun spa preview --port 4100 --strictPort --host",
     "zap:spa": "bun scripts/security/zap.ts spa-baseline",
     "repos:update": "bun scripts/update-vendored-repos.ts",
@@ -55,6 +56,10 @@
     "expo:test:unit": "vitest run --project expo"
   },
   "devDependencies": {
+    "@babel/generator": "7.29.7",
+    "@babel/parser": "7.29.7",
+    "@babel/traverse": "7.29.7",
+    "@babel/types": "7.29.7",
     "@changesets/cli": "3.1.0",
     "@chenglou/freerange": "0.0.5",
     "@effect/tsgo": "0.74.1",
@@ -79,6 +84,7 @@
     "oxlint-tsgolint": "7.0.2009",
     "portless": "0.18.1",
     "rimraf": "6.1.4",
+    "rnsec": "1.4.0",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "ultracite": "8.3.2",
@@ -86,15 +92,22 @@
     "xstate": "6.0.0-beta.6"
   },
   "overrides": {
-    "@react-navigation/core": "7.25.0",
-    "@xmldom/xmldom": "0.9.12",
     "cross-spawn": "7.1.2",
+    "expo-atlas": "0.5.0",
     "postcss": "8.5.32"
   },
   "engines": {
     "node": ">=26.0.0"
   },
   "packageManager": "bun@1.4.5",
+  "sherif": {
+    "ignoreDependency": [
+      "react",
+      "react-dom",
+      "typescript",
+      "vite"
+    ]
+  },
   "trustedDependencies": [
     "@tailwindcss/oxide",
     "esbuild",
