@@ -7,7 +7,7 @@ A **Mobile Release** starts only from a **Release Tag**, through a GitHub Action
 ## How it runs
 
 1. The `eas` job in `.github/workflows/release.yml` checks that the tagged commit is on `main` and that its `CI` run succeeded. Then it starts `apps/expo/.eas/workflows/release.yaml` with `eas workflow:run` and does not wait.
-2. For each platform, the EAS workflow computes the **Runtime Fingerprint**. If a `production` Native Build with that fingerprint exists, it publishes an **OTA Update** to the `production` channel. If not, it makes a new Native Build.
+2. The EAS workflow computes the Android **Runtime Fingerprint**. If a `production` Native Build with that fingerprint exists, it publishes an **OTA Update** to the `production` channel. If not, it makes a new Native Build.
 3. The default `balanced` fingerprint preset ignores the app `version`, so a version bump alone keeps the fingerprint.
 
 ## Considered Options
@@ -24,3 +24,4 @@ A **Mobile Release** starts only from a **Release Tag**, through a GitHub Action
 - EAS environments (`development`, `preview`, `production`) are the source of truth for env vars. Developers seed them one time with `eas env:push` and then only pull. CI never pushes env vars.
 - `APP_VARIANT` is an EAS env var in each environment, not `env` in the `eas.json` build profiles. The fingerprint and update jobs, and a local `eas update --environment production`, read only the EAS environment. If `APP_VARIANT` came from `eas.json`, those jobs would resolve the development **App Variant**, and their Runtime Fingerprint would never match the production Native Build.
 - `EXPO_TOKEN` is the access token of an Expo robot user. It is stored in a GitHub Environment named `eas`, so only the release job can read it.
+- A Mobile Release is Android only. The project has no paid Apple Developer account, so EAS cannot sign iOS store builds. To add iOS, store the iOS credentials on EAS and add the `get-build`, `build` and `update` jobs for iOS to `release.yaml`.

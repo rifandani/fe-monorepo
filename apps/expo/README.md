@@ -243,12 +243,12 @@ A **Release Tag** (`v*`) starts a **Mobile Release** (see [ADR-0016](../../docs/
 
 1. The `eas` job in `.github/workflows/release.yml` checks that the tagged commit is on `main` and that its `CI` run succeeded. If not, it stops and uses no EAS credits.
 2. It starts `.eas/workflows/release.yaml` with `eas workflow:run` and does not wait for it. The job summary links to the run on expo.dev.
-3. For each platform, the EAS workflow computes the Runtime Fingerprint. If a `production` build with that fingerprint exists, it publishes an OTA Update to the `production` channel. If not, it makes a new `production` Native Build. It does not submit to the stores.
+3. The EAS workflow runs for Android only, because the project has no paid Apple Developer account for iOS signing. It computes the Android Runtime Fingerprint. If a `production` build with that fingerprint exists, it publishes an OTA Update to the `production` channel. If not, it makes a new `production` Native Build. It does not submit to the stores.
 
 One-time setup:
 
 - Create an Expo robot user with the Developer role and an access token for it. Store the token as the `EXPO_TOKEN` secret in a GitHub Environment named `eas`.
-- Store the signing credentials on EAS: `eas credentials:configure-build -p android -e production` and `eas credentials:configure-build -p ios -e production`.
+- Store the Android signing credentials on EAS: `eas credentials:configure-build -p android -e production` (done). To add iOS later, get a paid Apple Developer account, run `eas credentials:configure-build -p ios -e production`, and add the iOS jobs back to `.eas/workflows/release.yaml`.
 - Seed the EAS environments (see [Environment Variables](#environment-variables)).
 
 ```bash
