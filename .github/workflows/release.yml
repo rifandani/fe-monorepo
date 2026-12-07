@@ -36,9 +36,13 @@ jobs:
     name: Start Mobile Release
     runs-on: ubuntu-latest
     environment: eas
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: read
+    env:
+      RELEASE_SHA: ${{ github.sha }}
+      RELEASE_TAG: ${{ github.ref_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,7 +53,6 @@ jobs:
       - name: Check the CI gate
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_SHA: ${{ github.sha }}
         run: |
           if ! git merge-base --is-ancestor "$RELEASE_SHA" origin/main; then
             echo "::error::The Release Tag points to $RELEASE_SHA, which is not on main."
@@ -92,8 +95,6 @@ jobs:
         working-directory: apps/expo
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          RELEASE_TAG: ${{ github.ref_name }}
-          RELEASE_SHA: ${{ github.sha }}
         run: |
           set -o pipefail
           bunx eas-cli@28.1.1 workflow:run .eas/workflows/release.yaml \
@@ -101,12 +102,9 @@ jobs:
             --git-commit-hash "$RELEASE_SHA" \
             -F release_tag="$RELEASE_TAG" | tee "$RUNNER_TEMP/eas-run.json"
 
+          run_url=$(jq -r '.url' "$RUNNER_TEMP/eas-run.json")
           {
             echo "### Mobile Release $RELEASE_TAG started"
             echo
-            echo "Follow it on [expo.dev](https://expo.dev/accounts/rifandani/projects/expoapp/workflows)."
-            echo
-            echo '```json'
-            cat "$RUNNER_TEMP/eas-run.json"
-            echo '```'
+            echo "Follow the EAS workflow run: $run_url"
           } >> "$GITHUB_STEP_SUMMARY"

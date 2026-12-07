@@ -33,7 +33,7 @@ eas init
 - Each EAS environment (`development`, `preview`, `production`) must set:
   - `APP_VARIANT` (plaintext): `development`, `preview` or `production`. It must be in the EAS env, not in `eas.json`, because the fingerprint and update jobs read only the EAS env.
   - `EXPO_PUBLIC_API_BASE_URL` (plaintext): for example `https://dummyjson.com`. The app fails at startup if it is not a valid URL.
-- One-time seed: write `.env.development`, `.env.preview` and `.env.production` in `apps/expo`, then run `bun env:push:dev`, `bun env:push:preview` and `bun env:push:prod`. Delete the files after the push.
+- One-time seed: write `.env.development`, `.env.preview` and `.env.production` in `apps/expo`, then run `bun env:push:dev`, `bun env:push:preview` and `bun env:push:prod`. Delete the files after the push. `env:push` makes `EXPO_PUBLIC_*` variables plaintext and other variables (such as `APP_VARIANT`) sensitive. Sensitive also works, but you can change `APP_VARIANT` to plaintext in the Expo dashboard.
 - To change the app environment, run `bun env:pull:dev`, `bun env:pull:preview` or `bun env:pull:prod`.
 
 ## ♻️ How to upgrade?

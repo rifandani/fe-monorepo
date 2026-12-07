@@ -1,11 +1,14 @@
 # Mobile Releases start from Release Tags, through a CI gate, and reuse builds by fingerprint
 
-A **Mobile Release** of `apps/expo` starts only from a **Release Tag** (`v*`). The `Release` GitHub Actions workflow (`.github/workflows/release.yml`) checks that the tagged commit is on `main` and that the `CI` workflow run for that commit succeeded. Only then does it start the EAS workflow `apps/expo/.eas/workflows/release.yaml` with `eas workflow:run`. It does not wait for the EAS run to finish. The EAS workflow computes the **Runtime Fingerprint** for each platform. If a `production` **Native Build** with that fingerprint already exists, it publishes an **OTA Update** to the `production` channel. If not, it makes a new Native Build. The app uses `runtimeVersion: { policy: "fingerprint" }`, and the fingerprint ignores the app `version` field.
+> Recorded on 2026-12-07, because the Expo app had EAS workflows that nothing ran, and every build was started by hand.
 
-The goal is to spend EAS build credits only on native changes that pass CI. Two facts make the obvious setups wrong for this repo:
+A **Mobile Release** starts only from a **Release Tag**, through a GitHub Actions job that first checks that CI passed on the tagged commit, and the app uses the `fingerprint` runtime policy so a Mobile Release makes a **Native Build** only when the native layer changed. We spend EAS build credits only on native changes that pass CI, because Changesets versions `core`, `expo` and `spa` as one fixed group (every Release Tag bumps the Expo `version`) and a tag push does not run `ci.yml`.
 
-- Changesets versions `core`, `expo` and `spa` as one **fixed** group, so every Release Tag bumps the Expo `version`, even when only the SPA changed.
-- A tag push does not run `ci.yml`, so nothing checks the tagged commit unless the release job looks up its CI result.
+## How it runs
+
+1. The `eas` job in `.github/workflows/release.yml` checks that the tagged commit is on `main` and that its `CI` run succeeded. Then it starts `apps/expo/.eas/workflows/release.yaml` with `eas workflow:run` and does not wait.
+2. For each platform, the EAS workflow computes the **Runtime Fingerprint**. If a `production` Native Build with that fingerprint exists, it publishes an **OTA Update** to the `production` channel. If not, it makes a new Native Build.
+3. The default `balanced` fingerprint preset ignores the app `version`, so a version bump alone keeps the fingerprint.
 
 ## Considered Options
 
