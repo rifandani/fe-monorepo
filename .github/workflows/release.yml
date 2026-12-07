@@ -59,10 +59,17 @@ jobs:
             exit 1
           fi
 
-          run_id=$(gh run list --workflow ci.yml --commit "$RELEASE_SHA" --event push --branch main \
-            --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          # The release commit and its tag are pushed together, so the CI run
+          # can appear some seconds after this job starts.
+          run_id=""
+          for _ in $(seq 1 12); do
+            run_id=$(gh run list --workflow ci.yml --commit "$RELEASE_SHA" --event push --branch main \
+              --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run_id" ] && break
+            sleep 10
+          done
           if [ -z "$run_id" ]; then
-            echo "::error::No CI run on main for $RELEASE_SHA."
+            echo "::error::No CI run on main for $RELEASE_SHA after 2 minutes."
             exit 1
           fi
 
