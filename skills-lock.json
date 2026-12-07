@@ -1,5 +1,19 @@
 {
   "skills": {
+    "ab-test-store-listing": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "ee266b706a5f1c683d485a29e57655fbce8ab2f8ac294fb4e8045fc5bea7a066",
+      "skillPath": "plugin/skills/ab-test-store-listing/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "android-aso": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "8f339e0ca59c3e47db4dc6af52c7a5cb7c6b2f337a81c6f7427f59ea687390e6",
+      "skillPath": "plugin/skills/android-aso/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
     "animation-performance": {
       "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
       "computedHash": "1ff92f577fc2b7781ed622fd4eb5e514c252cf5cb95c3661743cd127ee01290a",
@@ -7,11 +21,102 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "app-analytics": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "02b8426956844a4015f5ee081a5180d6b370e058d38c628a2a99bc73135ca1e7",
+      "skillPath": "plugin/skills/app-analytics/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "app-clips": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "84a10db41516e5a3e663578d6c7d8b73da94094739ec6522a8ca258250b810c7",
+      "skillPath": "plugin/skills/app-clips/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "app-icon-optimization": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "a198fd261ae5ec810aee1bfc75322195827654c15dca5628571b3794ee50ed6b",
+      "skillPath": "plugin/skills/app-icon-optimization/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "app-launch": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "40bab158d6fe8018d8760771b37b3c20d0d7457d3ebfc78e8482ed27af2f3e9c",
+      "skillPath": "plugin/skills/app-launch/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "app-marketing-context": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "ced1ef993bc99db64b5c878a3b7df12d9ff0194087e3ce97f133445f96a80fac",
+      "skillPath": "plugin/skills/app-marketing-context/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "app-preview-video": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "7fbe3bed4a4459ff113b586187ddbdba3ea9a16b88104bea324a82cba1e67132",
+      "skillPath": "plugin/skills/app-preview-video/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "app-rejection-recovery": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "719bdd8b655cb6e745c640b318958b92bdb78e821f53fc92a0776b40f52ced13",
+      "skillPath": "plugin/skills/app-rejection-recovery/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "app-store-featured": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "07ef9da84ec7c77eab9adfd9e0bd80103d5c2cae072ab81f1d68d9a2064421ba",
+      "skillPath": "plugin/skills/app-store-featured/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "apple-search-ads": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "5842731a4390cc51a2e33522ff4a75dafbce275e6deff56658f1b8ea1607f1fb",
+      "skillPath": "plugin/skills/apple-search-ads/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "asc-metrics": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "570c1cdf7317200878c056e29569e1c64a9f5f14076be6204410b7d4760e912e",
+      "skillPath": "plugin/skills/asc-metrics/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
     "ask-matt": {
       "commit": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
       "computedHash": "7ff2383b40fe9d8f3e753d267d964fb2b44d120a948fd2a57c3b26ddfc318370",
       "skillPath": "skills/engineering/ask-matt/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "aso-audit": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "cda93204af4a8411ac5d71f600c423689e162fff36a56776b45ab863d1e19b13",
+      "skillPath": "plugin/skills/aso-audit/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "aso-router": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "c97692574cd956195fcd36cf98de5142d49f4a7334bec550c0e33450925bbcb9",
+      "skillPath": "plugin/skills/aso-router/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "attribution-setup": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "5ce39b2c9709f9f47b49375068802a5a3cc3d569dba079f5fb7369c08cd48279",
+      "skillPath": "plugin/skills/attribution-setup/SKILL.md",
+      "source": "appeeky/aso-skills",
       "sourceType": "github"
     },
     "audit-website": {
@@ -28,6 +133,13 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "category-positioning": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "6c4f1f2f352d0c4aee49c0f074fcd3d1128866d25de2f821637591cfef620e9b",
+      "skillPath": "plugin/skills/category-positioning/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
     "code-review": {
       "commit": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
       "computedHash": "ce86b40a3d1648a0018b712f0c70704e6c2316b2a9b9e915ab116916a31273dc",
@@ -42,11 +154,46 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "competitor-analysis": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "abe910355856d91540fcdcbb65c9da4ce5fdb0acdf8b275af329b8b32babae43",
+      "skillPath": "plugin/skills/competitor-analysis/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "competitor-tracking": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "2411d11a48234640be59c4ca02515f272b0bcc147dc600620dae6a0421a9dbfc",
+      "skillPath": "plugin/skills/competitor-tracking/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
     "core-web-vitals": {
       "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
       "computedHash": "de50c203aa9dafa8dee9dd8c06782e3fc610704b83c1c408e4c5ee2337c4cd2a",
       "skillPath": "skills/core-web-vitals/SKILL.md",
       "source": "addyosmani/web-quality-skills",
+      "sourceType": "github"
+    },
+    "crash-analytics": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "51eb64493d66ff33215a15b23e874ce82f0c579aafa3e09369f46a7be0c44c6b",
+      "skillPath": "plugin/skills/crash-analytics/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "creator-ugc-marketing": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "8c949320101b87668ca8e4f2a1b32f39b6f351bc033406da88bfe44c522a104e",
+      "skillPath": "plugin/skills/creator-ugc-marketing/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "custom-product-pages": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "80abf3815640cf473a3088df75b7f5ac358d688451b006d141eb35906b4751f0",
+      "skillPath": "plugin/skills/custom-product-pages/SKILL.md",
+      "source": "appeeky/aso-skills",
       "sourceType": "github"
     },
     "diagnosing-bugs": {
@@ -301,6 +448,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "in-app-events": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "883becbfade6503bccb0237ac49aea2882144ad6c9ec57f9a02477d0c73a8695",
+      "skillPath": "plugin/skills/in-app-events/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
     "javascript-testing-expert": {
       "commit": "170194db2fcaaf82c3d28dd944d910ac15373b59",
       "computedHash": "d3a4ceea9cf1ae048bbf7ea3e1034439741727ee998529b755a518e526de8196",
@@ -308,11 +462,67 @@
       "source": "dubzzz/fast-check",
       "sourceType": "github"
     },
+    "keyword-research": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "61de7fe473e948e5ce2ef9a6ea87c51c828cb9eabeb680edacad9abde088796f",
+      "skillPath": "plugin/skills/keyword-research/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "localization": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "7b104d2a1b741643dd9d64d0009fac27f7075151f72272ca661cc96f8603484b",
+      "skillPath": "plugin/skills/localization/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "market-movers": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "ad8253ced0bd494668f540ab66715e7014e43f00b28fd7d9fc8c6650811c1d04",
+      "skillPath": "plugin/skills/market-movers/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "market-pulse": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "701729db67da3bb45d9177955459a8923b9512c27d5303dd539a9ac606102d71",
+      "skillPath": "plugin/skills/market-pulse/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "metadata-optimization": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "c534a02105130bf7b3773cd453b296f4becf0b9d8973cc32bf59aa252b0ce144",
+      "skillPath": "plugin/skills/metadata-optimization/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
     "modern-web-guidance": {
       "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
       "computedHash": "3bbe99737af239ef4acf33763f7cdf2c9695a0f9a46d07597908a264708d7002",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
       "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "monetization-strategy": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "135f499a0debd0cd5a9025dceebc28c0ce42790650089ad07c1935b3f7bb15fb",
+      "skillPath": "plugin/skills/monetization-strategy/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "onboarding-optimization": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "420b3039099c55b1f6e24efdaead125c512a56efae46d0017bd3e6b43ebfb05d",
+      "skillPath": "plugin/skills/onboarding-optimization/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "paywall-optimization": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "d19a5ce4b0bd5364db411f80ffdd7df220fbe48e37e6fcae562d9f75a0ef31e3",
+      "skillPath": "plugin/skills/paywall-optimization/SKILL.md",
+      "source": "appeeky/aso-skills",
       "sourceType": "github"
     },
     "playwright-cli": {
@@ -329,6 +539,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "press-and-pr": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "66b86a4a734d292f89ac1f0c7a246d09cc3f8f3fc6b021efea4568d13f6b5967",
+      "skillPath": "plugin/skills/press-and-pr/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
     "prototype": {
       "commit": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
       "computedHash": "1e3ba2202a5b77b8aa50bc4447432331d6e42590e53ec0935689662cfed199ca",
@@ -336,11 +553,32 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "rating-prompt-strategy": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "9e7b55613e7333e957aefdd867bf99562ed5c74610e65ee160f7cc20e8878b97",
+      "skillPath": "plugin/skills/rating-prompt-strategy/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "referral-program": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "a38a1fe958542458cd2b67cfdd9c958f985933a87f600f40f05981da64388aed",
+      "skillPath": "plugin/skills/referral-program/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
     "research": {
       "commit": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
       "computedHash": "7662666af51f8b1672ed7d88360d4b82656da21bb7b11c49e956eeb3036b85d5",
       "skillPath": "skills/engineering/research/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "retention-optimization": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "155837c5cdd3993b2849b2072a138a50a41cdcebd26906126682f57526525eb5",
+      "skillPath": "plugin/skills/retention-optimization/SKILL.md",
+      "source": "appeeky/aso-skills",
       "sourceType": "github"
     },
     "retro": {
@@ -357,11 +595,32 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "review-management": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "a2b39ab1ff5fd192fc126d13f6ce5c6c9612c0d974f0c5afd44f0acc08b48d0f",
+      "skillPath": "plugin/skills/review-management/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
     "rozenite": {
       "commit": "af8af7b0db98212973acad73fbb6b0dba740c51b",
       "computedHash": "4d2c8855b95e1a7bc061ffc4b6c21b29b52cac4f87d4f537601cc8c85d379386",
       "skillPath": "packages/cli/skills/rozenite/SKILL.md",
       "source": "callstackincubator/rozenite",
+      "sourceType": "github"
+    },
+    "screenshot-optimization": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "e59f31942e3c063c7fcb6dfdc24dbefd87102c669e2d36317c1aaae730e1cd62",
+      "skillPath": "plugin/skills/screenshot-optimization/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
+    "seasonal-aso": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "a9fc3831b461293abf15e2ed64206436da5cfee1812556689d0912c244884440",
+      "skillPath": "plugin/skills/seasonal-aso/SKILL.md",
+      "source": "appeeky/aso-skills",
       "sourceType": "github"
     },
     "security-audit": {
@@ -376,6 +635,13 @@
       "computedHash": "250dfb7ffcadc1e860f3fb5a9b33772a906e8ed6f95a0ce601b1e8ecbe05a306",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "subscription-lifecycle": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "41d2101e48826284379111f89be10ac36ba7915fb368f618038b69954e9af16b",
+      "skillPath": "plugin/skills/subscription-lifecycle/SKILL.md",
+      "source": "appeeky/aso-skills",
       "sourceType": "github"
     },
     "tdd": {
@@ -420,6 +686,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "ua-campaign": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "20e7a7315141664a15076959b512a4040dcfda167e66e285a1eb44680a94d376",
+      "skillPath": "plugin/skills/ua-campaign/SKILL.md",
+      "source": "appeeky/aso-skills",
+      "sourceType": "github"
+    },
     "vercel-composition-patterns": {
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
       "computedHash": "f711ed8b16162eaa712abbcdbbae6c926f86c57e60127735fecc3ad0dd85b3fa",
@@ -453,6 +726,13 @@
       "computedHash": "bd82983c105881f6cb0c15e5d029c0d5fca756939b69eebe94e49003069a276f",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "web-to-app-funnel": {
+      "commit": "ed3ede48e242866a85b9bb88c5bcdb1771cbc655",
+      "computedHash": "50a9d1b26e06421d253215821f76fd08135fe4c6f4a748fd06918ef5f92147db",
+      "skillPath": "plugin/skills/web-to-app-funnel/SKILL.md",
+      "source": "appeeky/aso-skills",
       "sourceType": "github"
     },
     "writing-for-agents": {
