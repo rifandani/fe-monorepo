@@ -91,7 +91,7 @@ const STATIC_CONFIG = {
     url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
   },
   runtimeVersion: {
-    policy: "appVersion",
+    policy: "fingerprint",
   },
   extra: {
     eas: {
