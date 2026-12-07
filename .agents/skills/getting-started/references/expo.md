@@ -13,6 +13,15 @@ Ask for the display name, bundle identifier, URL scheme, Expo owner, project slu
 - `README.md`: update bundle IDs in uninstall and Maestro commands and the matching simulator-install temporary directory.
 - `eas.json`: collect `submit.production` values when the user is ready for store submission. Otherwise mark store configuration as deferred. Setup does not include publishing a build.
 
+## Marketing context
+
+Invoke the `app-marketing-context` skill after the app identity is set. It writes the root `app-marketing-context.md`, which the ASO and app marketing skills read first. Seed its sections from answers that you already have, and ask the user only for the gaps:
+
+- **App Overview:** the display name, the bundle identifier as the Google Play package name, and the platforms. For an app without a store listing, write "not yet launched" and mark the Apple numeric App ID as pending.
+- **Value Proposition:** Vision, Users, and Core features of the root `product.md`.
+- **Goals:** Success metrics of the root `product.md`.
+- **Markets:** the languages in repo root `packages/core/src/i18n/locales/`.
+
 ## Storage, text, and assets
 
 - `src/lib/layers/mmkv.ts` and `mmkv.unit.test.ts`: replace the template `encryptionKey` value with the selected project-specific storage value. For an app already in use, account for existing encrypted data before changing it.

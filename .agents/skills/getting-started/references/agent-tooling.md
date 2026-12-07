@@ -13,7 +13,7 @@ This is the classification for the template. Verify it, and classify skills that
 | Removed app | Imported skills to remove | Repo-owned skills to remove |
 | --- | --- | --- |
 | SPA | `animation-performance`, `audit-website`, `break-ui`, `core-web-vitals`, `fix-layout-shift`, `modern-web-guidance`, `playwright-cli`, `review-animations` | `bump-ui` |
-| Expo | every `eas-*` and `expo-*` skill, `vercel-react-native-skills` | none |
+| Expo | every `eas-*` and `expo-*` skill, `vercel-react-native-skills`, `rozenite`, every skill with the `appeeky/aso-skills` source in `skills-lock.json` | none |
 
 `impeccable`, `vercel-react-best-practices`, `vercel-composition-patterns`, and `security-audit` are shared. Show the removal list to the user and get approval before you remove skills.
 

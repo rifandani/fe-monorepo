@@ -47,7 +47,7 @@ Read [Product setup](references/product.md). Interview the user about each secti
 Read only the reference for each retained app:
 
 - **SPA:** [SPA setup](references/spa.md). Collect branding, domains, assets, product direction, and API choices, then apply them.
-- **Expo:** [Expo setup](references/expo.md). Collect app IDs, EAS account details, assets, and API choices, then apply them.
+- **Expo:** [Expo setup](references/expo.md). Collect app IDs, EAS account details, marketing context, assets, and API choices, then apply them.
 
 Both apps share `packages/core`. Coordinate API and locale changes across them. For a replacement API, inspect the supplied contract before changing endpoints and schemas. Offer to retain DummyJSON for local setup if the contract is not ready; record API migration as pending when requested.
 
