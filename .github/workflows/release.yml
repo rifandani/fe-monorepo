@@ -106,6 +106,7 @@ jobs:
           set -o pipefail
           bunx eas-cli@28.1.1 workflow:run .eas/workflows/release.yaml \
             --non-interactive --json \
+            --git-branch main \
             --git-commit-hash "$RELEASE_SHA" \
             -F release_tag="$RELEASE_TAG" | tee "$RUNNER_TEMP/eas-run.json"
 
