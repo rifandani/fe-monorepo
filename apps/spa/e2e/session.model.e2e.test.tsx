@@ -5,6 +5,7 @@ import type { TestSut } from "@xstate/test";
 import { Effect } from "effect";
 import { HttpClientRequest } from "effect/http";
 import { http, HttpResponse } from "msw";
+import { toast } from "sonner";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { createMachine } from "xstate";
@@ -89,8 +90,11 @@ const failedRefresh = () =>
   HttpResponse.json({ message: "failed" }, { status: 500 });
 
 const logInWith = async (password: string) => {
-  const { usernameInput, passwordInput, submitButton } = loginForm();
+  const { usernameInput, passwordInput, submitButton, mutationError } =
+    loginForm();
 
+  toast.dismiss();
+  await expect.element(mutationError).not.toBeInTheDocument();
   await usernameInput.fill(emily.username);
   await passwordInput.fill(password);
   await submitButton.click();
