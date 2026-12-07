@@ -175,6 +175,7 @@
     "autoAllowBashIfSandboxed": true,
     "excludedCommands": ["gh", "gh *", "rtk gh", "rtk gh *"],
     "network": {
+      "allowedDomains": ["expo.dev", "*.expo.dev"],
       "allowLocalBinding": true,
       "allowUnixSockets": ["/var/run/com.apple.launchd.T8oLpfylZL/Listeners"]
     }

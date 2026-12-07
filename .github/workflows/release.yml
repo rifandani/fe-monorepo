@@ -1,7 +1,6 @@
 name: Release
 
-permissions:
-  contents: write
+permissions: {}
 
 env:
   # The "FORCE_COLOR" variable, when set to 1
@@ -15,6 +14,8 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -27,3 +28,90 @@ jobs:
       - run: npx changelogithub
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+
+  # Mobile Release (docs/adr/0016). A tag push does not run CI, so this job
+  # looks up the CI result of the tagged commit before it spends EAS credits.
+  # It starts the EAS workflow and does not wait for it.
+  eas:
+    name: Start Mobile Release
+    runs-on: ubuntu-latest
+    environment: eas
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      RELEASE_SHA: ${{ github.sha }}
+      RELEASE_TAG: ${{ github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the CI gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git merge-base --is-ancestor "$RELEASE_SHA" origin/main; then
+            echo "::error::The Release Tag points to $RELEASE_SHA, which is not on main."
+            exit 1
+          fi
+
+          # The release commit and its tag are pushed together, so the CI run
+          # can appear some seconds after this job starts.
+          run_id=""
+          for _ in $(seq 1 12); do
+            run_id=$(gh run list --workflow ci.yml --commit "$RELEASE_SHA" --event push --branch main \
+              --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run_id" ] && break
+            sleep 10
+          done
+          if [ -z "$run_id" ]; then
+            echo "::error::No CI run on main for $RELEASE_SHA after 2 minutes."
+            exit 1
+          fi
+
+          # CI can still run when the tag comes right after the merge.
+          gh run watch "$run_id" --exit-status --interval 30 > /dev/null || true
+
+          conclusion=$(gh run view "$run_id" --json conclusion --jq '.conclusion')
+          if [ "$conclusion" != "success" ]; then
+            echo "::error::CI run $run_id for $RELEASE_SHA has conclusion '$conclusion'."
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Install bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+          no-cache: true
+
+      # eas-cli reads app.config.ts, which needs the expo package.
+      - name: Install deps and disallow changes to lockfile
+        run: bun ci
+
+      - name: Start the EAS workflow
+        working-directory: apps/expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -o pipefail
+          bunx eas-cli@28.1.1 workflow:run .eas/workflows/release.yaml \
+            --non-interactive --json \
+            --git-commit-hash "$RELEASE_SHA" \
+            -F release_tag="$RELEASE_TAG" | tee "$RUNNER_TEMP/eas-run.json"
+
+          run_url=$(jq -r '.url' "$RUNNER_TEMP/eas-run.json")
+          {
+            echo "### Mobile Release $RELEASE_TAG started"
+            echo
+            echo "Follow the EAS workflow run: $run_url"
+          } >> "$GITHUB_STEP_SUMMARY"

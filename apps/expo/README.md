@@ -27,11 +27,14 @@ eas init
 
 ### Environment Variables
 
-> The source of truth is the EAS project env, so the process is whenever we change the EAS project env / when we want to change the app environment, we need to pull EAS project env to our local env files, not the other way around (we change our local env files, then we run `eas env:push` to update the EAS project env)
+> The EAS project env is the source of truth. Pull it into your local env files. Do not edit local env files and push them back, except for the one-time seed below. CI never pushes env vars.
 
-- `.env.example` is just an example to show the available env variables, it's not used in any possible way
-- Set EAS project env from the dashboard, with key `APP_VARIANT` with value `development`, `preview`, or `production`, and `EXPO_PUBLIC_APP_VARIANT` with value `https://dummyjson.com`
-- Pull EAS project env into local env every time you want to change the app environment by running `bun env:pull:dev`, `bun env:pull:preview`, or `bun env:pull:prod`
+- `.env.example` only shows the available env variables. Nothing reads it.
+- Each EAS environment (`development`, `preview`, `production`) must set:
+  - `APP_VARIANT` (plaintext): `development`, `preview` or `production`. It must be in the EAS env, not in `eas.json`, because the fingerprint and update jobs read only the EAS env.
+  - `EXPO_PUBLIC_API_BASE_URL` (plaintext): for example `https://dummyjson.com`. The app fails at startup if it is not a valid URL.
+- One-time seed: write `.env.development`, `.env.preview` and `.env.production` in `apps/expo`, then run `bun env:push:dev`, `bun env:push:preview` and `bun env:push:prod`. Delete the files after the push. `env:push` makes `EXPO_PUBLIC_*` variables plaintext and other variables (such as `APP_VARIANT`) sensitive. Sensitive also works, but you can change `APP_VARIANT` to plaintext in the Expo dashboard.
+- To change the app environment, run `bun env:pull:dev`, `bun env:pull:preview` or `bun env:pull:prod`.
 
 ## ♻️ How to upgrade?
 
@@ -236,9 +239,19 @@ To help us write and debug Maestro Flows better, use the [Maestro Studio desktop
 
 ## ⏳ EAS Workflow
 
-Requires the EAS project to be connected to the github repository to be able to run the workflow automatically based on push/pr events.
+A **Release Tag** (`v*`) starts a **Mobile Release** (see [ADR-0016](../../docs/adr/0016-mobile-releases-start-from-release-tags.md)):
+
+1. The `eas` job in `.github/workflows/release.yml` checks that the tagged commit is on `main` and that its `CI` run succeeded. If not, it stops and uses no EAS credits.
+2. It starts `.eas/workflows/release.yaml` with `eas workflow:run` and does not wait for it. The job summary links to the run on expo.dev.
+3. The EAS workflow runs for Android only, because the project has no paid Apple Developer account for iOS signing. It computes the Android Runtime Fingerprint. If a `production` build with that fingerprint exists, it publishes an OTA Update to the `production` channel. If not, it makes a new `production` Native Build. It does not submit to the stores.
+
+One-time setup:
+
+- Create an Expo robot user with the Developer role and an access token for it. Store the token as the `EXPO_TOKEN` secret in a GitHub Environment named `eas`.
+- Store the Android signing credentials on EAS: `eas credentials:configure-build -p android -e production` (done). To add iOS later, get a paid Apple Developer account, run `eas credentials:configure-build -p ios -e production`, and add the iOS jobs back to `.eas/workflows/release.yaml`.
+- Seed the EAS environments (see [Environment Variables](#environment-variables)).
 
 ```bash
-# run manually
-eas workflow:run .eas/workflows/create-development-builds.yaml --non-interactive
+# run manually (uploads your local project)
+eas workflow:run .eas/workflows/release.yaml -F release_tag=manual
 ```
