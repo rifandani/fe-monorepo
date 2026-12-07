@@ -17,7 +17,7 @@
     },
     "development": {
       // https: //docs.expo.dev/build-reference/infrastructure/#android-server-images
-      "bun": "1.2.4",
+      "bun": "1.4.5",
       "environment": "development",
       "channel": "development",
       "distribution": "internal",
@@ -31,14 +31,14 @@
       }
     },
     "preview": {
-      "bun": "1.2.4",
+      "bun": "1.4.5",
       "environment": "preview",
       "channel": "preview",
       "distribution": "internal",
       "autoIncrement": true
     },
     "production": {
-      "bun": "1.2.4",
+      "bun": "1.4.5",
       "environment": "production",
       "channel": "production",
       "distribution": "store",
