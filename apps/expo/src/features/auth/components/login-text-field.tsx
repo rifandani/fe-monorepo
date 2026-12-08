@@ -1,0 +1,71 @@
+import { Column, TextInput } from "@expo/ui";
+
+import { AppText } from "@/components/app-text";
+import { useAppTheme } from "@/hooks/use-app-theme";
+
+interface LoginFieldApi {
+  name: string;
+  state: {
+    value: string;
+    meta: {
+      isTouched: boolean;
+      errorMap: { onChange?: { message?: string }[] | null | undefined };
+    };
+  };
+  handleBlur: () => void;
+  handleChange: (value: string) => void;
+}
+
+export const LoginTextField = ({
+  field,
+  label,
+  placeholder,
+  secureTextEntry = false,
+}: {
+  field: LoginFieldApi;
+  label: string;
+  placeholder: string;
+  secureTextEntry?: boolean;
+}) => {
+  const { colors } = useAppTheme();
+
+  const errorOfTouchedField = field.state.meta.isTouched
+    ? field.state.meta.errorMap.onChange?.[0]?.message
+    : undefined;
+
+  return (
+    <Column spacing={6} style={{ width: "100%" }}>
+      <AppText>{label}</AppText>
+      <TextInput
+        testID={`login-form-${field.name}-input`}
+        accessibilityLabel={label}
+        defaultValue={field.state.value}
+        placeholder={placeholder}
+        placeholderTextColor={colors.mutedText}
+        secureTextEntry={secureTextEntry}
+        autoCapitalize="none"
+        autoCorrect={false}
+        onBlur={field.handleBlur}
+        onChangeText={field.handleChange}
+        textStyle={{ color: colors.text, fontSize: 16 }}
+        style={{
+          borderColor: colors.border,
+          borderRadius: 10,
+          borderWidth: 1,
+          paddingHorizontal: 12,
+          paddingVertical: 10,
+          width: "100%",
+        }}
+      />
+      {errorOfTouchedField !== undefined && errorOfTouchedField !== "" ? (
+        <AppText
+          testID={`login-form-${field.name}-error`}
+          variant="caption"
+          tone="danger"
+        >
+          {errorOfTouchedField}
+        </AppText>
+      ) : null}
+    </Column>
+  );
+};
