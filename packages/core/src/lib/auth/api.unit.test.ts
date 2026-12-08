@@ -6,8 +6,13 @@ import type {
   AuthLoginRequestSchema,
   AuthLoginResponseSchema,
 } from "@workspace/core/auth/schemas";
+import { userIdSchema } from "@workspace/core/auth/schemas";
 import { Http } from "@workspace/core/http/http";
 import { HttpResponseError } from "@workspace/core/http/http-response-error";
+import {
+  emailStringSchema,
+  urlStringSchema,
+} from "@workspace/core/http/schemas";
 import { Session } from "@workspace/core/session/session";
 import { Effect, Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
@@ -17,11 +22,11 @@ const loginUrl = `${MOCK_API_BASE_URL}/auth/login`;
 
 const adaSession: AuthLoginResponseSchema = {
   accessToken: "token",
-  email: "ada@example.com",
+  email: emailStringSchema.make("ada@example.com"),
   firstName: "Ada",
   gender: "female",
-  id: 1,
-  image: "https://example.com/a.png",
+  id: userIdSchema.make(1),
+  image: urlStringSchema.make("https://example.com/a.png"),
   lastName: "Lovelace",
   refreshToken: "refresh",
   username: "ada",

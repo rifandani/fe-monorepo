@@ -4,13 +4,17 @@ export const urlStringSchema = Schema.String.check(
   Schema.makeFilter((value: string) => URL.canParse(value), {
     expected: "an absolute URL",
   })
-);
+).pipe(Schema.brand("AbsoluteUrl"));
 
 export const emailStringSchema = Schema.String.check(
   Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/u, {
     expected: "an email address",
   })
-);
+).pipe(Schema.brand("Email"));
+
+export type AbsoluteUrl = typeof urlStringSchema.Type;
+
+export type Email = typeof emailStringSchema.Type;
 
 export const errorResponseSchema = Schema.Struct({
   message: Schema.String,

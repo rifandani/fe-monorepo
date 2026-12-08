@@ -1,6 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
 import { sessionArbitrary, signedInSessionArbitrary } from "@test/arbitraries";
 import type { AuthLoginResponseSchema } from "@workspace/core/auth/schemas";
+import { userIdSchema } from "@workspace/core/auth/schemas";
+import {
+  emailStringSchema,
+  urlStringSchema,
+} from "@workspace/core/http/schemas";
 import { makePersistence } from "@workspace/core/persistence/persistence";
 import {
   currentAccessToken,
@@ -17,11 +22,11 @@ import { KeyValueStore } from "effect/persistence";
 
 const ada: AuthLoginResponseSchema = {
   accessToken: "access",
-  email: "ada@example.com",
+  email: emailStringSchema.make("ada@example.com"),
   firstName: "Ada",
   gender: "female",
-  id: 1,
-  image: "https://example.com/ada.png",
+  id: userIdSchema.make(1),
+  image: urlStringSchema.make("https://example.com/ada.png"),
   lastName: "Lovelace",
   refreshToken: "refresh",
   username: "ada",

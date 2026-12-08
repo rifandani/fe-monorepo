@@ -14,7 +14,7 @@ import {
   readScannerOutput,
   validateAllowlist,
 } from "./sca-gate-core.ts";
-import type { OsvDocument } from "./sca-gate-core.ts";
+import type { AllowEntry, OsvDocument } from "./sca-gate-core.ts";
 
 type Json = string | number | boolean | null | readonly Json[] | JsonObject;
 
@@ -48,6 +48,22 @@ const decodedDocument = (input: Json): OsvDocument => {
   }
 
   return decoded.value;
+};
+
+const decodedEntry = (overrides: JsonObject = {}): AllowEntry => {
+  const decoded = decodeAllowlist({ entries: [allowEntry(overrides)] });
+
+  if (!decoded.ok) {
+    throw new Error(decoded.error);
+  }
+
+  const [entry] = decoded.value;
+
+  if (entry === undefined) {
+    throw new Error("the allowlist decoded with no entry");
+  }
+
+  return entry;
 };
 
 const errorOf = (decoded: { ok: boolean; error?: string }) =>
@@ -511,7 +527,7 @@ describe("readAllowlist", () => {
 
 describe("validateAllowlist", () => {
   it("should keep an entry that has not expired", () => {
-    const entry = allowEntry({ expires: "2026-12-16" });
+    const entry = decodedEntry({ expires: "2026-12-16" });
 
     const result = validateAllowlist([entry], "2026-11-21");
 
@@ -519,7 +535,7 @@ describe("validateAllowlist", () => {
   });
 
   it("should keep an entry on its expiry date", () => {
-    const entry = allowEntry({ expires: "2026-11-21" });
+    const entry = decodedEntry({ expires: "2026-11-21" });
 
     const result = validateAllowlist([entry], "2026-11-21");
 
@@ -527,7 +543,7 @@ describe("validateAllowlist", () => {
   });
 
   it("should reject an expired entry", () => {
-    const entry = allowEntry({ expires: "2026-11-20" });
+    const entry = decodedEntry({ expires: "2026-11-20" });
 
     const result = validateAllowlist([entry], "2026-11-21");
 
@@ -547,7 +563,7 @@ describe("validateAllowlist", () => {
         ([before, word, after]) => `${before.join("")}${word}${after.join("")}`
       ),
   ])("should never allow a critical entry in any case", (severity) => {
-    const entry = allowEntry({ severity });
+    const entry = decodedEntry({ severity });
 
     const result = validateAllowlist([entry], "2026-11-21");
 

@@ -1,7 +1,12 @@
 import { fc, test } from "@fast-check/vitest";
 import { sessionArb } from "@test/arbitraries";
 import type { AuthLoginResponseSchema } from "@workspace/core/auth/schemas";
+import { userIdSchema } from "@workspace/core/auth/schemas";
 import { themes } from "@workspace/core/constants/core";
+import {
+  emailStringSchema,
+  urlStringSchema,
+} from "@workspace/core/http/schemas";
 import { locales } from "@workspace/core/i18n/locale";
 import {
   makePersistence,
@@ -14,11 +19,11 @@ import storedV1 from "./stored-v1.json" with { type: "json" };
 
 const ada: AuthLoginResponseSchema = {
   accessToken: "access",
-  email: "ada@example.com",
+  email: emailStringSchema.make("ada@example.com"),
   firstName: "Ada",
   gender: "female",
-  id: 1,
-  image: "https://example.com/ada.png",
+  id: userIdSchema.make(1),
+  image: urlStringSchema.make("https://example.com/ada.png"),
   lastName: "Lovelace",
   refreshToken: "refresh",
   username: "ada",

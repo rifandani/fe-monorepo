@@ -18,11 +18,15 @@ const isPathOfThisApp = (value: string) => {
   return url.origin === parseBase && url.pathname !== loginPath;
 };
 
+const appPathSchema = Schema.String.check(
+  Schema.makeFilter(isPathOfThisApp)
+).pipe(Schema.brand("AppPath"));
+
 export const loginSearchSchema = Schema.Struct({
   redirect: Schema.optionalKey(
-    Schema.UndefinedOr(
-      Schema.String.check(Schema.makeFilter(isPathOfThisApp))
-    ).pipe(Schema.catchDecoding(() => Effect.succeedSome(undefined)))
+    Schema.UndefinedOr(appPathSchema).pipe(
+      Schema.catchDecoding(() => Effect.succeedSome(undefined))
+    )
   ),
 });
 

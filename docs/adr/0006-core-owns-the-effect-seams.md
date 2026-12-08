@@ -8,7 +8,7 @@
 
 ## Vocabulary
 
-> **Domain folder** — one folder per domain in core. An API domain has three files: `schemas.ts` (declarations only), `api.ts` (the endpoint Effects), and `queries.ts` (the query keys and the query and mutation option factories). An app feature that owns its own endpoints uses the same layout (`apps/expo/src/user/`).
+> **Domain folder** — one folder per domain in core. An API domain has three files: `schemas.ts` (declarations only; a refined value carries a brand, ADR-0017), `api.ts` (the endpoint Effects), and `queries.ts` (the query keys and the query and mutation option factories). An app feature that owns its own endpoints uses the same layout (`apps/expo/src/user/`).
 >
 > **Composition root** — `apps/*/src/core/layers/`. It holds the platform adapters (storage, transport, telemetry), the env `ConfigProvider`, and `runtime.ts`, which states the services that every app Effect can use.
 >

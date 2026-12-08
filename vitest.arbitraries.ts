@@ -1,16 +1,20 @@
 import { fc } from "@fast-check/vitest";
 import { Arbitrary, Schema } from "effect";
 
+import { userIdSchema } from "./packages/core/src/lib/auth/schemas.ts";
 import type { AuthLoginResponseSchema } from "./packages/core/src/lib/auth/schemas.ts";
-import { emailStringSchema } from "./packages/core/src/lib/http/schemas.ts";
+import {
+  emailStringSchema,
+  urlStringSchema,
+} from "./packages/core/src/lib/http/schemas.ts";
 
 export const sessionArb: fc.Arbitrary<AuthLoginResponseSchema> = fc.record({
   accessToken: fc.string(),
-  email: fc.emailAddress(),
+  email: fc.emailAddress().map((email) => emailStringSchema.make(email)),
   firstName: fc.string(),
   gender: fc.constantFrom("male", "female"),
-  id: fc.integer({ min: 1 }),
-  image: fc.webUrl(),
+  id: fc.integer({ min: 1 }).map((id) => userIdSchema.make(id)),
+  image: fc.webUrl().map((url) => urlStringSchema.make(url)),
   lastName: fc.string(),
   refreshToken: fc.string(),
   username: fc.string(),
@@ -42,9 +46,9 @@ export const sessionArbitrary: Arbitrary.Arbitrary<AuthLoginResponseSchema> =
     email: Arbitrary.schema(emailStringSchema),
     firstName: anyText,
     gender: Arbitrary.schema(Schema.Literals(["male", "female"])),
-    id: Arbitrary.schema(Schema.Int.check(Schema.isGreaterThan(0))),
+    id: Arbitrary.schema(userIdSchema.check(Schema.isInt())),
     image: Arbitrary.schema(Schema.Int.check(Schema.isGreaterThan(0))).pipe(
-      Arbitrary.map((n) => `https://example.com/${n}.png`)
+      Arbitrary.map((n) => urlStringSchema.make(`https://example.com/${n}.png`))
     ),
     lastName: anyText,
     refreshToken: anyText,

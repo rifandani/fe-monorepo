@@ -1,6 +1,11 @@
 import { skipToken } from "@tanstack/react-query";
 import { MOCK_API_BASE_URL, server } from "@test/msw";
+import { userIdSchema } from "@workspace/core/auth/schemas";
 import { Http } from "@workspace/core/http/http";
+import {
+  emailStringSchema,
+  urlStringSchema,
+} from "@workspace/core/http/schemas";
 import { Session } from "@workspace/core/session/session";
 import { makeTestQueryClient } from "@workspace/core/utils/test-query-client";
 import { Layer, ManagedRuntime } from "effect";
@@ -24,13 +29,13 @@ const ada: GetUserApiResponseSchema = {
   age: 36,
   birthDate: "1990-01-01",
   bloodGroup: "O+",
-  email: "ada@example.com",
+  email: emailStringSchema.make("ada@example.com"),
   eyeColor: "brown",
   firstName: "Ada",
   gender: "female",
   height: 170,
-  id: 1,
-  image: "https://example.com/ada.png",
+  id: userIdSchema.make(1),
+  image: urlStringSchema.make("https://example.com/ada.png"),
   lastName: "Lovelace",
   maidenName: "",
   password: "secret",
@@ -59,7 +64,7 @@ describe("userKeys", () => {
     const keys = [
       userKeys.details(),
       userKeys.detail(),
-      userKeys.detail({ id: 1 }),
+      userKeys.detail({ id: userIdSchema.make(1) }),
     ];
 
     expect(keys).toEqual([
@@ -82,7 +87,10 @@ describe("userDetailQueryOptions", () => {
       http.get(`${MOCK_API_BASE_URL}/users/:id`, () => HttpResponse.json(ada))
     );
     const runtime = makeRuntime();
-    const options = userDetailQueryOptions(runtime, { id: 1 });
+
+    const options = userDetailQueryOptions(runtime, {
+      id: userIdSchema.make(1),
+    });
 
     const user = await makeTestQueryClient().query(options);
 
