@@ -31,17 +31,37 @@ Add `--format table` for a table that people can read.
 Run the same binary on a server that you control. Maple Cloud is not used.
 
 1. Install Maple on the server (macOS or Linux): `curl -fsSL https://maple.dev/cli/install | sh`, or Homebrew.
-2. Make two values of 16 or more characters, for example with `openssl rand -base64 24`:
+2. Make two values of 16 or more characters, for example with `openssl rand -hex 24` (hex needs no `%` encoding in a header):
    - `MAPLE_LOCAL_INGEST_KEY`: the apps send it to write telemetry.
    - `MAPLE_LOCAL_ACCESS_TOKEN`: people and agents use it to read telemetry. It also runs raw SQL.
-3. Start Maple with both values in its env:
+3. Keep both values only on the server and in your password manager. Put them in an env file that only root can read:
 
    ```bash
-   MAPLE_TELEMETRY=off maple start --host 0.0.0.0 --advertise-host telemetry.example.com --offline -d
+   sudo mkdir -p /etc/maple
+   sudo tee /etc/maple/maple.env >/dev/null <<'EOF'
+   MAPLE_TELEMETRY=off
+   MAPLE_LOCAL_INGEST_KEY=<ingest key>
+   MAPLE_LOCAL_ACCESS_TOKEN=<access token>
+   EOF
+   sudo chmod 600 /etc/maple/maple.env
    ```
 
-4. Put a TLS reverse proxy (for example Caddy) in front of port 4318. A page on `https` cannot send to `http`.
-5. Set the env values of each app:
+4. Run Maple as a service that reads this file. On Linux with systemd, write `/etc/systemd/system/maple.service` (get the binary path from `which maple`):
+
+   ```ini
+   [Service]
+   EnvironmentFile=/etc/maple/maple.env
+   ExecStart=/usr/local/bin/maple start --host 0.0.0.0 --advertise-host telemetry.example.com --offline
+   Restart=always
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+   Then run `sudo systemctl enable --now maple`. The service keeps Maple running, so the command has no `-d`.
+
+5. Put a TLS reverse proxy (for example Caddy) in front of port 4318. A page on `https` cannot send to `http`.
+6. Set the env values of each app:
 
    | App  | Endpoint                                                           | Headers                                                                              |
    | ---- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
