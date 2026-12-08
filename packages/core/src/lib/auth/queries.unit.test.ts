@@ -7,9 +7,14 @@ import {
   authLoginMutationOptions,
 } from "@workspace/core/auth/queries";
 import type { AuthLoginResponseSchema } from "@workspace/core/auth/schemas";
+import { userIdSchema } from "@workspace/core/auth/schemas";
 import { Http } from "@workspace/core/http/http";
 import { HttpResponseError } from "@workspace/core/http/http-response-error";
 import { isUnknownOutcome } from "@workspace/core/http/retry-safety";
+import {
+  emailStringSchema,
+  urlStringSchema,
+} from "@workspace/core/http/schemas";
 import { currentAccessToken, Session } from "@workspace/core/session/session";
 import { makeTestQueryClient } from "@workspace/core/utils/test-query-client";
 import { Layer, ManagedRuntime, Option } from "effect";
@@ -22,11 +27,11 @@ const loginUrl = `${MOCK_API_BASE_URL}/auth/login`;
 
 const adaSession: AuthLoginResponseSchema = {
   accessToken: "token",
-  email: "ada@example.com",
+  email: emailStringSchema.make("ada@example.com"),
   firstName: "Ada",
   gender: "female",
-  id: 1,
-  image: "https://example.com/a.png",
+  id: userIdSchema.make(1),
+  image: urlStringSchema.make("https://example.com/a.png"),
   lastName: "Lovelace",
   refreshToken: "refresh",
   username: "ada",

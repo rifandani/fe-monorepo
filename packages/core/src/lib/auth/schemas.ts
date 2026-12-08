@@ -18,12 +18,18 @@ export const authLoginRequestSchema = Schema.Struct({
   ),
 });
 
+export const userIdSchema = Schema.Finite.check(Schema.isGreaterThan(0)).pipe(
+  Schema.brand("UserId")
+);
+
+export type UserId = typeof userIdSchema.Type;
+
 export const authLoginResponseSchema = Schema.Struct({
   accessToken: Schema.String,
   email: emailStringSchema,
   firstName: Schema.String,
   gender: Schema.Literals(["male", "female"]),
-  id: Schema.Finite.check(Schema.isGreaterThan(0)),
+  id: userIdSchema,
   image: urlStringSchema,
   lastName: Schema.String,
   refreshToken: Schema.String,

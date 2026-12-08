@@ -6,6 +6,11 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import type { AuthLoginResponseSchema } from "@workspace/core/auth/schemas";
+import { userIdSchema } from "@workspace/core/auth/schemas";
+import {
+  emailStringSchema,
+  urlStringSchema,
+} from "@workspace/core/http/schemas";
 import { makePersistence } from "@workspace/core/persistence/persistence";
 import {
   endSession,
@@ -27,11 +32,11 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn(), info: vi.fn() } }));
 
 const ada: AuthLoginResponseSchema = {
   accessToken: "access",
-  email: "ada@example.com",
+  email: emailStringSchema.make("ada@example.com"),
   firstName: "Ada",
   gender: "female",
-  id: 1,
-  image: "https://example.com/ada.png",
+  id: userIdSchema.make(1),
+  image: urlStringSchema.make("https://example.com/ada.png"),
   lastName: "Lovelace",
   refreshToken: "refresh",
   username: "ada",

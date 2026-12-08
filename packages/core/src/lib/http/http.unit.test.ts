@@ -6,9 +6,14 @@ import {
 } from "@test/arbitraries";
 import { MOCK_API_BASE_URL, server } from "@test/msw";
 import type { AuthLoginResponseSchema } from "@workspace/core/auth/schemas";
+import { userIdSchema } from "@workspace/core/auth/schemas";
 import { Http } from "@workspace/core/http/http";
 import type { HttpAuthConfig } from "@workspace/core/http/http";
 import { HttpResponseError } from "@workspace/core/http/http-response-error";
+import {
+  emailStringSchema,
+  urlStringSchema,
+} from "@workspace/core/http/schemas";
 import { currentAccessToken, Session } from "@workspace/core/session/session";
 import { SessionRefresh } from "@workspace/core/session/session-refresh";
 import { Effect, Fiber, Layer, Metric, Option, Schema } from "effect";
@@ -19,11 +24,11 @@ const resourceUrl = `${MOCK_API_BASE_URL}/things`;
 
 const sessionWith = (accessToken: string): AuthLoginResponseSchema => ({
   accessToken,
-  email: "ada@example.com",
+  email: emailStringSchema.make("ada@example.com"),
   firstName: "Ada",
   gender: "female",
-  id: 1,
-  image: "https://example.com/a.png",
+  id: userIdSchema.make(1),
+  image: urlStringSchema.make("https://example.com/a.png"),
   lastName: "Lovelace",
   refreshToken: "refresh",
   username: "ada",

@@ -2,11 +2,18 @@ import { setImmediate as nextMacrotask } from "node:timers/promises";
 
 import { fc } from "@fast-check/vitest";
 import { sessionArb } from "@test/arbitraries";
-import { authLoginResponseSchema } from "@workspace/core/auth/schemas";
+import {
+  authLoginResponseSchema,
+  userIdSchema,
+} from "@workspace/core/auth/schemas";
 import type {
   AuthLoginResponseSchema,
   AuthRefreshResponseSchema,
 } from "@workspace/core/auth/schemas";
+import {
+  emailStringSchema,
+  urlStringSchema,
+} from "@workspace/core/http/schemas";
 import {
   makePersistence,
   persistenceKeys,
@@ -408,11 +415,11 @@ const writeSession = (
 
 const ada: AuthLoginResponseSchema = {
   accessToken: "access",
-  email: "ada@example.com",
+  email: emailStringSchema.make("ada@example.com"),
   firstName: "Ada",
   gender: "female",
-  id: 1,
-  image: "https://example.com/ada.png",
+  id: userIdSchema.make(1),
+  image: urlStringSchema.make("https://example.com/ada.png"),
   lastName: "Lovelace",
   refreshToken: "refresh",
   username: "ada",

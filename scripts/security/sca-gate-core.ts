@@ -35,7 +35,7 @@ const CalendarDateSchema = Schema.String.check(
   Schema.makeFilter(isCalendarDate, {
     expected: "a real date in YYYY-MM-DD form",
   })
-);
+).pipe(Schema.brand("CalendarDate"));
 
 const AllowEntrySchema = Schema.Struct({
   id: Schema.NonEmptyString,

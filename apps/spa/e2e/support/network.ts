@@ -1,4 +1,9 @@
 import type { AuthLoginResponseSchema } from "@workspace/core/auth/schemas";
+import { userIdSchema } from "@workspace/core/auth/schemas";
+import {
+  emailStringSchema,
+  urlStringSchema,
+} from "@workspace/core/http/schemas";
 import { Schema } from "effect";
 import { http, HttpResponse } from "msw";
 import { setupWorker } from "msw/browser";
@@ -10,11 +15,11 @@ export const emily = {
 
 export const emilySession: AuthLoginResponseSchema = {
   accessToken: "e2e-access",
-  email: "emily.johnson@x.dummyjson.com",
+  email: emailStringSchema.make("emily.johnson@x.dummyjson.com"),
   firstName: "Emily",
   gender: "female",
-  id: 1,
-  image: "https://dummyjson.com/icon/emilys/128",
+  id: userIdSchema.make(1),
+  image: urlStringSchema.make("https://dummyjson.com/icon/emilys/128"),
   lastName: "Johnson",
   refreshToken: "e2e-refresh",
   username: emily.username,

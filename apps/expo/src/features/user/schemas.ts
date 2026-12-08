@@ -1,3 +1,4 @@
+import { userIdSchema } from "@workspace/core/auth/schemas";
 import {
   emailStringSchema,
   urlStringSchema,
@@ -5,7 +6,7 @@ import {
 import { Schema } from "effect";
 
 const userSchema = Schema.Struct({
-  id: Schema.Finite,
+  id: userIdSchema,
   firstName: Schema.String,
   lastName: Schema.String,
   maidenName: Schema.String,
@@ -24,7 +25,7 @@ const userSchema = Schema.Struct({
 });
 
 const getUserApiRequestSchema = Schema.Struct({
-  id: Schema.Finite,
+  id: userIdSchema,
 });
 
 export type GetUserApiRequestSchema = typeof getUserApiRequestSchema.Type;

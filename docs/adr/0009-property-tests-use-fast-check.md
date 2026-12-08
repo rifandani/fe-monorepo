@@ -8,11 +8,15 @@ Depends on [ADR-0001](./0001-unit-tests-are-pure-module-logic.md) (scope of the 
 
 > On 2026-11-26, Effect files changed to `it.effect.prop` from `@effect/vitest`. The `effect-tests/no-manual-effect-runtime-in-tests` oxlint rule forbids `Effect.runPromise` in tests, so the earlier rule ("an Effect property runs its program with `Effect.runPromise`") could not be obeyed. `it.effect.prop` runs on Effect's engine, not on fast-check. "One engine" and "Effect's `it.prop` for Effect files" below are changed to match.
 
+> On 2026-12-08, Differential Properties were permitted (see "Decisions"). An independent oracle is not a re-implementation of the code under test.
+
 ## Vocabulary
 
 **Property Test**: A test that states a rule that is always (or never) true for a family of inputs, and lets fast-check generate the inputs and shrink a failure to a minimal counterexample. In code it is `test.prop([...arbitraries])(...)`, or `it.effect.prop(name, [...arbitraries], ...)` in an Effect file. _Avoid_: fuzz test, random test, generative test
 
 **Example Test**: A test with chosen inputs and an exact expected output. It documents how to use the code. Example Tests come first in a `describe`; Property Tests come after them. _Avoid_: unit test (both kinds are unit tests), static test
+
+**Differential Property**: A Property Test that states "the code and an independent oracle give the same result for each input". The oracle is a platform API, a library, or a reference model with a different algorithm. _Avoid_: differential test, oracle test, back-to-back test
 
 **Replay Line**: The last line of a failed Property Test report: one shell command (`FC_SEED=<seed> bunx vitest run <file> -t "<name>"`) that reruns only that test with the seed that failed. _Avoid_: repro command, seed line
 
@@ -29,6 +33,7 @@ Depends on [ADR-0001](./0001-unit-tests-are-pure-module-logic.md) (scope of the 
 - **Shared arbitraries.** `vitest.arbitraries.ts` (alias `@test/arbitraries`) holds arbitraries for domain values that several files build, such as the Session. It is root-level test infrastructure, like `vitest.msw.ts`, so coverage and Stryker do not measure it. fallow reads it as production code, so `@fast-check/vitest` is in `ignoreDependencies`, as `msw` is. `effect` is there for the same reason: `vitest.fast-check.ts` and `vitest.arbitraries.ts` import it from the root, where it is a dev dependency.
 - **Test style.** Unit tests follow the `javascript-testing-expert` skill (`.claude/skills/javascript-testing-expert/SKILL.md`): `describe` per function, `it("should …")`, a visible `// Arrange` / `// Act` / `// Assert`, Example Tests before Property Tests. Two repo rules win over the skill: file names stay `*.unit.test.ts` (ADR-0001), and the `// Helpers` section sits after the imports, above the `describe`s, because lint has `no-use-before-define` and `func-style`.
 - **Arbitraries.** Use defaults. No `maxLength` or `min`/`max` unless the code under test requires it. Prefer constrained arbitraries and `map` over `filter` and `fc.pre`. Build inputs whose expected outcome you know; do not re-implement the code in the test.
+- **Differential Properties.** A Property Test can compare the code with an independent oracle: a platform API, a library, or a reference model that uses a different algorithm. This is the one exception to "do not re-implement the code in the test". A copy of the code under test is not an oracle, because the copy has the same bugs. If the oracle accepts more inputs than the code, send it only the inputs of the contract of the code. Use narrow ranges at the edges of the rule (for example, month 0–13 and day 0–32), so that most runs reach the rule. With wide ranges, most inputs fail an early check. Example: `isCalendarDate` against `Temporal.PlainDate.from(…, { overflow: "reject" })` in `scripts/security/sca-gate-core.unit.test.ts`.
 
 ## Considered Options
 
