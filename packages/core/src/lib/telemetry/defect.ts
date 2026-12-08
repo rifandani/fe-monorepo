@@ -32,12 +32,16 @@ const errorAttributes = (error: ReportedError) =>
   );
 
 export const recordException = (name: string, error: ReportedError) => {
+  const attributes = errorAttributes(error);
+
   const defect = Object.assign(new Error(error.message), {
     stack: error.stack,
   });
 
-  return Effect.die(defect).pipe(
-    Effect.withSpan(name, { attributes: errorAttributes(error) }),
+  return Effect.logError(error.message).pipe(
+    Effect.annotateLogs(attributes),
+    Effect.andThen(Effect.die(defect)),
+    Effect.withSpan(name, { attributes }),
     Effect.exit,
     Effect.asVoid
   );

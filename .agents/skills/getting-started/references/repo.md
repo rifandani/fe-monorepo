@@ -17,7 +17,7 @@ If the user changes `@workspace`, find every consumer. Include `.changeset/confi
 - Update the Issue tracker repo in existing `AGENTS.md` or `CLAUDE.md` and any explicit repo target in `docs/agents/issue-tracker.md`. Use the files that exist.
 - Change the issues links in `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`.
 - Change the report contact in `.github/SECURITY.md` and `.github/CODE_OF_CONDUCT.md`.
-- Change `.gitleaks.toml` `title` and `docker/docker-compose.yml` `name`.
+- Change `.gitleaks.toml` `title`.
 - Remove the template author's home-directory `Read(...)` permissions in `.claude/settings.json`, or replace them with user-supplied paths that are needed. Preserve other permissions.
 
 ## Local setup and app removal

@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "");
 
   const otlpTarget =
-    env.VITE_OTEL_EXPORTER_OTLP_ENDPOINT ?? "http://localhost:4318";
+    env.VITE_OTEL_EXPORTER_OTLP_ENDPOINT ?? "http://127.0.0.1:4318";
 
   return {
     envPrefix: ["VITE_", "PORTLESS_"],
@@ -193,6 +193,10 @@ export default defineConfig(({ mode }) => {
       port: 3001,
       forwardConsole: true,
       proxy: {
+        "/v1/logs": {
+          changeOrigin: true,
+          target: otlpTarget,
+        },
         "/v1/metrics": {
           changeOrigin: true,
           target: otlpTarget,

@@ -20,7 +20,7 @@ The product is the template. The app screens are Reference Features that show th
 
 1. **Two reference apps on one core.** `spa` (web, PWA) and `expo` (iOS and Android). Reference Features: login, home, profile, theme toggle, language toggle, and (SPA only) the Component Catalog. The SPA also has the Feature Flags devtools panel.
 2. **Shared `core`.** Session lifecycle (Session Start, Session Refresh with a cross-tab Session Lock, End Session, on a Session Machine), Persistence, an HTTP client with Retry Safety, Expected Failure and Defect, i18n (`en-us`, `id-id`), reusable hooks and utils.
-3. **Observability.** OpenTelemetry traces, metrics and logs. Golden Signals. Telemetry Delivery. A local Grafana LGTM stack in Docker.
+3. **Observability.** OpenTelemetry traces, metrics and logs in both apps. Golden Signals. Telemetry Delivery. Maple as the Telemetry Backend: one local binary in development, self-hosted in production, and a query CLI that agents can use ([ADR-0018](docs/adr/0018-maple-is-the-telemetry-backend.md)).
 4. **Quality gates.** The testing ladder (unit, property with fast-check, model with xstate-test, Route Tests in Vitest browser mode, MSW at the network boundary). Mutation testing (advisory). Lint with custom rules. fallow (dead code, duplicates, boundaries, security). SCA, secret scan, and DAST with OWASP ZAP. The `ci` and `security` workflows run on each pull request. The `e2e` workflow runs on each push to `main`. DAST runs each week. Mutation testing runs on demand.
 5. **Agent-ready repo.** `AGENTS.md`, skills (setup, TDD, review, release, upkeep), ADRs, one glossary for each context, and vendored library source under `repos/`.
 6. **Release flow.** Changesets and the `/release` skill.

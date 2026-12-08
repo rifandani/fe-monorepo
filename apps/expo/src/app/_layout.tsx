@@ -12,8 +12,11 @@ import { TranslationProvider, useTranslation } from "@/providers/i18n/context";
 import { AppQueryProvider } from "@/providers/query/provider";
 import { AppThemeProvider } from "@/providers/theme/provider";
 import { AppToastProvider } from "@/providers/toast/provider";
+import { deliverTelemetryInBackground } from "@/utils/telemetry-delivery";
 
 syncAppearanceWithTheme();
+
+deliverTelemetryInBackground();
 
 SplashScreen.setOptions({
   duration: 1000,

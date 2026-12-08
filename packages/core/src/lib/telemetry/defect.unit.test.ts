@@ -1,8 +1,18 @@
 import { describe, expect, it } from "@effect/vitest";
 import { fc, test } from "@fast-check/vitest";
-import { Effect, Exit, Schema, Tracer } from "effect";
+import {
+  Context,
+  Effect,
+  Exit,
+  Logger,
+  Option,
+  Predicate,
+  Schema,
+  Tracer,
+} from "effect";
+import type { LogLevel } from "effect";
 
-import { recordException, toReportedError } from "./telemetry";
+import { recordException, toReportedError } from "./defect.ts";
 
 const recordingTracer = () => {
   const spans: Tracer.NativeSpan[] = [];
@@ -18,6 +28,30 @@ const recordingTracer = () => {
 
   return { spans, tracer };
 };
+
+const recordingLogger = () => {
+  const logs: {
+    level: LogLevel.LogLevel;
+    message: unknown;
+    spanName: string | undefined;
+  }[] = [];
+
+  const logger = Logger.make((options) => {
+    const span = Option.getOrUndefined(
+      Context.getOption(options.fiber.context, Tracer.ParentSpan)
+    );
+
+    logs.push({
+      level: options.logLevel,
+      message: options.message,
+      spanName: Predicate.isTagged(span, "Span") ? span.name : undefined,
+    });
+  });
+
+  return { layer: Logger.layer([logger]), logs };
+};
+
+const silentLogs = Logger.layer([]);
 
 const unstringableThrownArb = fc.anything().map((toString) => ({ toString }));
 
@@ -108,7 +142,8 @@ describe("recordException", () => {
 
         const exit = yield* Effect.exit(
           recordException("reactEntry.onCaughtError", error).pipe(
-            Effect.withTracer(tracer)
+            Effect.withTracer(tracer),
+            Effect.provide(silentLogs)
           )
         );
 
@@ -125,6 +160,22 @@ describe("recordException", () => {
       })
   );
 
+  it.effect("should write one Error log with the message inside the span", () =>
+    Effect.gen(function* () {
+      const { tracer } = recordingTracer();
+      const { layer, logs } = recordingLogger();
+
+      yield* recordException("mutation.onError", { message: "boom" }).pipe(
+        Effect.withTracer(tracer),
+        Effect.provide(layer)
+      );
+
+      expect(logs).toEqual([
+        { level: "Error", message: ["boom"], spanName: "mutation.onError" },
+      ]);
+    })
+  );
+
   it.effect.prop(
     "should always succeed, so reporting a failure never becomes one",
     [Schema.String, Schema.String],
@@ -133,7 +184,10 @@ describe("recordException", () => {
         const { tracer } = recordingTracer();
 
         const exit = yield* Effect.exit(
-          recordException(name, { message }).pipe(Effect.withTracer(tracer))
+          recordException(name, { message }).pipe(
+            Effect.withTracer(tracer),
+            Effect.provide(silentLogs)
+          )
         );
 
         expect(Exit.isSuccess(exit)).toBe(true);

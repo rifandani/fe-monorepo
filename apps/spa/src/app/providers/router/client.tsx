@@ -1,6 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { createRouter } from "@tanstack/react-router";
+import {
+  recordException,
+  toReportedError,
+} from "@workspace/core/telemetry/defect";
 import { logger } from "@workspace/core/utils/logger";
 
 import { Button } from "@/components/ui/button";
@@ -10,7 +14,6 @@ import { appRuntime } from "@/lib/layers/runtime";
 import { useTranslation } from "@/providers/i18n/context";
 import { queryClient } from "@/providers/query/client";
 import { TRACER_ROUTER_ON_ERROR } from "@/shared/constants/global";
-import { recordException, toReportedError } from "@/utils/telemetry";
 
 import { routeTree } from "../../routeTree.gen";
 import { sessionGate } from "./session-gate";

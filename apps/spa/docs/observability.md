@@ -1,6 +1,8 @@
 # Observability
 
-Otel in web browser does not support logs.
-Instrument using `@/utils/telemetry`.
-Console log using logger from `packages/core`.
-`@/utils/telemetry-delivery` sends the spans and the metrics when the page hides.
+The spa exports traces, metrics and logs over OTLP. Setup, queries and production: [docs/observability.md](../../../docs/observability.md).
+
+- `@/lib/layers/telemetry` sets up the exporters. `bufferedExporters` lists each exporter that keeps data in memory.
+- `@/utils/telemetry-delivery` sends the spans, metrics and logs when the page hides (ADR-0013).
+- Report a Defect with `recordException` from `@workspace/core/telemetry/defect`. It writes a failed span and an Error log.
+- `Effect.log*` goes to OTLP. Console logs use the logger from `packages/core`.

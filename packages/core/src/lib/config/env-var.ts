@@ -1,4 +1,4 @@
-import { Config, ConfigProvider, SchemaIssue } from "effect";
+import { Config, ConfigProvider, Option, SchemaIssue } from "effect";
 import type { Schema } from "effect";
 
 import { authorErrorMessage } from "../../utils/author-error.ts";
@@ -70,6 +70,18 @@ export const makeEnvVar =
         )
       )
     );
+
+export const makeOptionalEnvVar = (source: EnvSource) => {
+  const envVar = makeEnvVar(source);
+
+  return <A>(
+    schema: Schema.ConstraintCodec<A, unknown>,
+    name: string
+  ): Config.Config<Option.Option<A>> =>
+    isUnset(source.values[name])
+      ? Config.succeed(Option.none())
+      : envVar(schema, name).pipe(Config.map(Option.some));
+};
 
 type EnvVars = Readonly<Record<string, Config.Config<unknown>>>;
 

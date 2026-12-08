@@ -1,8 +1,12 @@
 import { describe, expect, it } from "@effect/vitest";
-import { allEnvVars, makeEnvVar } from "@workspace/core/config/env-var";
+import {
+  allEnvVars,
+  makeEnvVar,
+  makeOptionalEnvVar,
+} from "@workspace/core/config/env-var";
 import type { EnvValues } from "@workspace/core/config/env-var";
 import { urlStringSchema } from "@workspace/core/http/schemas";
-import { ConfigProvider, Effect, Result, Schema } from "effect";
+import { ConfigProvider, Effect, Option, Result, Schema } from "effect";
 
 const NAME = "VITE_API_BASE_URL";
 const FIX = "set it in apps/spa/.env.local";
@@ -24,6 +28,57 @@ const readAll = (values: EnvValues) => {
     appUrl: envVar(urlStringSchema, "VITE_APP_URL"),
   }).parse(ConfigProvider.fromUnknown(values));
 };
+
+const readOptionalUrl = (values: EnvValues) =>
+  makeOptionalEnvVar({ values, fix: () => FIX })(urlStringSchema, NAME).parse(
+    ConfigProvider.fromUnknown(values)
+  );
+
+describe("makeOptionalEnvVar", () => {
+  it.effect("should give the value when it is valid", () =>
+    Effect.gen(function* () {
+      const values = { [NAME]: "https://api.example.com" };
+
+      const value = yield* readOptionalUrl(values);
+
+      expect(value).toEqual(Option.some("https://api.example.com"));
+    })
+  );
+
+  it.effect("should give none when the variable is not set", () =>
+    Effect.gen(function* () {
+      const values = {};
+
+      const value = yield* readOptionalUrl(values);
+
+      expect(value).toEqual(Option.none());
+    })
+  );
+
+  it.effect("should give none when the variable is empty", () =>
+    Effect.gen(function* () {
+      const values = { [NAME]: "" };
+
+      const value = yield* readOptionalUrl(values);
+
+      expect(value).toEqual(Option.none());
+    })
+  );
+
+  it.effect("should still reject a value that is set and not valid", () =>
+    Effect.gen(function* () {
+      const values = { [NAME]: "not-a-url" };
+
+      const message = yield* Effect.flip(readOptionalUrl(values)).pipe(
+        Effect.map((error) => error.message)
+      );
+
+      expect(message).toBe(
+        `SourceError: Env variable ${NAME} is "not-a-url". Expected an absolute URL. Fix: ${FIX}.`
+      );
+    })
+  );
+});
 
 describe("makeEnvVar", () => {
   it.effect("should give the value when it is valid", () =>
