@@ -174,8 +174,11 @@
     "enabled": true,
     "autoAllowBashIfSandboxed": true,
     "excludedCommands": ["gh", "gh *", "rtk gh", "rtk gh *"],
+    "filesystem": {
+      "allowWrite": ["~/.bun/install/cache"]
+    },
     "network": {
-      "allowedDomains": ["expo.dev", "*.expo.dev"],
+      "allowedDomains": ["expo.dev", "*.expo.dev", "registry.npmjs.org"],
       "allowLocalBinding": true,
       "allowUnixSockets": ["/var/run/com.apple.launchd.T8oLpfylZL/Listeners"]
     }
