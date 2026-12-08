@@ -16,6 +16,23 @@ interface LoginFieldApi {
   handleChange: (value: string) => void;
 }
 
+const errorOfTouchedField = (meta: LoginFieldApi["state"]["meta"]) =>
+  meta.isTouched ? meta.errorMap.onChange?.[0]?.message : undefined;
+
+const LoginFieldError = ({ field }: { field: LoginFieldApi }) => {
+  const message = errorOfTouchedField(field.state.meta);
+
+  return message === undefined || message === "" ? null : (
+    <AppText
+      testID={`login-form-${field.name}-error`}
+      variant="caption"
+      tone="danger"
+    >
+      {message}
+    </AppText>
+  );
+};
+
 export const LoginTextField = ({
   field,
   label,
@@ -28,10 +45,6 @@ export const LoginTextField = ({
   secureTextEntry?: boolean;
 }) => {
   const { colors } = useAppTheme();
-
-  const errorOfTouchedField = field.state.meta.isTouched
-    ? field.state.meta.errorMap.onChange?.[0]?.message
-    : undefined;
 
   return (
     <Column spacing={6} style={{ width: "100%" }}>
@@ -57,15 +70,7 @@ export const LoginTextField = ({
           width: "100%",
         }}
       />
-      {errorOfTouchedField !== undefined && errorOfTouchedField !== "" ? (
-        <AppText
-          testID={`login-form-${field.name}-error`}
-          variant="caption"
-          tone="danger"
-        >
-          {errorOfTouchedField}
-        </AppText>
-      ) : null}
+      <LoginFieldError field={field} />
     </Column>
   );
 };
