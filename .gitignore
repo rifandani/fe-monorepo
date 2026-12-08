@@ -138,8 +138,6 @@ buck-out/
 *.db-journal
 prisma/_sqlite/migrations
 
-# docker
-otel-lgtm
 .fallow/*
 
 # agent worktrees
