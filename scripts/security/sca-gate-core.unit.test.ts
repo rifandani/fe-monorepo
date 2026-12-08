@@ -158,6 +158,16 @@ const dateText = (year: number, month: number, day: number) =>
     String(day).padStart(2, "0"),
   ].join("-");
 
+const isPlainDateForTemporal = (text: string) => {
+  try {
+    Temporal.PlainDate.from(text, { overflow: "reject" });
+
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 const allowEntry = (overrides: JsonObject = {}) => ({
   id: "GHSA-5p2g-fcmc-qvqq",
   package: "image-size",
@@ -424,6 +434,21 @@ describe("isCalendarDate", () => {
       const result = isCalendarDate(text);
 
       expect(result).toBe(false);
+    }
+  );
+
+  test.prop([
+    fc.nat(9999),
+    fc.integer({ min: 0, max: 13 }),
+    fc.integer({ min: 0, max: 32 }),
+  ])(
+    "should always agree with Temporal.PlainDate, an independent oracle, on YYYY-MM-DD text",
+    (year, month, day) => {
+      const text = dateText(year, month, day);
+
+      const result = isCalendarDate(text);
+
+      expect(result).toBe(isPlainDateForTemporal(text));
     }
   );
 });
