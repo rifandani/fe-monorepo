@@ -22,9 +22,9 @@ If the user changes `@workspace`, find every consumer. Include `.changeset/confi
 
 ## Local setup and app removal
 
-Read the runtime and package-manager requirements from `.node-version` and `package.json`. Install dependencies if needed. Use the current prepare script to initialize Husky and other required local setup. Verify that Git uses the intended hooks path.
+Read the runtime and package-manager requirements from `.node-version` and `package.json`. Install dependencies if needed. Use the current prepare script to initialize Husky and other required local setup. Verify that Git uses the intended hooks path. The Telemetry Backend (Maple) is a separate binary that the package manager does not install; install and start it as `docs/observability.md` shows.
 
-For an app selected for removal, inspect its dependents first. Remove its directory and references from root scripts, Changesets groups, Vitest projects and aliases, TypeScript configuration, Portless, security tooling, workflows, Docker configuration, and README links where present. Also examine:
+For an app selected for removal, inspect its dependents first. Remove its directory and references from root scripts, Changesets groups, Vitest projects and aliases, TypeScript configuration, Portless, security tooling, workflows, and README links where present. Also examine:
 
 - Lint, format, Fallow, Stryker, and editor configuration, `.gitignore`, `.dockerignore`, and `.worktreeinclude`.
 - Agent instructions: `AGENTS.md`, `GLOSSARY-MAP.md`, and `docs/agents/`.

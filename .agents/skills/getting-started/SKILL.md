@@ -67,6 +67,8 @@ gh variable set SPA_TARGET_URL --repo <owner>/<repo> --body <deployed-spa-url>
 
 Verify with `gh secret list --env <env>` and `gh variable list`. Keep workflow paths consistent with the selected apps.
 
+Ask where production telemetry goes: a self-hosted Maple host, another OTLP backend, or none for now. For a host, put its endpoint and ingest-key header in `apps/spa/.env.prod` before the upload above, and in the EAS `production` environment for Expo. `docs/observability.md` gives the variable names and the rule that the access token stays out of client env values.
+
 Compare `.github/settings.yml` with `docs/agents/triage-labels.md`. Keep the existing labels unless the user chooses a different mapping; update both files when that mapping changes.
 
 Prepare local configuration first. Use existing authorization for GitHub or EAS changes. If it does not cover the action, show the target repo or account and the prepared change before requesting approval. Use secure secret input or local file transfer; keep secret values out of chat and tracked files. If access is unavailable or setup is deferred, give the exact remaining action and mark it pending.

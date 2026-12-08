@@ -6,7 +6,7 @@ Read this reference only when the user keeps the SPA. Paths are relative to `app
 
 Ask for the display name, description, publisher, language, production URL, and social links. Offer to keep the package name separate from the display name.
 
-- `package.json`: the package name feeds `SERVICE_NAME` in `src/shared/constants/global.ts`. `src/utils/seo.ts` uses the app name for page titles and the service name for OpenTelemetry. Set a separate display name in the SEO utility if selected.
+- `package.json`: the package name feeds `SERVICE_NAME` in `src/shared/constants/global.ts`. `src/utils/seo.ts` uses it as the app name in page titles, and `src/lib/layers/telemetry.ts` uses it as the telemetry service name. Set a separate display name in the SEO utility if selected.
 - `src/utils/seo.ts`: update `appName`, `appDescription`, `appPublisher`, `inLanguage`, and `ogImageWidth` / `ogImageHeight`. Image dimensions must match `public/og.png`.
 - `src/utils/seo.unit.test.ts`: update expected publisher, description, and any other changed output.
 - `index.html`: update title, description, application name, author, creator, publisher, author link, category, all `og:*` tags, and all `twitter:*` tags. Include URL, site name, country, image URL, and the template social handle. Replace the localhost OG image URL with the production asset URL.

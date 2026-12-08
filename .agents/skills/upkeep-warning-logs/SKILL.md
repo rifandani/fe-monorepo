@@ -20,6 +20,8 @@ Capture fresh logs before edits:
 - **Other runtimes:** capture terminal or platform logs during startup and the selected commands or interactions. Include stderr, process failures, and unhandled asynchronous failures.
 - **Builds:** run each applicable build command. Save stdout, stderr, and the actual build exit status. A successful exit can still contain warnings. Keep the original diagnostics available when wrappers shorten or filter output.
 
+Start the Telemetry Backend (`bun maple:start`) before capture; when it is down, OTLP export fails and adds noise that is not a finding. After the coverage list, read `maple errors` and `maple logs --severity ERROR` for the Defects and error logs with their traces, also those from devices (`docs/observability.md`).
+
 Group repeated messages by cause. For each finding, record its source, diagnostic, trigger or command, affected code, and whether it existed before the edits. Separate application defects from expected handled failures, dependency diagnostics, browser-extension noise, and missing local services. Use evidence for each classification.
 
 For build measurements, read [BUILD-MEASUREMENTS.md](BUILD-MEASUREMENTS.md). Record the baseline before changing build inputs or configuration.
