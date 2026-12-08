@@ -36,6 +36,10 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 ### Telemetry
 
+**Telemetry Backend**: The service that receives the OTLP telemetry of the apps, and that people and agents query. _Avoid_: collector, LGTM, sink
+
+**Telemetry Delivery**: Sending the spans, metrics and logs that the exporters keep in memory, before the platform stops or suspends the app (the browser hides the page, or the device moves the app to the background). In each app, one module owns it ([ADR-0013](../../docs/adr/0013-browser-telemetry-delivery.md)). _Avoid_: telemetry flush (a flush is one step of the delivery)
+
 **Golden Signals**: The latency, traffic and errors of the requests that `Http` sends, recorded as `http.client.requests` and `http.client.request.duration` (ADR-0013). _Avoid_: request stats
 
 **Route Template**: The path of a request without origin, query and hash, with each id segment replaced by `{id}` (`/users/{id}`). The `url.template` attribute of the Golden Signals. _Avoid_: route, full URL

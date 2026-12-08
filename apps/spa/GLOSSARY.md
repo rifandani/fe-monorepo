@@ -22,9 +22,7 @@ React SPA.
 
 ### Telemetry
 
-**Telemetry Delivery**: Sending the spans and metrics that the exporters keep in memory, before the browser stops the page. One module, `telemetry-delivery`, owns it ([ADR-0013](../../docs/adr/0013-browser-telemetry-delivery.md)). _Avoid_: telemetry flush (a flush is one step of the delivery)
-
-**Flush Hook**: A function that a module registers with `onBeforeTelemetryFlush`. It records the last values of the module before the exporters send them. _Avoid_: flush listener, hide handler
+**Flush Hook**: A function that a module registers with `onBeforeTelemetryFlush`. It records the last values of the module before the exporters send them during a Telemetry Delivery (see `core`). _Avoid_: flush listener, hide handler
 
 ### Testing
 

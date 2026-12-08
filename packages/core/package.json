@@ -17,6 +17,7 @@
     "./i18n/*": "./src/i18n/*.ts",
     "./persistence/*": "./src/lib/persistence/*.ts",
     "./session/*": "./src/lib/session/*.ts",
+    "./telemetry/*": "./src/lib/telemetry/*.ts",
     "./types/*": "./src/types/*.ts",
     "./utils/*": "./src/utils/*.ts"
   },

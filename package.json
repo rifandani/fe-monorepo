@@ -12,7 +12,8 @@
   "type": "module",
   "scripts": {
     "prepare": "husky && effect-tsgo patch --no-typescript --oxlint",
-    "compose:up": "docker compose -f docker/docker-compose.yml up --build",
+    "maple:start": "MAPLE_TELEMETRY=off maple start --offline -d",
+    "maple:stop": "maple stop",
     "clean": "rimraf --glob \"**/node_modules\" \"**/dev-dist\" \"**/dist\" \"**/build\" \"**/html\" \"**/e2e/.artifacts\" \"**/.vitest\" \"**/bun.lock\" \"**/.next\" \"**/.tanstack\" \"**/.expo\" && bun pm cache rm && bun install",
     "bump:deps": "bunx npm-check-updates --workspaces -u --peer -x expo*,@expo*,@babel*,metro*,react-native*",
     "bump:skills": "npx --yes skills update --project --yes",

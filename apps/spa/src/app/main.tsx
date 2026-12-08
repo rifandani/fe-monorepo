@@ -1,3 +1,8 @@
+import {
+  recordException,
+  toReportedError,
+} from "@workspace/core/telemetry/defect";
+import type { ReportedError } from "@workspace/core/telemetry/defect";
 import { createRoot } from "react-dom/client";
 
 import { Entry } from "@/app/entry";
@@ -7,8 +12,6 @@ import {
   TRACER_REACT_ENTRY_ON_RECOVERABLE_ERROR,
   TRACER_REACT_ENTRY_ON_UNCAUGHT_ERROR,
 } from "@/shared/constants/global";
-import { recordException, toReportedError } from "@/utils/telemetry";
-import type { ReportedError } from "@/utils/telemetry";
 import { deliverTelemetryOnHide } from "@/utils/telemetry-delivery";
 import { reportWebVitals } from "@/utils/web-vitals";
 

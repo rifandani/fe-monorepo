@@ -1,6 +1,6 @@
 # Browser telemetry delivery
 
-> Recorded on 2026-11-26, because trace spans were lost when the page closed. Extended on 2026-11-26 with request metrics, because the spa had no metrics for request latency, traffic or errors.
+> Recorded on 2026-11-26, because trace spans were lost when the page closed. Extended on 2026-11-26 with request metrics, because the spa had no metrics for request latency, traffic or errors. Extended on 2026-12-08 by [ADR-0018](./0018-maple-is-the-telemetry-backend.md): `bufferedExporters` also holds the log processor, and Expo delivers its spans, metrics and logs when the app goes to the background.
 
 The spa exports traces through a `BatchSpanProcessor` and metrics through a `PeriodicExportingMetricReader`. Both keep data in memory and send it later. Before this ADR, only `web-vitals.ts` flushed the metric reader when the page hid. No code flushed the span processor. A span for an error just before the page closes stayed in memory and was lost. A created span is not a delivered span.
 
@@ -68,4 +68,4 @@ Before this section, the spa recorded web vitals only. It had no metrics for req
 ### Consequences
 
 - `http.unit.test.ts` proves the attributes for a success, an error status, a timeout and a Route Template with an id, and that a duration is recorded with the same attributes. A property test proves that requests to one resource with different ids have one Route Template.
-- The spa exports these metrics through the metric reader in `bufferedExporters`, so a hidden page delivers them (see the decisions above). Expo records them in the Effect `MetricRegistry`, but it has no metric exporter yet.
+- The spa exports these metrics through the metric reader in `bufferedExporters`, so a hidden page delivers them (see the decisions above). Expo exports them through the OTLP exporters of Effect (ADR-0018).

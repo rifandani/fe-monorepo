@@ -1,0 +1,44 @@
+import { toHeaderRecord } from "@workspace/core/telemetry/otlp-headers";
+import { Effect, Layer, Option } from "effect";
+import { FetchHttpClient } from "effect/http";
+import { Otlp, OtlpExporter, OtlpSerialization } from "effect/observability";
+import { Platform } from "react-native";
+
+import { EnvConfig } from "@/lib/layers/env";
+import { SERVICE_NAME, SERVICE_VERSION } from "@/shared/constants/global";
+
+const devEndpoint = (): string =>
+  Platform.OS === "android" ? "http://10.0.2.2:4318" : "http://127.0.0.1:4318";
+
+const resolveEndpoint = (configured: Option.Option<string>) =>
+  Option.orElse(configured, () =>
+    __DEV__ ? Option.some(devEndpoint()) : Option.none()
+  );
+
+export const TelemetryLive = Layer.unwrap(
+  Effect.gen(function* () {
+    const endpoint = resolveEndpoint(yield* EnvConfig.otelEndpoint);
+
+    const headers = Option.match(yield* EnvConfig.otelHeaders, {
+      onNone: () => ({}),
+      onSome: toHeaderRecord,
+    });
+
+    if (Option.isNone(endpoint)) {
+      return OtlpExporter.layerFlusher;
+    }
+
+    return Otlp.layer({
+      baseUrl: endpoint.value,
+      headers,
+      loggerMergeWithExisting: true,
+      resource: {
+        attributes: { "os.name": Platform.OS },
+        serviceName: SERVICE_NAME,
+        serviceVersion: SERVICE_VERSION,
+      },
+    }).pipe(
+      Layer.provide([OtlpSerialization.layerJson, FetchHttpClient.layer])
+    );
+  })
+);

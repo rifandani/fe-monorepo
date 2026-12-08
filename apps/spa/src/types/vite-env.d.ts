@@ -6,6 +6,7 @@
 interface ImportMetaEnv {
   readonly VITE_APP_TITLE: string | undefined;
   readonly VITE_OTEL_EXPORTER_OTLP_ENDPOINT: string | undefined;
+  readonly VITE_OTEL_EXPORTER_OTLP_HEADERS: string | undefined;
   readonly VITE_OTEL_LOG_LEVEL: string | undefined;
   readonly VITE_APP_URL: string | undefined;
   readonly VITE_API_BASE_URL: string | undefined;
