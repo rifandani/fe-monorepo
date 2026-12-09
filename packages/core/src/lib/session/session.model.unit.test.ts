@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { setImmediate as nextMacrotask } from "node:timers/promises";
 
@@ -30,7 +30,9 @@ import { assertTestCoverage, propertyTest } from "@xstate/test";
 import type { TestSut } from "@xstate/test";
 import { Deferred, Effect, Layer, ManagedRuntime, Schema } from "effect";
 import { KeyValueStore } from "effect/persistence";
-import { describe, test } from "vitest";
+import { conform } from "everystate";
+import type { ConformResult, Observation } from "everystate";
+import { describe, expect, it, test } from "vitest";
 import { createMachine, types } from "xstate";
 import type { EventFrom, SnapshotFrom } from "xstate";
 
@@ -318,6 +320,7 @@ interface TabsContext {
   readonly waiter: Rejection | null;
   readonly refreshCalls: number;
   readonly ends: Readonly<Record<Tab, number>>;
+  readonly issued: number;
 }
 
 interface TabsProjection {
@@ -449,10 +452,14 @@ const tabsModel = createMachine({
     waiter: null,
     refreshCalls: 0,
     ends: { a: 0, b: 0 },
+    issued: 0,
   },
   on: {
     LOGIN: ({ context, event }) => ({
-      context: writeSession(context, event.tab, event.session),
+      context: {
+        ...writeSession(context, event.tab, event.session),
+        issued: context.issued + 1,
+      },
     }),
     SIGN_OUT: ({ context, event }) => ({
       context: endIn(leaveRefresh(context, event.tab), event.tab),
@@ -478,9 +485,12 @@ const tabsModel = createMachine({
       context.holder === null
         ? undefined
         : {
-            context: releaseLock(
-              applyResponse(context, context.holder, event.response)
-            ),
+            context: {
+              ...releaseLock(
+                applyResponse(context, context.holder, event.response)
+              ),
+              issued: context.issued + 1,
+            },
           },
   },
 });
@@ -489,28 +499,24 @@ type TabsSnapshot = SnapshotFrom<typeof tabsModel>;
 
 type TabsEvent = EventFrom<typeof tabsModel>;
 
-interface TabsArgs {
+interface TabsArgs<TGenerated = unknown> {
   readonly snapshot: TabsSnapshot;
-  readonly generated: unknown;
+  readonly generated: TGenerated;
 }
 
-const issuedTokenArb = fc.noBias(fc.uuid());
+const issuedToken = (snapshot: TabsSnapshot) =>
+  `access-${String(snapshot.context.issued + 1)}`;
 
-const issuedSessionArb: fc.Arbitrary<AuthLoginResponseSchema> = fc
-  .tuple(sessionArb, issuedTokenArb)
-  .map(([session, accessToken]) => ({ ...session, accessToken }));
-
-const issuedRefreshResponseArb: fc.Arbitrary<RefreshResponse> = fc.oneof(
-  fc.record({
-    result: fc.constant("tokens" as const),
-    tokens: fc.record({
-      accessToken: issuedTokenArb,
-      refreshToken: fc.string(),
-    }),
-  }),
-  fc.constant({ result: "refused" as const }),
-  fc.constant({ result: "failed" as const })
-);
+const issuedResponse = (
+  snapshot: TabsSnapshot,
+  response: RefreshResponse
+): RefreshResponse =>
+  response.result === "tokens"
+    ? {
+        ...response,
+        tokens: { ...response.tokens, accessToken: issuedToken(snapshot) },
+      }
+    : response;
 
 const releasesToWaiter = (snapshot: TabsSnapshot, tab: Tab) =>
   snapshot.context.holder?.tab === tab && snapshot.context.waiter !== null;
@@ -518,7 +524,11 @@ const releasesToWaiter = (snapshot: TabsSnapshot, tab: Tab) =>
 const tabEvents = (tab: Tab) => ({
   login: {
     case: tab,
-    generate: fc.record({ tab: fc.constant(tab), session: issuedSessionArb }),
+    generate: sessionArb,
+    resolve: ({ snapshot, generated }: TabsArgs<AuthLoginResponseSchema>) => ({
+      tab,
+      session: { ...generated, accessToken: issuedToken(snapshot) },
+    }),
     when: ({ snapshot }: { readonly snapshot: TabsSnapshot }) =>
       !releasesToWaiter(snapshot, tab),
   },
@@ -567,7 +577,10 @@ const tabsEventSpec = {
   RELOAD: [tabA.reload, tabB.reload],
   REQUEST_REJECTED: [...tabA.rejected, ...tabB.rejected],
   REFRESH_RESPONDS: {
-    generate: fc.record({ response: issuedRefreshResponseArb }),
+    generate: refreshResponseArb,
+    resolve: ({ snapshot, generated }: TabsArgs<RefreshResponse>) => ({
+      response: issuedResponse(snapshot, generated),
+    }),
     when: ({ snapshot }: { readonly snapshot: TabsSnapshot }) =>
       snapshot.context.holder !== null,
   },
@@ -617,123 +630,83 @@ const makeSharedStore = (session: AuthLoginResponseSchema) => {
 
 type SpecPhase = "idle" | "waiting" | "requesting";
 
-interface CodeState {
-  readonly stored: string | null;
-  readonly views: Readonly<Record<Tab, string | null>>;
-  readonly phases: Readonly<Record<Tab, SpecPhase>>;
-  readonly ends: Readonly<Record<Tab, number>>;
+interface SpecObservation extends Observation {
+  readonly state: {
+    readonly store: number;
+    readonly view: Readonly<Record<Tab, number>>;
+    readonly phase: Readonly<Record<Tab, SpecPhase>>;
+    readonly nextToken: number;
+  };
 }
 
-type SpecAction =
-  | "Login"
-  | "SignOut"
-  | "Reload"
-  | "RequestRejected"
-  | "Acquire"
-  | "RefreshResponds"
-  | "End";
-
-interface SpecStep {
-  readonly action: SpecAction;
-  readonly params: readonly string[];
-}
-
-const specOutcomes = {
-  tokens: "tokens",
-  refused: "Rejected",
-  failed: "Failed",
-} as const;
-
-const otherTab = (tab: Tab): Tab => (tab === "a" ? "b" : "a");
-
-const step = (action: SpecAction, ...params: string[]): SpecStep => ({
-  action,
-  params,
-});
-
-const endSteps = (before: CodeState, after: CodeState, tab: Tab) =>
-  after.ends[tab] > before.ends[tab] ? [step("End", tab)] : [];
-
-const acquireSteps = (
-  before: CodeState,
-  after: CodeState,
-  tab: Tab
-): SpecStep[] =>
-  before.phases[tab] === "waiting" && after.phases[tab] !== "waiting"
-    ? [step("Acquire", tab), ...endSteps(before, after, tab)]
-    : [];
-
-const rejectedSteps = (
-  before: CodeState,
-  after: CodeState,
-  { tab, token }: Rejection
-): SpecStep[] => {
-  if (before.phases[tab] !== "idle" || before.views[tab] !== token) {
-    return [];
-  }
-
-  const waiting = { ...before, phases: { ...before.phases, [tab]: "waiting" } };
-
-  return [step("RequestRejected", tab), ...acquireSteps(waiting, after, tab)];
+const sessionRefreshModules = {
+  SessionRefresh: readFileSync(
+    path.join(import.meta.dirname, "SessionRefresh.tla"),
+    "utf-8"
+  ),
 };
 
-const respondedSteps = (
-  before: CodeState,
-  after: CodeState,
-  response: RefreshResponse
-): SpecStep[] => {
-  const holder = tabs.find((tab) => before.phases[tab] === "requesting");
+const conformConfig = readFileSync(
+  path.join(import.meta.dirname, "SessionRefresh.conform.cfg"),
+  "utf-8"
+);
 
-  if (holder === undefined) {
-    throw new Error("REFRESH_RESPONDS was sent, but no tab is requesting.");
+const readMaxTokens = (config: string) => {
+  const maxTokens = Number(
+    /MaxTokens\s*=\s*(?<n>\d+)/u.exec(config)?.groups?.n
+  );
+
+  if (!Number.isInteger(maxTokens)) {
+    throw new TypeError(
+      "SessionRefresh.conform.cfg has no MaxTokens = <n> line."
+    );
   }
 
-  return [
-    step("RefreshResponds", holder, specOutcomes[response.result]),
-    ...endSteps(before, after, holder),
-    ...acquireSteps(before, after, otherTab(holder)),
-  ];
+  return maxTokens;
 };
 
-const specSteps = (
-  event: TabsEvent,
-  before: CodeState,
-  after: CodeState
-): SpecStep[] => {
-  switch (event.type) {
-    case "LOGIN": {
-      return [
-        step("Login", event.tab),
-        ...acquireSteps(before, after, otherTab(event.tab)),
-      ];
-    }
+const maxTokens = readMaxTokens(conformConfig);
 
-    case "SIGN_OUT": {
-      return [
-        step("SignOut", event.tab),
-        ...acquireSteps(before, after, otherTab(event.tab)),
-      ];
-    }
+const MAX_HIDDEN_STEPS_PER_MODEL_EVENT = 3;
 
-    case "RELOAD": {
-      return [step("Reload", event.tab)];
-    }
+const conformSessionRefresh = (trace: readonly SpecObservation[]) =>
+  conform({
+    root: "SessionRefresh",
+    modules: sessionRefreshModules,
+    config: conformConfig,
+    trace: [...trace],
+    hidden: MAX_HIDDEN_STEPS_PER_MODEL_EVENT,
+    stutter: true,
+  });
 
-    case "REQUEST_REJECTED": {
-      return rejectedSteps(before, after, event);
-    }
+const describeMismatch = (
+  result: ConformResult,
+  trace: readonly SpecObservation[]
+) =>
+  [
+    `The run does not conform to SessionRefresh.tla: ${result.status} at observation ${String(result.failed?.index ?? result.line)}.`,
+    result.message,
+    `Before: ${JSON.stringify(result.before)}`,
+    `Observed: ${JSON.stringify(result.failed?.observation)}`,
+    `Nearest spec steps: ${JSON.stringify(result.nearest)}`,
+    `Trace (one state for each Model event, the first is the start):`,
+    ...trace.map(
+      (observation, index) =>
+        `  ${String(index + 1)}: ${JSON.stringify(observation.state)}`
+    ),
+  ]
+    .filter((line) => line !== undefined)
+    .join("\n");
 
-    case "REFRESH_RESPONDS": {
-      return respondedSteps(before, after, event.response);
-    }
+const assertConforms = (trace: readonly SpecObservation[]) => {
+  const result = conformSessionRefresh(trace);
 
-    default: {
-      throw new Error(`Unknown event ${JSON.stringify(event)}`);
-    }
+  if (result.status !== "conforms") {
+    throw new Error(describeMismatch(result, trace));
   }
 };
 
-const makeSpecTrace = (initial: CodeState) => {
+const makeGenerations = () => {
   const generations = new Map<string, number>();
 
   const generationOf = (token: string | null) => {
@@ -741,64 +714,28 @@ const makeSpecTrace = (initial: CodeState) => {
       return 0;
     }
 
-    const generation = generations.get(token) ?? generations.size + 1;
+    const known = generations.get(token);
+
+    if (known !== undefined) {
+      return known;
+    }
+
+    const generation = generations.size + 1;
+
+    if (generation > maxTokens) {
+      throw new Error(
+        `The run made Access Token generation ${String(generation)}, but SessionRefresh.conform.cfg has MaxTokens = ${String(maxTokens)}. Make MaxTokens larger; the check would give a false mismatch.`
+      );
+    }
+
     generations.set(token, generation);
 
     return generation;
   };
 
-  const specState = (code: CodeState) => ({
-    store: generationOf(code.stored),
-    view: { a: generationOf(code.views.a), b: generationOf(code.views.b) },
-    phase: code.phases,
-  });
+  const nextGeneration = () => generations.size + 1;
 
-  const lines = [JSON.stringify({ state: specState(initial) })];
-  let last = initial;
-
-  const record = (event: TabsEvent, code: CodeState) => {
-    const steps = specSteps(event, last, code);
-
-    if (steps.length === 0 && JSON.stringify(code) !== JSON.stringify(last)) {
-      throw new Error(
-        `${event.type} takes no step of SessionRefresh.tla, but the code changed from ${JSON.stringify(last)} to ${JSON.stringify(code)}.`
-      );
-    }
-
-    lines.push(
-      ...steps.map((specStep, index) =>
-        JSON.stringify(
-          index === steps.length - 1
-            ? { ...specStep, state: specState(code) }
-            : specStep
-        )
-      )
-    );
-    last = code;
-  };
-
-  return { record, lines: () => lines };
-};
-
-const traceDir = process.env.CONFORM_TRACE_DIR;
-
-let recordedRuns = 0;
-
-const writeTrace = (lines: readonly string[]) => {
-  if (traceDir === undefined) {
-    return;
-  }
-
-  recordedRuns += 1;
-  const folder = path.join(traceDir, "SessionRefresh");
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(
-    path.join(
-      folder,
-      `run-${String(process.pid)}-${String(recordedRuns)}.jsonl`
-    ),
-    `${lines.join("\n")}\n`
-  );
+  return { generationOf, nextGeneration };
 };
 
 const createTabs = () => {
@@ -888,25 +825,45 @@ const createTabs = () => {
     );
   };
 
-  const phaseOf = (tab: Tab): SpecPhase => {
-    if (activityOf(tab) === "idle") {
+  const phaseOf = (tab: Tab, activity: SessionActivity): SpecPhase => {
+    if (activity === "idle") {
       return "idle";
+    }
+
+    if (activity !== "refreshing") {
+      throw new Error(
+        `Tab ${tab} is ${activity} after the SUT settled. SessionRefresh.tla has no observed phase for it.`
+      );
     }
 
     return pending.has(tab) ? "requesting" : "waiting";
   };
 
-  const codeState = (): CodeState => ({
-    stored: shared.stored()?.accessToken ?? null,
-    views: {
-      a: viewOf("a")?.accessToken ?? null,
-      b: viewOf("b")?.accessToken ?? null,
-    },
-    phases: { a: phaseOf("a"), b: phaseOf("b") },
-    ends: { ...ends },
-  });
+  const { generationOf, nextGeneration } = makeGenerations();
 
-  const trace = traceDir === undefined ? undefined : makeSpecTrace(codeState());
+  const observe = (): SpecObservation => {
+    const { stored, views, activity } = read();
+    const store = generationOf(stored?.accessToken ?? null);
+
+    const view = {
+      a: generationOf(views.a?.accessToken ?? null),
+      b: generationOf(views.b?.accessToken ?? null),
+    };
+
+    return {
+      state: {
+        store,
+        view,
+        phase: {
+          a: phaseOf("a", activity.a),
+          b: phaseOf("b", activity.b),
+        },
+        nextToken: nextGeneration(),
+      },
+    };
+  };
+
+  const trace = [observe()];
 
   const sendToTabs = async (event: TabsEvent) => {
     if (event.type === "REFRESH_RESPONDS") {
@@ -952,22 +909,19 @@ const createTabs = () => {
 
   const send = async (event: TabsEvent) => {
     await sendToTabs(event);
-
-    if (trace !== undefined) {
-      await settle();
-      trace.record(event, codeState());
-    }
+    await settle();
+    trace.push(observe());
   };
 
-  const dispose = async () => {
+  const dispose = async ({ passed }: { readonly passed: boolean }) => {
     await Promise.all(
       tabs.map(async (tab) => {
         await opened[tab].runtime.dispose();
       })
     );
 
-    if (trace !== undefined) {
-      writeTrace(trace.lines());
+    if (passed) {
+      assertConforms(trace);
     }
   };
 
@@ -989,8 +943,22 @@ const tabsSut: TestSut<TabsSnapshot, TabsEvent> = {
   }),
 };
 
+const phasesAtToken1 = (a: SpecPhase, b: SpecPhase): SpecObservation => ({
+  state: { store: 1, view: { a: 1, b: 1 }, phase: { a, b }, nextToken: 2 },
+});
+
 describe("Session across tabs", () => {
-  test("should send one refresh at a time, and never with a refresh token that another tab already used, for any order of events in two tabs on one store", async () => {
+  it("should not conform to SessionRefresh.tla when both tabs send a refresh for token 1", () => {
+    const result = conformSessionRefresh([
+      phasesAtToken1("idle", "idle"),
+      phasesAtToken1("requesting", "idle"),
+      phasesAtToken1("requesting", "requesting"),
+    ]);
+
+    expect(result).toMatchObject({ status: "mismatch", line: 3 });
+  });
+
+  test("should send one refresh at a time, never with a refresh token that another tab already used, and only take steps that SessionRefresh.tla allows, for any order of events in two tabs on one store", async () => {
     const { coverage } = await propertyTest(tabsModel, {
       events: tabsEventSpec,
       sut: tabsSut,

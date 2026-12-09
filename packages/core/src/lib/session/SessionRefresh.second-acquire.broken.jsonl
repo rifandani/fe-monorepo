@@ -1,6 +1,0 @@
-{"msg":"Broken Trace (ADR-0019): tab b takes the Session Lock for token 1 while tab a holds it and its request is in flight. Must not conform (exit 20)."}
-{"state":{"store":1,"view":{"a":1,"b":1},"phase":{"a":"idle","b":"idle"}}}
-{"action":"RequestRejected","params":["a"]}
-{"action":"Acquire","params":["a"],"state":{"store":1,"view":{"a":1,"b":1},"phase":{"a":"requesting","b":"idle"}}}
-{"action":"RequestRejected","params":["b"],"state":{"store":1,"view":{"a":1,"b":1},"phase":{"a":"requesting","b":"waiting"}}}
-{"action":"Acquire","params":["b"],"state":{"store":1,"view":{"a":1,"b":1},"phase":{"a":"requesting","b":"requesting"}}}
