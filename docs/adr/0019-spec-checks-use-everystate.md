@@ -22,7 +22,7 @@ These terms are only for this ADR and `docs/test/spec-checks.md`. They are not i
 
 - **The Design Spec is beside the code.** `packages/core/src/lib/session/SessionRefresh.tla` and `SessionRefresh.cfg` are next to `session-machine.ts`. Each action has a comment that names the function that it stands for.
 - **Each Design Spec has Broken Configs.** A Broken Config is `<Name>.<mutation>.broken.cfg`. It sets a constant that turns off one guard. Its `\* expect: <property>` line names the property that must fail: an invariant name, or `liveness` or `deadlock` (everystate names no property for these). A check that never failed proves nothing.
-- **One runner for all Design Specs.** `bun run check:spec` (`tools/spec/check-spec.ts`) finds each `*.tla` that git knows (it skips hidden folders, `repos/` and `node_modules/`). It runs `<Name>.cfg` and expects `"status":"ok"`. It runs each `<Name>.*.broken.cfg` and expects a violation of the property that the config names. It exits 1 in these cases: any other result, a `.tla` with no `.cfg`, and a Broken Config with no `.tla`. A new Design Spec needs no change to the runner.
+- **One runner for all Design Specs.** `bun run check:spec` (`scripts/spec/check-spec.ts`) finds each `*.tla` that git knows (it skips hidden folders, `repos/` and `node_modules/`). It runs `<Name>.cfg` and expects `"status":"ok"`. It runs each `<Name>.*.broken.cfg` and expects a violation of the property that the config names. It exits 1 in these cases: any other result, a `.tla` with no `.cfg`, and a Broken Config with no `.tla`. A new Design Spec needs no change to the runner.
 - **It is a PR gate.** The `spec` job in `ci.yml` runs `bun run check:spec` on each pull request. Budget: less than 60 s for the whole run. If a Design Spec goes over the budget, make its bounds smaller and write the new bounds here. Do not make the check advisory.
 
 ## The Session Refresh Design Spec
@@ -87,5 +87,5 @@ At these bounds the Spec Check finds 539 distinct states, at depth 12, in less t
 
 - A change to the `refresh` actor, `withStoredSession`, `refreshUnderLock`, `applyRefreshResult` or `SessionLock.withLock` needs a look at `SessionRefresh.tla`. The Design Spec was last compared with the code at commit `e36ba0d08d` (`main` before this change).
 - `bun run check:spec` runs the Spec Checks on the developer machine. `docs/test/spec-checks.md` tells how to read a counterexample and how to add a Broken Config.
-- The runner has a unit test (`tools/spec/check-spec-core.unit.test.ts`) in the `spec` Vitest project.
+- The runner has a unit test (`scripts/spec/check-spec-core.unit.test.ts`) in the `scripts` Vitest project.
 - Stryker and fallow do not read `.tla` files.
