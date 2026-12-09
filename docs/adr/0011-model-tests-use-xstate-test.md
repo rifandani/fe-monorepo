@@ -37,6 +37,8 @@ A flow whose next step depends on the current step (ADR-0010) has bugs that occu
 ## Two tabs
 
 > Added on 2026-11-25 for the cross-tab Session Refresh (ADR-0010, "Cross-tab").
+>
+> [ADR-0019](./0019-spec-checks-use-everystate.md) ("The Conformance Check") adds a trace recorder to this SUT Adapter, and unique Access Tokens for each login and refresh.
 
 The same file has a second Model Test, "Session across tabs". Its SUT Adapter builds two `Session` services on one shared memory store and one memory Session Lock. Its Model context is larger than the rule above: the stored Session, the Session that each tab shows, the tab that holds the lock, the tab that waits, the number of refresh requests, and the number of `onEnd` calls in each tab. It adds the event `RELOAD` (a tab loads the page again and reads the store). `LOGIN`, `SIGN_OUT` and `REQUEST_REJECTED` name a tab. Both tabs start with one stored Session, so each run can reach two refreshes at the same time.
 

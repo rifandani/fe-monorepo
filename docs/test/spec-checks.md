@@ -43,6 +43,27 @@ Then compare with the code. If the model allows a step that the code cannot do, 
 3. Add `\* expect: <property>` (an invariant name, `liveness` or `deadlock`).
 4. Run `bun run check:spec` and make sure that the counterexample shows the failure that the guard prevents.
 
+## Conformance Check
+
+A Spec Check reads only the model. A Conformance Check also reads the code: the Model Test records each run of the real code as a trace, and `everystate conform` checks that the Design Spec allows it. See ADR-0019.
+
+```sh
+bun run check:conform
+```
+
+Each recorded trace must conform (exit 0). Each `<Name>.<mutation>.broken.jsonl` must not conform (exit 20). The runner records 500 runs. Set `FC_NUM_RUNS` to change this. CI runs it in the `spec` job.
+
+To check one trace:
+
+```sh
+cd packages/core/src/lib/session
+npx everystate conform -trace SessionRefresh.second-acquire.broken.jsonl -config SessionRefresh.conform.cfg SessionRefresh.tla
+```
+
+On a failure, the runner keeps the traces and prints their folder. Read the failing trace as you read a counterexample. Then fix the side that is wrong: the code (in a separate change), the Design Spec, or the recorder in the Model Test. Do not add `-hidden` or `-stutter` to make a trace pass.
+
+To add a Conformance Check to a Design Spec, make its Model Test write `$CONFORM_TRACE_DIR/<Name>/<run>.jsonl`. Then add `<Name>.conform.cfg` and at least one `<Name>.<mutation>.broken.jsonl`.
+
 ## Add a Design Spec
 
 1. Put `<Name>.tla` and `<Name>.cfg` next to the code. Use the names of the code for actions and variables, and add a comment on each action that names its function.
