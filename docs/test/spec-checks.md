@@ -43,6 +43,37 @@ Then compare with the code. If the model allows a step that the code cannot do, 
 3. Add `\* expect: <property>` (an invariant name, `liveness` or `deadlock`).
 4. Run `bun run check:spec` and make sure that the counterexample shows the failure that the guard prevents.
 
+## Conformance Check
+
+A Spec Check does not read the code. A Conformance Check does: the Model Test records what the real code did, and `everystate conform` checks that each recorded run is a behavior of the Design Spec. See "The Conformance Check" in ADR-0019.
+
+```sh
+bun run check:conform
+```
+
+It runs each `*.model.unit.test.ts` with `CONFORM_TRACE_DIR` set (500 runs; set `FC_NUM_RUNS` to change it), then checks each trace against `<Name>.conform.cfg`, and each `<Name>.<mutation>.broken.jsonl` must not conform (exit 20). CI runs it in the `spec` job.
+
+To check one trace by hand:
+
+```sh
+cd packages/core/src/lib/session
+npx everystate conform -trace SessionRefresh.second-acquire.broken.jsonl -config SessionRefresh.conform.cfg SessionRefresh.tla
+```
+
+### Read a failure
+
+The report names the first line that the spec does not allow, the state before it, and the steps that the spec allows there. On a failure the runner keeps the traces and prints their folder. Read the failing trace from the top as a story of the two tabs, as for a counterexample. Then compare with the code, and find the side that is wrong:
+
+- The code took a step that the design does not allow. Fix the code in a separate change.
+- The Design Spec does not describe the code. Fix the spec and ADR-0019.
+- The recorder in the Model Test writes the wrong step. Fix the recorder. Do not add `-hidden` or `-stutter` to make a trace pass.
+
+### Add a Conformance Check to a Design Spec
+
+1. In its Model Test, write one JSON line for each step of the Design Spec to `$CONFORM_TRACE_DIR/<Name>/<run>.jsonl` when `CONFORM_TRACE_DIR` is set. Use the action and variable names of the spec, and the state that the code shows.
+2. Add `<Name>.conform.cfg` next to the `.tla`, with bounds that no recorded run reaches.
+3. Add at least one `<Name>.<mutation>.broken.jsonl` with a step that the spec does not allow.
+
 ## Add a Design Spec
 
 1. Put `<Name>.tla` and `<Name>.cfg` next to the code. Use the names of the code for actions and variables, and add a comment on each action that names its function.

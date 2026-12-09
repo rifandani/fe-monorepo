@@ -2,6 +2,9 @@ import path from "node:path";
 
 import { Option, Schema } from "effect";
 
+import { isSkipped, moduleName } from "./spec-files.ts";
+import type { Verdict } from "./spec-files.ts";
+
 export interface SpecCheck {
   readonly spec: string;
   readonly config: string;
@@ -18,11 +21,6 @@ interface SpecRun {
   readonly stdout: string;
 }
 
-interface Verdict {
-  readonly passed: boolean;
-  readonly summary: string;
-}
-
 const BROKEN_SUFFIX = ".broken.cfg";
 
 const EXIT_CODES = new Map([
@@ -32,19 +30,6 @@ const EXIT_CODES = new Map([
   ["invariant", 12],
   ["liveness", 13],
 ]);
-
-const isSkipped = (file: string) =>
-  file
-    .split("/")
-    .some(
-      (segment, index) =>
-        segment.startsWith(".") ||
-        segment === "node_modules" ||
-        (index === 0 && segment === "repos")
-    );
-
-const moduleName = (file: string) =>
-  path.posix.basename(file).split(".")[0] ?? "";
 
 const specOf = (config: string) =>
   path.posix.join(path.posix.dirname(config), `${moduleName(config)}.tla`);
