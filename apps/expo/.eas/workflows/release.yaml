@@ -1,5 +1,5 @@
 # Mobile Release: started only by .github/workflows/release.yml after a
-# Release Tag passes the CI gate. See docs/adr/0016.
+# Release Tag passes the CI gate. See docs/adr/0014.
 # Android only: without a paid Apple Developer account, EAS cannot sign iOS
 # store builds.
 # Android gets a new Native Build only when no production build has its

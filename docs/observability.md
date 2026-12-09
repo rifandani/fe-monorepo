@@ -1,6 +1,6 @@
 # Observability
 
-Both apps send traces, metrics and logs over OTLP to Maple, the Telemetry Backend ([ADR-0018](adr/0018-maple-is-the-telemetry-backend.md)).
+Both apps send traces, metrics and logs over OTLP to Maple, the Telemetry Backend ([ADR-0016](adr/0016-maple-is-the-telemetry-backend.md)).
 
 ## Development
 

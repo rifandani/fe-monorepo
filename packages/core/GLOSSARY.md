@@ -8,6 +8,14 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 **Reference Feature**: A user-visible feature of an app (login, home, profile, theme toggle, language toggle, the Component Catalog) that exists to show how a pattern of the template works, not to serve end users. _Avoid_: demo, sample, example feature, product feature
 
+### Code layout
+
+**Domain Folder**: The one folder that holds all the code of one API domain: its schemas, its endpoint Effects, and its query and mutation option factories ([ADR-0006](../../docs/adr/0006-core-owns-the-effect-seams.md)). _Avoid_: feature folder, module
+
+**Composition Root**: The one place in each app that selects the platform adapters (storage, transport, telemetry) and states the services that every app Effect can use. _Avoid_: bootstrap, setup, providers
+
+**Toolbox**: The plain helpers in core (hooks, utils, constants and types) for apps that do not exist yet. They are not written on Effect. _Avoid_: shared utils, helpers
+
 ### Internationalization
 
 **Locale**: One of the supported lowercase BCP-47 language tags (`en-us`, `id-id`), listed once in core with its display name and Message Catalog. A raw tag that is not one of them is never a Locale; it is first mapped to a Device Locale. It selects which Message Catalog to use. _Avoid_: language, languageCode, lng, resolvedLanguage
@@ -24,11 +32,11 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 **Error Envelope**: The `{ message }` body the API returns on a failed request. Present on most failures, absent on some — a caller may never assume it parsed. _Avoid_: error response, error body, error payload
 
-**Expected Failure**: A failure that the app knows can occur when the code is correct: the server refuses the request, the server does not answer in time, the device cannot reach the server, or the outcome is unknown. Each maps to one Translation Key. The UI shows it, and it is not sent to telemetry (ADR-0014). _Avoid_: handled error, user error
+**Expected Failure**: A failure that the app knows can occur when the code is correct: the server refuses the request, the server does not answer in time, the device cannot reach the server, or the outcome is unknown. Each maps to one Translation Key. The UI shows it, and it is not sent to telemetry (ADR-0012). _Avoid_: handled error, user error
 
-**Defect**: A failure that the code did not expect (a bug, a response with a wrong shape). The UI shows only a generic message, and the app sends the cause to telemetry (ADR-0014). _Avoid_: crash, unknown error
+**Defect**: A failure that the code did not expect (a bug, a response with a wrong shape, a request that the client cannot build). The UI shows only a generic message, and the app sends the cause to telemetry (ADR-0012). _Avoid_: crash, unknown error
 
-**Author Error**: An error for the author or the developer, not for the person who uses the app: an env variable that is not set or not valid, a Feature Flag with no definition, a lint finding. Its message gives the location, the rejected value and a fix (ADR-0014, "Author errors"). _Avoid_: dev error, config error
+**Author Error**: An error for the author or the developer, not for the person who uses the app: an env variable that is not set or not valid, a Feature Flag with no definition, a lint finding. Its message gives the location, the rejected value and a fix (ADR-0012, "Author errors"). _Avoid_: dev error, config error
 
 **Retry Safety**: The statement that a mutation is idempotent (sending it again has the same effect as sending it once) or not. Each mutation option factory declares it in `meta.retrySafety`; a not-idempotent mutation never retries. _Avoid_: retryable, safe mutation
 
@@ -38,9 +46,9 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 **Telemetry Backend**: The service that receives the OTLP telemetry of the apps, and that people and agents query. _Avoid_: collector, LGTM, sink
 
-**Telemetry Delivery**: Sending the spans, metrics and logs that the exporters keep in memory, before the platform stops or suspends the app (the browser hides the page, or the device moves the app to the background). In each app, one module owns it ([ADR-0013](../../docs/adr/0013-browser-telemetry-delivery.md)). _Avoid_: telemetry flush (a flush is one step of the delivery)
+**Telemetry Delivery**: Sending the spans, metrics and logs that the exporters keep in memory, before the platform stops or suspends the app (the browser hides the page, or the device moves the app to the background). In each app, one module owns it ([ADR-0011](../../docs/adr/0011-browser-telemetry-delivery.md)). _Avoid_: telemetry flush (a flush is one step of the delivery)
 
-**Golden Signals**: The latency, traffic and errors of the requests that `Http` sends, recorded as `http.client.requests` and `http.client.request.duration` (ADR-0013). _Avoid_: request stats
+**Golden Signals**: The latency, traffic and errors of the requests that `Http` sends, recorded as `http.client.requests` and `http.client.request.duration` (ADR-0011). _Avoid_: request stats
 
 **Route Template**: The path of a request without origin, query and hash, with each id segment replaced by `{id}` (`/users/{id}`). The `url.template` attribute of the Golden Signals. _Avoid_: route, full URL
 

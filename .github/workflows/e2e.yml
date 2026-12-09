@@ -1,13 +1,13 @@
 name: E2E
 
 # The spa Route Tests (Vitest browser mode), deliberately outside ci.yml.
-# Rationale: docs/adr/0008-route-tests-run-in-vitest-browser-mode.md.
+# Rationale: docs/adr/0007-route-tests-run-in-vitest-browser-mode.md.
 #
 # Two reasons for the separate file:
 #   1. Same trap mutation.yml documents in reverse — a `workflow_dispatch` on
 #      ci.yml would also fire sherif, gitleaks, fallow, lint, unit and
 #      both builds on every manual e2e run.
-#   2. Route Tests do not run on pull requests. See ADR-0008.
+#   2. Route Tests do not run on pull requests. See ADR-0007.
 #
 # Triggers: manual on any branch (`gh workflow run e2e.yml --ref <branch>`), and
 # automatic on push to main so the merged state still gets a signal.

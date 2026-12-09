@@ -1,12 +1,12 @@
 # Model Tests
 
-A Model Test runs a small expected-state machine (the **Model**) and the real code side by side with the same events, and compares them after each step. [ADR-0011](../adr/0011-model-tests-use-xstate-test.md) defines the vocabulary (Model, SUT Adapter, Projection); the vendored source in `repos/xstate/packages/xstate-test` (README and `test/`) defines the API.
+A **Model Test** runs a small expected-state machine (the **Model**) and the real code side by side with the same events, and compares them after each step. [`docs/GLOSSARY.md`](../GLOSSARY.md) defines the vocabulary (Model, SUT Adapter, Projection). [ADR-0010](../adr/0010-model-tests-use-xstate-test.md) gives the decisions, and the vendored source in `repos/xstate/packages/xstate-test` (README and `test/`) defines the API.
 
 Examples: `packages/core/src/lib/session/session.model.unit.test.ts` (one Session, and two tabs on one store) and `apps/spa/e2e/session.model.e2e.test.tsx`.
 
 ## When to write one
 
-Write one when the result depends on event order: a statechart (ADR-0010), a request in flight, a page reachable in several ways. For a pure function, use a Property Test (ADR-0009).
+Write one when the result depends on event order: a statechart (ADR-0009), a request in flight, a page reachable in several ways. For a pure function, use a Property Test (ADR-0008).
 
 ## The two flavors
 
@@ -35,13 +35,13 @@ Write one when the result depends on event order: a statechart (ADR-0010), a req
    ```
 
    In Route Tests, call `testPaths(model, { pathGenerator: "edges", sut, states })`.
-7. **If the flow has a Design Spec, add a Conformance Check.** Keep one state-only observation for each event and call `conform()` of everystate in `dispose()`. See ADR-0019 and [Spec Checks](./spec-checks.md#read-a-conform-mismatch) for how to read a conform mismatch.
+7. **If the flow has a Design Spec, add a Conformance Check.** Keep one state-only observation for each event and call `conform()` of everystate in `dispose()`. See ADR-0017 and [Spec Checks](./spec-checks.md#read-a-conform-mismatch) for how to read a conform mismatch.
 8. **Check that the test can fail.** Break one rule at a time (wrong target, missing guard, removed UI element), run the test, confirm the short counterexample, then restore the code.
 
 ## Rules
 
 - Do not use `withModelTests` / `it.model`: they do not return coverage. Do not set `failures`; do not commit `.xstate-test/`.
-- Unit: do not set `seed` or `numRuns` — ADR-0009 sets them globally and `FC_SEED` replays a failure.
+- Unit: do not set `seed` or `numRuns` — ADR-0008 sets them globally and `FC_SEED` replays a failure.
 - Unit: if random runs do not always take a rare transition, the coverage gate is flaky. Do not lower the gate. Add a fixed path to `frontiers` that takes the transition, with one run, and keep an empty path for the random runs. Prefix events count for coverage. Example: `refreshAnsweredInTabA` in the "Session across tabs" test. With 20 runs, `REFRESH_RESPONDS` (1 weight of 17, and applicable only while a tab holds the lock) was not taken in about 1 run of 16.
 - Do not use `vi.fn()` / `vi.spyOn()` stubs in the Adapter: use a real service with a stub layer or an MSW handler.
 - A unit Adapter needs a runtime per run: `ManagedRuntime.make(...)` with the `oxlint-disable-next-line effect-tests/no-manual-effect-runtime-in-tests` reason from the core example; dispose it in `dispose()`.

@@ -1,5 +1,5 @@
 ---- MODULE SessionRefresh ----
-\* Design Spec of the cross-tab Session Refresh (ADR-0010 "Cross-tab", ADR-0019).
+\* Design Spec of the cross-tab Session Refresh (ADR-0009 "Cross-tab", ADR-0017).
 \*
 \* Some tabs share one store (localStorage) and one Session Lock. Each tab has
 \* its own Session Machine and its own view of the Session (`sessionAtom`).
@@ -113,7 +113,7 @@ Acquire(t) ==
 Written(o) == IF o = "tokens" THEN nextToken ELSE NoSession
 
 \* REFRESH_RESPONDS: the server answers the request of tab t. The second
-\* `withStoredSession` and `applyRefreshResult` run in one task (ADR-0010,
+\* `withStoredSession` and `applyRefreshResult` run in one task (ADR-0009,
 \* "Known limits"), so they are one step here. The lock is released when the
 \* task ends. "Rejected" writes null inside the lock, then goes to `ending`.
 RefreshResponds(t, o) ==

@@ -188,7 +188,7 @@ jobs:
           path: coverage/vitest
           retention-days: 3
 
-  # Spec Checks (ADR-0019): everystate on each Design Spec and Broken Config.
+  # Spec Checks (ADR-0017): everystate on each Design Spec and Broken Config.
   spec:
     runs-on: ubuntu-latest
     timeout-minutes: 5

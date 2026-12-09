@@ -38,7 +38,7 @@ Not a blank Vite starter and not an end-user product. The SPA shows production-g
 - Client-only SPA: Vite, React 19, TanStack Router, Query and Form. No backend, BFF or SSR. DummyJSON is a placeholder API.
 - UI is built on React Aria Components / Intent UI. The Component Catalog shows the variants.
 - Every user-visible string comes from a Message Catalog with a flat Translation Key, for each Locale (`en-us`, `id-id`).
-- An Expected Failure shows a translated message. A Defect shows a generic message ([ADR-0014](../../docs/adr/0014-expected-failures-and-defects.md)).
+- An Expected Failure shows a translated message. A Defect shows a generic message ([ADR-0012](../../docs/adr/0012-expected-failures-and-defects.md)).
 - A production build never honors an ON override for a Feature Flag.
 - Performance target: Core Web Vitals "good" at p75 (LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1).
 - Real product domain features (cart, payments, chat) are a non-goal. Screens stay Reference Features.

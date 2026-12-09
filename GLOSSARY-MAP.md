@@ -2,6 +2,7 @@
 
 ## Contexts
 
+- [engineering](./docs/GLOSSARY.md) — testing and tooling vocabulary for the whole monorepo
 - [spa](./apps/spa/GLOSSARY.md) — React SPA
 - [expo](./apps/expo/GLOSSARY.md) — Expo / React Native app
 - [core](./packages/core/GLOSSARY.md) — shared libraries and cross-app vocabulary

@@ -1,10 +1,10 @@
 # Spec Checks
 
-A Spec Check runs `everystate` (a TLA+ model checker) on a **Design Spec** (a `.tla` model of a design and its `.cfg`). It tries every order of steps up to fixed bounds and prints the shortest order that breaks a property. See [ADR-0019](../adr/0019-spec-checks-use-everystate.md) for the terms and decisions, and the `formal-verification` skill for how to write a Design Spec.
+A **Spec Check** runs `everystate` (a TLA+ model checker) on a **Design Spec** (here, a `.tla` file and its `.cfg`). It tries every order of steps up to fixed bounds and prints the shortest order that breaks a property. [`docs/GLOSSARY.md`](../GLOSSARY.md) defines the terms. See [ADR-0017](../adr/0017-spec-checks-use-everystate.md) for the decisions, and the `formal-verification` skill for how to write a Design Spec.
 
 Example: `packages/core/src/lib/session/SessionRefresh.tla`.
 
-**A pass covers the model at its bounds only.** It does not prove that the code agrees with the model. Keep the Model Test of the same flow (ADR-0011).
+**A pass covers the model at its bounds only.** It does not prove that the code agrees with the model. Keep the Model Test of the same flow (ADR-0010).
 
 ## Run
 
@@ -45,7 +45,7 @@ Then compare with the code. If the model allows a step that the code cannot do, 
 
 ## Conformance Check
 
-A Spec Check reads only the model. A Conformance Check also reads the code: the Model Test "Session across tabs" keeps a trace of each run, and calls `conform()` of everystate on it with `SessionRefresh.conform.cfg`. It runs in `bun run test`. See ADR-0019.
+A Spec Check reads only the model. A Conformance Check also reads the code: the Model Test "Session across tabs" keeps a trace of each run, and calls `conform()` of everystate on it with `SessionRefresh.conform.cfg`. It runs in `bun run test`. See ADR-0017.
 
 ### Read a conform mismatch
 
@@ -64,9 +64,9 @@ Trace (one state for each Model event, the first is the start):
 2. Compare `Before` and `Observed`. The numbers are Access Token generations: 1 is the start Session, and 0 is `null`. `nextToken` is the next generation.
 3. Read `Nearest spec steps`: the steps that the spec allows here, and the variables in which they differ from the code. In the example, tab a sends a refresh for token 1 while tab b has one in flight. The spec allows only `waiting` for tab a.
 4. Run the Replay Line to get the same run again.
-5. Fix the side that is wrong: the code (in a separate change), the Design Spec, or the observation in the SUT Adapter. Do not make `hidden` larger, or remove `stutter`, to make a run pass. Change `hidden` only when one Model event really takes more spec steps, and write the reason in ADR-0019.
+5. Fix the side that is wrong: the code (in a separate change), the Design Spec, or the observation in the SUT Adapter. Do not make `hidden` larger, or remove `stutter`, to make a run pass. Change `hidden` only when one Model event really takes more spec steps, and write the reason in ADR-0017.
 
-An error that says that a run made more Access Token generations than `MaxTokens` is not a mismatch. Make `MaxTokens` in `SessionRefresh.conform.cfg` larger. A `limit` result tells that too many spec states agree with the trace: observe one more variable that the code knows (ADR-0019 tells why the trace has `nextToken`). Do not make the limit larger.
+An error that says that a run made more Access Token generations than `MaxTokens` is not a mismatch. Make `MaxTokens` in `SessionRefresh.conform.cfg` larger. A `limit` result tells that too many spec states agree with the trace: observe one more variable that the code knows (ADR-0017 tells why the trace has `nextToken`). Do not make the limit larger.
 
 To add a Conformance Check to another Design Spec, add `<Name>.conform.cfg` (`check:spec` does not run it), keep one state-only observation for each Model event in its Model Test, and call `conform()` in `dispose()`. Add an Example Test with a bad trace that must not conform.
 
