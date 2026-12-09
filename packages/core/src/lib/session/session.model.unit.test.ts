@@ -33,8 +33,9 @@ import { KeyValueStore } from "effect/persistence";
 import { conform } from "everystate";
 import type { ConformResult, Observation } from "everystate";
 import { describe, expect, it, test } from "vitest";
-import { createMachine, types } from "xstate";
+import { createMachine, initialTransition, transition, types } from "xstate";
 import type { EventFrom, SnapshotFrom } from "xstate";
+import type { StatePath } from "xstate/graph";
 
 type RefreshResponse =
   | { readonly result: "tokens"; readonly tokens: AuthRefreshResponseSchema }
@@ -943,6 +944,43 @@ const tabsSut: TestSut<TabsSnapshot, TabsEvent> = {
   }),
 };
 
+type TabsPath = StatePath<TabsSnapshot, TabsEvent>;
+
+const pathThrough = (
+  steps: readonly ((snapshot: TabsSnapshot) => TabsEvent)[]
+): TabsPath => {
+  const [start] = initialTransition(tabsModel);
+
+  return steps.reduce<TabsPath>(
+    (prefix, step) => {
+      const event = step(prefix.state);
+      const [state] = transition(tabsModel, prefix.state, event);
+
+      return {
+        state,
+        steps: [...prefix.steps, { state, event }],
+        weight: prefix.weight + 1,
+      };
+    },
+    { state: start, steps: [], weight: 0 }
+  );
+};
+
+const refreshAnsweredInTabA = pathThrough([
+  ({ context }) => ({
+    type: "REQUEST_REJECTED",
+    tab: "a",
+    token: context.views.a?.accessToken ?? "",
+  }),
+  (snapshot) => ({
+    type: "REFRESH_RESPONDS",
+    response: issuedResponse(snapshot, {
+      result: "tokens",
+      tokens: { accessToken: "", refreshToken: "refresh-1" },
+    }),
+  }),
+]);
+
 const phasesAtToken1 = (a: SpecPhase, b: SpecPhase): SpecObservation => ({
   state: { store: 1, view: { a: 1, b: 1 }, phase: { a, b }, nextToken: 2 },
 });
@@ -959,10 +997,17 @@ describe("Session across tabs", () => {
   });
 
   test("should send one refresh at a time, never with a refresh token that another tab already used, and only take steps that SessionRefresh.tla allows, for any order of events in two tabs on one store", async () => {
+    const { numRuns } = ioPropertyParameters();
+
     const { coverage } = await propertyTest(tabsModel, {
       events: tabsEventSpec,
       sut: tabsSut,
-      ...ioPropertyParameters(),
+      numRuns,
+      frontiers: {
+        paths: [pathThrough([]), refreshAnsweredInTabA],
+        runsPerFrontier: ({ frontier }) =>
+          frontier.steps.length === 0 ? numRuns : 1,
+      },
     });
 
     assertTestCoverage(coverage, { transitions: 1, stateNodes: 1 });
