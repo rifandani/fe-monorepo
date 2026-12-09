@@ -51,7 +51,13 @@ Read only the reference for each retained app:
 
 Both apps share `packages/core`. Coordinate API and locale changes across them. For a replacement API, inspect the supplied contract before changing endpoints and schemas. Offer to retain DummyJSON for local setup if the contract is not ready; record API migration as pending when requested.
 
-**Done:** Every item for each retained app has a status. Demo content, missing assets, and unavailable API details are named in pending work.
+Also find the refresh-token rules in the replacement contract:
+
+- If the server does not rotate refresh tokens, mark this check not applicable.
+- If the server rotates refresh tokens, it must have a reuse window. For a short time (a few seconds), it accepts a reused refresh token. It then returns the same new tokens.
+- If the contract does not state a reuse window, or the server does not have one, record "Refresh-token reuse window" in pending work. Tell the user the effect: a reload of the page or a restart of the app during a Session Refresh can sign the person out. A client change cannot prevent this: the response of the refresh is lost with the page.
+
+**Done:** Every item for each retained app has a status. Demo content, missing assets, and unavailable API details are named in pending work. For a replacement API, the refresh-token reuse window is done, pending with its effect, or not applicable.
 
 ## 6. Configure CI and external services
 
