@@ -58,6 +58,7 @@ Known limits:
 
 - `reloadSession` writes the value that it read back to the store, because `Atom.kvs` has no setter for the atom only. The read and the write run in one task, and `localStorage` gives a tab the writes of other tabs between tasks.
 - Between a refusal and the write of `ending`, a login in another tab can occur. `ending` then discards that new Session. The time between the two is a few microtasks.
+- A reload of the tab that holds the lock, while its request is in flight, loses the response. The server can have used the refresh token already. The new page reads the old Access Token from the store and can send a second refresh with the same refresh token. If the server rotates refresh tokens and refuses a reused one, the Session ends. A client cannot fix this, because the response is gone. The fix is on the server: accept a reused refresh token for a short time, and give the same new tokens. The Spec Check of ADR-0019 finds this order when `Reload` is allowed while a tab refreshes.
 
 ## The SessionRefresh seam
 
