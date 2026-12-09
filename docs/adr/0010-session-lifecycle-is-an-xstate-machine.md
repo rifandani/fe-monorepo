@@ -52,10 +52,13 @@ The tabs of one browser share one `localStorage`, so they share one Session, but
 
 The Model Test "Session across tabs" in `session.model.unit.test.ts` runs two Sessions on one shared memory store and one memory Session Lock (ADR-0011). Its Projection includes the number of `onEnd` calls in each tab. Its Model does not let a tab log in or sign out while it holds the lock and the other tab waits. In that order, the waiting tab can read the store before or after the login. Both results are correct, but the Model can give only one expected Projection.
 
+The Spec Check of [ADR-0019](./0019-spec-checks-use-everystate.md) (`SessionRefresh.tla`) checks every order of these events in a model of this design, up to fixed bounds.
+
 Known limits:
 
 - `reloadSession` writes the value that it read back to the store, because `Atom.kvs` has no setter for the atom only. The read and the write run in one task, and `localStorage` gives a tab the writes of other tabs between tasks.
 - Between a refusal and the write of `ending`, a login in another tab can occur. `ending` then discards that new Session. The time between the two is a few microtasks.
+- A reload of the tab that holds the lock, while its request is in flight, loses the response. The server can have used the refresh token already. The new page reads the old Access Token from the store and can send a second refresh with the same refresh token. If the server rotates refresh tokens and refuses a reused one, the Session ends. A client cannot fix this, because the response is gone. The fix is on the server: accept a reused refresh token for a short time, and give the same new tokens. The Spec Check of ADR-0019 finds this order when `Reload` is allowed while a tab refreshes.
 
 ## The SessionRefresh seam
 

@@ -1,6 +1,8 @@
 # Model Tests use @xstate/test
 
 > Recorded on 2026-11-24. Builds on [ADR-0009](./0009-property-tests-use-fast-check.md) (fast-check, seeds, Replay Line) and [ADR-0010](./0010-session-lifecycle-is-an-xstate-machine.md) (the Session Machine). Revises neither; ADR-0008 and ADR-0009 each have a note that points here.
+>
+> [ADR-0019](./0019-spec-checks-use-everystate.md) adds a Spec Check of the cross-tab Session Refresh: it checks every order of events in a model of the design, not random orders in the code.
 
 A flow whose next step depends on the current step (ADR-0010) has bugs that occur only in some orders of events: a login while a refresh runs, a rejected request with a token that is no longer current. Example Tests find the orders that a person thinks of. A **Model Test** writes the expected behavior once, as a small XState machine, and lets `@xstate/test` send many orders of events to the Model and to the real code, and compare them after each step. We use it for the Session lifecycle in two suites: the `core` unit suite, and the spa Route Tests.
 
