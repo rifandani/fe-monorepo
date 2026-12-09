@@ -11,7 +11,7 @@ The evidence: an old `afterResponse` hook set the `Authorization` header after t
 - The MSW server starts only in the `core` and `expo` projects (`vitest.msw-setup.ts`). A spa test that needs the network adds that file to its `setupFiles`.
 - `onUnhandledRequest` is `"error"`, so a request with no handler fails the test.
 - Each test file of an endpoint has a case where the server sends status 200 with a body that the schema rejects.
-- Route Tests use `msw/browser` with a default set of happy-path handlers ([ADR-0008](./0008-route-tests-run-in-vitest-browser-mode.md)). Unit tests never use `msw/browser`.
+- Route Tests use `msw/browser` with a default set of happy-path handlers ([ADR-0007](./0007-route-tests-run-in-vitest-browser-mode.md)). Unit tests never use `msw/browser`.
 
 ## Considered Options
 

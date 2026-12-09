@@ -36,7 +36,7 @@ Open your agent and run: `/getting-started set up this repo`
 
 ### Observability
 
-- [Maple](https://maple.dev/llms.txt) is the Telemetry Backend for traces, metrics and logs ([ADR-0018](docs/adr/0018-maple-is-the-telemetry-backend.md)).
+- [Maple](https://maple.dev/llms.txt) is the Telemetry Backend for traces, metrics and logs ([ADR-0016](docs/adr/0016-maple-is-the-telemetry-backend.md)).
 - Install it one time: `brew install Makisuo/tap/maple`.
 - Start it with `bun maple:start`, and stop it with `bun maple:stop`. It listens on `http://127.0.0.1:4318`. Open the dashboard at that URL.
 - Query it from a terminal or a coding agent: `maple traces --errors --since 15m`, `maple logs --severity ERROR`, `maple diagnose @workspace/spa`.

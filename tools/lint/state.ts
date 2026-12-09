@@ -148,7 +148,7 @@ export const noBooleanFlagCluster = defineRule({
     },
     messages: {
       cluster:
-        "These boolean flags can be an implicit state machine: {{names}}. Nobody can list their transitions. Fix (ADR-0010): if the next step depends on the current step, use an XState machine. If not, keep the flags, put their transitions in a pure function with unit tests, and add `// oxlint-disable-next-line state/no-boolean-flag-cluster -- <reason>`.",
+        "These boolean flags can be an implicit state machine: {{names}}. Nobody can list their transitions. Fix (ADR-0009): if the next step depends on the current step, use an XState machine. If not, keep the flags, put their transitions in a pure function with unit tests, and add `// oxlint-disable-next-line state/no-boolean-flag-cluster -- <reason>`.",
     },
   },
   create(context) {

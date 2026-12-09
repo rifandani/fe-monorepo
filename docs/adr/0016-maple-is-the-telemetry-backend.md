@@ -8,9 +8,9 @@
 
 - **Vendor-neutral OTLP, not the Maple SDK.** The spa uses the OpenTelemetry browser exporters. Expo uses the OTLP exporters in Effect (JSON over `fetch`), so React Native needs no OpenTelemetry SDK.
 - **Each app exports traces, metrics and logs.**
-- **A Defect writes one failed span and one Error log in it** (`recordException`). Thus `maple logs --severity ERROR` finds each Defect with its trace. Expected Failures stay out of telemetry ([ADR-0014](./0014-expected-failures-and-defects.md)).
+- **A Defect writes one failed span and one Error log in it** (`recordException`). Thus `maple logs --severity ERROR` finds each Defect with its trace. Expected Failures stay out of telemetry ([ADR-0012](./0012-expected-failures-and-defects.md)).
 - **The client OTLP headers carry only the ingest key, never the access token.** The env values go into the client bundle, so everyone can read them. The ingest key can only write. The access token reads all telemetry and runs raw SQL. No check can tell the two apart, so this is a review finding.
-- **Expo delivers telemetry when the app goes to the background,** with a 5 s timeout. As in the spa ([ADR-0013](./0013-browser-telemetry-delivery.md)), the flush never rejects and is best effort.
+- **Expo delivers telemetry when the app goes to the background,** with a 5 s timeout. As in the spa ([ADR-0011](./0011-browser-telemetry-delivery.md)), the flush never rejects and is best effort.
 - **In development, Expo finds the local backend** when no endpoint is set (`127.0.0.1` on iOS, `10.0.2.2` on the Android emulator). A build that is not a dev build and has no endpoint exports nothing.
 - **Agents query Maple with its CLI,** which prints JSON. The self-hosted binary has no MCP server.
 

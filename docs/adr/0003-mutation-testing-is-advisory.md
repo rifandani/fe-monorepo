@@ -21,7 +21,7 @@ It is not a gate because its verdicts are not stable. [stryker-js#6073](https://
 - **`// Stryker restore` must come before a statement.** At the end of a block, Babel attaches it to the statement before it, and the `disable` continues to the end of the file.
 - **Stryker.NET syntax does not work here.** `// Stryker disable once all` does nothing in JS. Use `next-line`.
 - **Workarounds with a removal condition:** `plugins` names the Vitest runner, because the bun package store hides it from the default plugin search. `tsconfigFile` is `""`, because of [#6111](https://github.com/stryker-mutator/stryker-js/issues/6111) on `typescript@7`. `ignorePatterns` skips links that `fs.copyFile` cannot copy.
-- **Property Tests use a fixed seed and 10 runs under Stryker** ([ADR-0009](./0009-property-tests-use-fast-check.md)).
+- **Property Tests use a fixed seed and 10 runs under Stryker** ([ADR-0008](./0008-property-tests-use-fast-check.md)).
 
 ## Considered Options
 

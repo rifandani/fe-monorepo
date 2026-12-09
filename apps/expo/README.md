@@ -239,7 +239,7 @@ To help us write and debug Maestro Flows better, use the [Maestro Studio desktop
 
 ## ⏳ EAS Workflow
 
-A **Release Tag** (`v*`) starts a **Mobile Release** (see [ADR-0016](../../docs/adr/0016-mobile-releases-start-from-release-tags.md)):
+A **Release Tag** (`v*`) starts a **Mobile Release** (see [ADR-0014](../../docs/adr/0014-mobile-releases-start-from-release-tags.md)):
 
 1. The `eas` job in `.github/workflows/release.yml` checks that the tagged commit is on `main` and that its `CI` run succeeded. If not, it stops and uses no EAS credits.
 2. It starts `.eas/workflows/release.yaml` with `eas workflow:run` and does not wait for it. The job summary links to the run on expo.dev.

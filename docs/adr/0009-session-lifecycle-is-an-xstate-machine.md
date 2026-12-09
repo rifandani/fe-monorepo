@@ -34,7 +34,7 @@ The tabs of one browser share one stored Session, but each tab has its own machi
 - **Write before the lock is released.** On a refusal, discard the Session inside the lock, so the next tab does not send the refused token again.
 - **No `storage` events.** Each tab has one writer of `sessionAtom`.
 
-[ADR-0019](./0019-spec-checks-use-everystate.md) checks every order of these events in a model of this design.
+[ADR-0017](./0017-spec-checks-use-everystate.md) checks every order of these events in a model of this design.
 
 ### Known limits
 

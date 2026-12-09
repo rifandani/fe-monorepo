@@ -29,7 +29,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
 
-  # Mobile Release (docs/adr/0016). A tag push does not run CI, so this job
+  # Mobile Release (docs/adr/0014). A tag push does not run CI, so this job
   # looks up the CI result of the tagged commit before it spends EAS credits.
   # It starts the EAS workflow and does not wait for it.
   eas:

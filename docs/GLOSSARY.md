@@ -8,7 +8,7 @@ The testing and tooling vocabulary of the whole monorepo. It is not about one ap
 
 ### Testing Ladder
 
-**Testing Ladder**: The ordered list of checks in this repo, from the fastest and most local (typecheck) to the slowest and least local (DAST) ([ADR-0015](./adr/0015-the-testing-ladder.md)). _Avoid_: test pyramid, test strategy
+**Testing Ladder**: The ordered list of checks in this repo, from the fastest and most local (typecheck) to the slowest and least local (DAST) ([ADR-0013](./adr/0013-the-testing-ladder.md)). _Avoid_: test pyramid, test strategy
 
 **Rung**: One check on the **Testing Ladder**. A lower **Rung** runs sooner, runs faster, and points to a smaller part of the code when it fails. _Avoid_: level, layer, tier
 
@@ -22,7 +22,7 @@ The testing and tooling vocabulary of the whole monorepo. It is not about one ap
 
 ### Unit tests
 
-**Example Test**: A test with chosen inputs and an exact expected output. It shows how to use the code ([ADR-0009](./adr/0009-property-tests-use-fast-check.md)). _Avoid_: unit test (each **Property Test** is also a unit test), static test
+**Example Test**: A test with chosen inputs and an exact expected output. It shows how to use the code ([ADR-0008](./adr/0008-property-tests-use-fast-check.md)). _Avoid_: unit test (each **Property Test** is also a unit test), static test
 
 **Property Test**: A test that states a rule that is always (or never) true for a family of inputs. The tool makes the inputs and shrinks a failure to a minimal counterexample. _Avoid_: fuzz test, random test, generative test
 
@@ -32,7 +32,7 @@ The testing and tooling vocabulary of the whole monorepo. It is not about one ap
 
 ### Model Tests
 
-**Model Test**: A test that runs a **Model** and the real code side by side with the same events, and compares them after each step ([ADR-0011](./adr/0011-model-tests-use-xstate-test.md)). _Avoid_: MBT, state machine test, statechart test
+**Model Test**: A test that runs a **Model** and the real code side by side with the same events, and compares them after each step ([ADR-0010](./adr/0010-model-tests-use-xstate-test.md)). _Avoid_: MBT, state machine test, statechart test
 
 **Model**: A statechart, written in the test file, that is the spec of the expected behavior in a **Model Test**. It is never the machine under test: a **Model** that is the code agrees with the code. _Avoid_: test model, oracle machine
 
@@ -42,7 +42,7 @@ The testing and tooling vocabulary of the whole monorepo. It is not about one ap
 
 ### Spec Checks
 
-**Design Spec**: The TLA+ spec and its configuration that describe one design ([ADR-0019](./adr/0019-spec-checks-use-everystate.md)). _Avoid_: model, TLA model
+**Design Spec**: The TLA+ spec and its configuration that describe one design ([ADR-0017](./adr/0017-spec-checks-use-everystate.md)). _Avoid_: model, TLA model
 
 **Spec Check**: One model-checker run on a **Design Spec**, at stated bounds. _Avoid_: model check
 

@@ -10,7 +10,7 @@
 - **The Session.** `Session` is an Effect service, and `Http` gets it from its Layers. There is one End Session flow. The app gives only its extra step (`onEnd`, which clears the query cache).
 - **Query and mutation option factories.** Each takes any `ManagedRuntime` that provides the services it needs.
 - **Retries.** One layer owns retries, so the retry load has one budget. TanStack Query retries failed requests. `Http` does not retry, with one exception: after a 401, it refreshes the Session one time and sends the request again one time. Each `new QueryClient(...)` sets the query and mutation `retry` explicitly, and an oxlint rule enforces it. Each mutation option factory declares its Retry Safety, so a not-idempotent mutation does not retry.
-- **Offline mutations fail at once.** Each `new QueryClient(...)` sets `mutations.networkMode: "always"`, and an oxlint rule enforces it. With the default mode, TanStack Query pauses an offline mutation in memory only, and a reload loses it with no message. Now the person sees a network error ([ADR-0014](./0014-expected-failures-and-defects.md)) and can try again. Queries stay `offlineFirst`, because a lost query has no effect on the server.
+- **Offline mutations fail at once.** Each `new QueryClient(...)` sets `mutations.networkMode: "always"`, and an oxlint rule enforces it. With the default mode, TanStack Query pauses an offline mutation in memory only, and a reload loses it with no message. Now the person sees a network error ([ADR-0012](./0012-expected-failures-and-defects.md)) and can try again. Queries stay `offlineFirst`, because a lost query has no effect on the server.
 
 ## What each app owns
 
