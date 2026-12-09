@@ -6,6 +6,35 @@ import type { SpecCheck } from "./check-spec-core.ts";
 
 const SESSION = "packages/core/src/lib/session";
 
+const passCheck: SpecCheck = {
+  spec: `${SESSION}/SessionRefresh.tla`,
+  config: `${SESSION}/SessionRefresh.cfg`,
+  kind: "pass",
+};
+
+const brokenCheck: SpecCheck = {
+  spec: `${SESSION}/SessionRefresh.tla`,
+  config: `${SESSION}/SessionRefresh.no-lock.broken.cfg`,
+  kind: "broken",
+};
+
+const everystateResultArb = fc.constantFrom(
+  { status: "ok", exitCode: 0 },
+  { status: "assume", exitCode: 10 },
+  { status: "deadlock", exitCode: 11 },
+  { status: "invariant", exitCode: 12 },
+  { status: "liveness", exitCode: 13 }
+);
+
+const offsetArb = fc.oneof(fc.integer({ min: 1 }), fc.integer({ max: -1 }));
+
+const wrongExitArb = fc
+  .tuple(everystateResultArb, offsetArb)
+  .map(([{ status, exitCode }, offset]) => ({
+    status,
+    exitCode: exitCode + offset,
+  }));
+
 describe("planChecks", () => {
   it("should check the config of a Design Spec and each of its Broken Configs", () => {
     const files = [
@@ -224,13 +253,11 @@ describe("judgeRun", () => {
 
   test.prop([
     fc.constantFrom(passCheck, brokenCheck),
-    fc.integer(),
-    fc.constantFrom("ok", "invariant", "liveness", "deadlock", "assume"),
+    wrongExitArb,
     fc.option(fc.string(), { nil: undefined }),
   ])(
     "should never pass a run whose exit code does not agree with its status",
-    (check, exitCode, status, name) => {
-      fc.pre(exitCode !== exitCodeOf.get(status));
+    (check, { status, exitCode }, name) => {
       const run = { exitCode, stdout: JSON.stringify({ status, name }) };
 
       const verdict = judgeRun(check, name ?? status, run);
@@ -239,23 +266,3 @@ describe("judgeRun", () => {
     }
   );
 });
-
-const passCheck: SpecCheck = {
-  spec: `${SESSION}/SessionRefresh.tla`,
-  config: `${SESSION}/SessionRefresh.cfg`,
-  kind: "pass",
-};
-
-const brokenCheck: SpecCheck = {
-  spec: `${SESSION}/SessionRefresh.tla`,
-  config: `${SESSION}/SessionRefresh.no-lock.broken.cfg`,
-  kind: "broken",
-};
-
-const exitCodeOf = new Map([
-  ["ok", 0],
-  ["assume", 10],
-  ["deadlock", 11],
-  ["invariant", 12],
-  ["liveness", 13],
-]);

@@ -22,7 +22,7 @@ These terms are only for this ADR and `docs/test/spec-checks.md`. They are not i
 
 - **The Design Spec is beside the code.** `packages/core/src/lib/session/SessionRefresh.tla` and `SessionRefresh.cfg` are next to `session-machine.ts`. Each action has a comment that names the function that it stands for.
 - **Each Design Spec has Broken Configs.** A Broken Config is `<Name>.<mutation>.broken.cfg`. It sets a constant that turns off one guard. Its `\* expect: <property>` line names the property that must fail: an invariant name, or `liveness` or `deadlock` (everystate names no property for these). A check that never failed proves nothing.
-- **One runner for all Design Specs.** `bun run check:spec` (`tools/spec/check-spec.ts`) finds each `*.tla` that git knows (it skips hidden folders, `repos/` and `node_modules/`). It runs `<Name>.cfg` and expects `"status":"ok"`. It runs each `<Name>.*.broken.cfg` and expects a violation of the property that the config names. All other results, a `.tla` with no `.cfg` and a Broken Config with no `.tla` make it exit 1. A new Design Spec needs no change to the runner.
+- **One runner for all Design Specs.** `bun run check:spec` (`tools/spec/check-spec.ts`) finds each `*.tla` that git knows (it skips hidden folders, `repos/` and `node_modules/`). It runs `<Name>.cfg` and expects `"status":"ok"`. It runs each `<Name>.*.broken.cfg` and expects a violation of the property that the config names. It exits 1 in these cases: any other result, a `.tla` with no `.cfg`, and a Broken Config with no `.tla`. A new Design Spec needs no change to the runner.
 - **It is a PR gate.** The `spec` job in `ci.yml` runs `bun run check:spec` on each pull request. Budget: less than 60 s for the whole run. If a Design Spec goes over the budget, make its bounds smaller and write the new bounds here. Do not make the check advisory.
 
 ## The Session Refresh Design Spec
@@ -71,6 +71,8 @@ At these bounds the Spec Check finds 539 distinct states, at depth 12, in less t
 - The network, the internals of Web Locks, and timeouts.
 - **A reload while the tab refreshes.** As in the Model Test, `Reload` needs an `idle` tab. If a tab reloads while its request is in flight, the new page has the old Access Token and can send a second request with the same refresh token. With `Reload` allowed in each phase, `OneRequestPerToken` fails at depth 5 (`RequestRejected(a)`, `Acquire(a)`, `Reload(a)`, `RequestRejected(a)`, `Acquire(a)`). This is a known limit of the design, not of the spec.
 - **The store read after the request and the write are one step.** ADR-0010 ("Known limits") says that they run in one task. If another tab can write between them, `NoWriteOverOtherSession` is not checked for that window.
+- **A login in another tab while a tab is in `ending`.** `End` then writes `null` over the new Session. This is the second known limit of ADR-0010. No property checks it, because property 2 is only about refresh responses.
+- **The steps of `LOGIN` and `SIGN_OUT` are one step each.** The event, the actor start and its write of the store are one action. The spec does not let another tab act between them.
 - A rejected request with a token that the tab does not hold: the `refresh` actor returns at once, so it changes no state.
 - The Session values other than the Access Token generation, and the `onEnd` calls.
 
@@ -83,7 +85,7 @@ At these bounds the Spec Check finds 539 distinct states, at depth 12, in less t
 
 ## Consequences
 
-- A change to the `refresh` actor, `withStoredSession`, `refreshUnderLock`, `applyRefreshResult` or `SessionLock.withLock` needs a look at `SessionRefresh.tla`. The Design Spec was last compared with the code at the commit that adds this ADR.
+- A change to the `refresh` actor, `withStoredSession`, `refreshUnderLock`, `applyRefreshResult` or `SessionLock.withLock` needs a look at `SessionRefresh.tla`. The Design Spec was last compared with the code at commit `e36ba0d08d` (`main` before this change).
 - `bun run check:spec` runs the Spec Checks on the developer machine. `docs/test/spec-checks.md` tells how to read a counterexample and how to add a Broken Config.
 - The runner has a unit test (`tools/spec/check-spec-core.unit.test.ts`) in the `spec` Vitest project.
 - Stryker and fallow do not read `.tla` files.

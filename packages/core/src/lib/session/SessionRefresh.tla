@@ -23,6 +23,7 @@ CONSTANTS
   ReadAfterRequest   \* TRUE: `withStoredSession` runs again after the request (Broken Config: FALSE)
 
 NoSession == 0
+NoHolder == "none"
 Tokens == 1..MaxTokens
 Phases == {"idle", "waiting", "requesting", "ending"}
 Outcomes == {"tokens", "Rejected", "Failed"}
@@ -32,7 +33,7 @@ VARIABLES
   view,        \* view[t]: the Session in the `sessionAtom` of tab t
   phase,       \* phase[t]: idle; waiting (refreshing, before the lock); requesting (request in flight); ending
   rejected,    \* rejected[t]: the Access Token that tab t refreshes, or NoSession
-  holder,      \* the tab that holds the Session Lock, or NoSession
+  holder,      \* the tab that holds the Session Lock, or NoHolder
   nextToken,   \* the next Access Token generation that the server or a login gives
   requests,    \* requests[k]: refresh requests sent for token k that did not get a "Failed" answer
   overwritten  \* history: a refresh response wrote over a Session that is not the rejected one
@@ -44,14 +45,14 @@ Init ==
   /\ view = [t \in Tabs |-> 1]
   /\ phase = [t \in Tabs |-> "idle"]
   /\ rejected = [t \in Tabs |-> NoSession]
-  /\ holder = NoSession
+  /\ holder = NoHolder
   /\ nextToken = 2
   /\ requests = [k \in Tokens |-> 0]
   /\ overwritten = FALSE
 
 \* Leaving `refreshing` interrupts the refresh Effect. The interruption
 \* releases the lock if the tab holds it. A request in flight stays sent.
-ReleasedBy(t) == IF holder = t THEN NoSession ELSE holder
+ReleasedBy(t) == IF holder = t THEN NoHolder ELSE holder
 
 \* LOGIN: the `start` actor writes a new Session (`START`, handled at the root).
 Login(t) ==
@@ -96,7 +97,7 @@ RequestRejected(t) ==
 \* the tab goes to `ending`. Another token: the tab keeps it and goes idle.
 Acquire(t) ==
   /\ phase[t] = "waiting"
-  /\ Lock => holder = NoSession
+  /\ Lock => holder = NoHolder
   /\ view' = [view EXCEPT ![t] = store]
   /\ IF store = rejected[t]
        THEN /\ phase' = [phase EXCEPT ![t] = "requesting"]
@@ -161,7 +162,7 @@ TypeOK ==
   /\ view \in [Tabs -> {NoSession} \cup Tokens]
   /\ phase \in [Tabs -> Phases]
   /\ rejected \in [Tabs -> {NoSession} \cup Tokens]
-  /\ holder \in {NoSession} \cup Tabs
+  /\ holder \in {NoHolder} \cup Tabs
   /\ nextToken \in 2..(MaxTokens + 1)
   /\ requests \in [Tokens -> Nat]
   /\ overwritten \in BOOLEAN
