@@ -42,9 +42,15 @@ const sessionOn = (
   );
 
 const setup = () => {
-  const persistence = makePersistence(KeyValueStore.layerMemory, {
-    defaultLocale: () => "en-us",
-  });
+  const persistence = makePersistence(
+    {
+      session: KeyValueStore.layerMemory,
+      preferences: KeyValueStore.layerMemory,
+    },
+    {
+      defaultLocale: () => "en-us",
+    }
+  );
 
   const calls: string[] = [];
 
@@ -62,9 +68,15 @@ const setup = () => {
 };
 
 const persistenceWith = (session: AuthLoginResponseSchema | null) => {
-  const persistence = makePersistence(KeyValueStore.layerMemory, {
-    defaultLocale: () => "en-us",
-  });
+  const persistence = makePersistence(
+    {
+      session: KeyValueStore.layerMemory,
+      preferences: KeyValueStore.layerMemory,
+    },
+    {
+      defaultLocale: () => "en-us",
+    }
+  );
 
   persistence.registry.set(persistence.sessionAtom, session);
 

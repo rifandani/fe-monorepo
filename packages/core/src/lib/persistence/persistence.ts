@@ -15,28 +15,37 @@ export const persistenceKeys = {
   theme: "app-theme.v1",
 } as const;
 
+export const storedSessionSchema = Schema.NullOr(authLoginResponseSchema);
+
+export interface PersistenceStores {
+  readonly session: Layer.Layer<KeyValueStore.KeyValueStore>;
+  readonly preferences: Layer.Layer<KeyValueStore.KeyValueStore>;
+}
+
 export interface PersistenceOptions {
   readonly defaultLocale: () => Locale;
 }
 
 export const makePersistence = (
-  storage: Layer.Layer<KeyValueStore.KeyValueStore>,
+  stores: PersistenceStores,
   { defaultLocale }: PersistenceOptions
 ) => {
   const registry = AtomRegistry.make({ scheduleTask, defaultIdleTTL: 400 });
 
-  const runtime = Atom.runtime(storage);
+  const runtime = Atom.runtime(stores.preferences);
 
-  const sessionSchema = Schema.NullOr(authLoginResponseSchema);
+  const sessionRuntime = Atom.runtime(stores.session);
+
+  const sessionSchema = storedSessionSchema;
 
   const sessionAtom = Atom.kvs({
-    runtime,
+    runtime: sessionRuntime,
     key: persistenceKeys.session,
     schema: sessionSchema,
     defaultValue: () => null,
   }).pipe(Atom.keepAlive, Atom.withLabel("session"));
 
-  const storedSessionAtom = runtime
+  const storedSessionAtom = sessionRuntime
     .atom(
       KeyValueStore.KeyValueStore.use((store) =>
         KeyValueStore.toSchemaStore(store, sessionSchema).get(

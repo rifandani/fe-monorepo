@@ -113,9 +113,15 @@ export class Session extends Context.Service<
       readonly refresh?: SessionRefresh["Service"] | undefined;
     } = {}
   ) => {
-    const persistence = makePersistence(KeyValueStore.layerMemory, {
-      defaultLocale: () => "en-us",
-    });
+    const persistence = makePersistence(
+      {
+        session: KeyValueStore.layerMemory,
+        preferences: KeyValueStore.layerMemory,
+      },
+      {
+        defaultLocale: () => "en-us",
+      }
+    );
 
     persistence.registry.set(persistence.sessionAtom, session);
 

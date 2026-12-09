@@ -72,4 +72,4 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 ### Persistence
 
-**Persistence**: The client state one app keeps on its device across restarts: the Session, the picked theme, and the picked Locale. Each app has exactly one. _Avoid_: store, app store, local storage
+**Persistence**: The client state one app keeps on its device across restarts, but not across reinstalls: the **Session**, the picked theme, and the picked **Locale**. Each app has exactly one. _Avoid_: store, app store, local storage
