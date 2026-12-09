@@ -95,6 +95,18 @@ describe("planChecks", () => {
     ]);
   });
 
+  it("should not run the conformance config that the Model Test reads", () => {
+    const files = [
+      `${SESSION}/SessionRefresh.tla`,
+      `${SESSION}/SessionRefresh.cfg`,
+      `${SESSION}/SessionRefresh.conform.cfg`,
+    ];
+
+    const plan = planChecks(files);
+
+    expect(plan).toStrictEqual({ checks: [passCheck], problems: [] });
+  });
+
   it("should report a Design Spec that has no config", () => {
     const files = [`${SESSION}/SessionRefresh.tla`];
 

@@ -35,7 +35,8 @@ Write one when the result depends on event order: a statechart (ADR-0010), a req
    ```
 
    In Route Tests, call `testPaths(model, { pathGenerator: "edges", sut, states })`.
-7. **Check that the test can fail.** Break one rule at a time (wrong target, missing guard, removed UI element), run the test, confirm the short counterexample, then restore the code.
+7. **If the flow has a Design Spec, add a Conformance Check.** Keep one state-only observation for each event and call `conform()` of everystate in `dispose()`. See ADR-0019 and [Spec Checks](./spec-checks.md#read-a-conform-mismatch) for how to read a conform mismatch.
+8. **Check that the test can fail.** Break one rule at a time (wrong target, missing guard, removed UI element), run the test, confirm the short counterexample, then restore the code.
 
 ## Rules
 

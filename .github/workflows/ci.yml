@@ -188,8 +188,7 @@ jobs:
           path: coverage/vitest
           retention-days: 3
 
-  # Spec Checks and Conformance Checks (ADR-0019): everystate on each Design Spec,
-  # Broken Config, recorded Model Test trace and Broken Trace.
+  # Spec Checks (ADR-0019): everystate on each Design Spec and Broken Config.
   spec:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -216,9 +215,6 @@ jobs:
 
       - name: Run Spec Checks
         run: bun run check:spec
-
-      - name: Run Conformance Checks
-        run: bun run check:conform
 
   dev-spa-build:
     runs-on: ubuntu-latest

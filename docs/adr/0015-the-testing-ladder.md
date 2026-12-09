@@ -24,12 +24,9 @@ A lint rule cannot know which kind of failure a change can cause. Thus this ADR 
 | 4   | Property Test              | `bun run test` (`test.prop`, `it.effect.prop`)                 | `ci.yml` `unit`, each PR          | Yes      |
 | 5   | Model Test (unit)          | `bun run test` (`*.model.unit.test.ts`)                        | `ci.yml` `unit`, each PR          | Yes      |
 | 6   | Spec Check                 | `bun run check:spec` (`*.tla`, `*.cfg`, `*.broken.cfg`)        | `ci.yml` `spec`, each PR          | Yes      |
-| 6   | Conformance Check          | `bun run check:conform` (`*.conform.cfg`, `*.broken.jsonl`)    | `ci.yml` `spec`, each PR          | Yes      |
 | 7   | Route Test                 | `bun spa test:e2e` (`*.e2e.test.tsx`)                          | `e2e.yml`, push to `main`         | No       |
 | 8   | Stryker                    | `bun run test:mutate`                                          | `mutation.yml`, on demand         | Advisory |
 | 9   | DAST                       | `ZAP_TARGET=… bun zap:spa`                                      | `dast.yml`, weekly and on demand  | No       |
-
-Rung 6 has two checks on the same Design Spec: the Spec Check (the model only) and the Conformance Check (recorded runs of the real code against the model). See ADR-0019.
 
 "PR gate" tells if a red result blocks a pull request. Route Tests do not run on pull requests (ADR-0008). DAST scans the deployed SPA and is inert until `SPA_TARGET_URL` is set (ADR-0005). A failure that only Rungs 7–9 can catch is found after the merge.
 
@@ -57,7 +54,7 @@ The security scans (gitleaks, zizmor, SCA, CodeQL, rnsec) are not on the ladder.
 | A rule fails only for some inputs: an edge value, a round trip, an order of items                    | 4 Property Test                   | An Example Test has only the inputs that a person thinks of                          | 0009               |
 | A stateful flow fails only in some orders of events: a login while a refresh runs                    | 5 Model Test (unit)               | A Property Test of one function does not send events in many orders to a flow        | 0010, 0011         |
 | A design lets a bad state happen in a rare order of events (two tabs send a refresh for one stale token, a late response writes over an ended Session) | 6 Spec Check | A Model Test tries random orders; only an exhaustive search covers every order up to the bounds | 0010, 0019 |
-| The code takes a step that its Design Spec does not allow (the spec and the code drift apart) | 6 Conformance Check | A Spec Check reads only the model, and a Model Test compares the code with a Model that is not the Design Spec | 0019 |
+| The code and the Design Spec do not agree                                                             | 5 Model Test (unit)               | A Spec Check reads only the model. The Model Test of the same flow runs the Conformance Check on each run | 0019               |
 | A route, a guard, a provider or a translation is not connected, or the page shows the wrong thing    | 7 Route Test                      | The unit suite has no browser and does not mount the app (ADR-0001)                  | 0008               |
 | A UI flow fails only in some orders of events                                                         | 7 Model Test (Route Test)         | The same as the row above                                                            | 0011               |
 | A test runs a line but does not see a wrong value on it                                              | 8 Stryker                         | Coverage tells only that the line ran                                                | 0003               |

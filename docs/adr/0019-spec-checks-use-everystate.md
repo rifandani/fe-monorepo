@@ -14,11 +14,9 @@ These terms are only for this ADR and `docs/test/spec-checks.md`. They are not i
 
 **Spec Check**: One everystate run on a Design Spec, at stated bounds. _Avoid_: model check
 
-**Conformance Check**: An `everystate conform` run that checks a recorded trace of the real code against a Design Spec. _Avoid_: trace validation
+**Conformance Check**: A `conform()` call of everystate that checks a trace of one run of the real code against a Design Spec. _Avoid_: trace validation
 
 **Broken Config**: A `.cfg` that turns off one guard of a Design Spec, on which the Spec Check must fail. _Avoid_: mutant, negative spec
-
-**Broken Trace**: A checked-in `.jsonl` trace with a step that the Design Spec does not allow, on which the Conformance Check must fail. _Avoid_: bad trace, negative trace
 
 ## Decisions
 
@@ -31,7 +29,7 @@ These terms are only for this ADR and `docs/test/spec-checks.md`. They are not i
 
 ### Steps
 
-The steps are the events of the Model Test "Session across tabs", so that the Conformance Check can map them one to one.
+The steps come from the events of the Model Test "Session across tabs". Each Model event is at most 4 spec steps (`hidden: 3`), so that the Conformance Check can match a run to the spec.
 
 | Action | Stands for |
 | --- | --- |
@@ -80,38 +78,40 @@ At these bounds the Spec Check finds 539 distinct states, at depth 12, in less t
 
 ## The Conformance Check
 
-> Added on 2026-12-09 (issue #244).
+> Added on 2026-12-09 (issue #244). Changed on 2026-12-09 (issue #243): the check now runs inside the Model Test, with the `conform()` function of everystate (WASM). Before this change, a `check:conform` script ran the everystate CLI on trace files.
 
 A Spec Check tells that the model keeps its promises. A **Conformance Check** tells that the real code takes only steps that the model allows. Thus it checks a part of what a Spec Check does not check.
 
-- **Traces.** The Model Test "Session across tabs" (`session.model.unit.test.ts`) writes one trace for each run when `CONFORM_TRACE_DIR` is set. The file is `$CONFORM_TRACE_DIR/SessionRefresh/run-<pid>-<n>.jsonl`. When `CONFORM_TRACE_DIR` is not set (the `unit` job, a developer run), the test writes no trace.
-- **One line for each step of the Design Spec.** The SUT Adapter reads the code after each event settles, and writes the steps of `SessionRefresh.tla` that the event caused: `Login`, `SignOut`, `Reload`, `RequestRejected`, `Acquire`, `RefreshResponds` and `End`, with `params` (the tab, and for `RefreshResponds` the outcome `tokens`, `Rejected` or `Failed`). The last line of each event has `state`:
+- **In the Model Test.** Each run of the Model Test "Session across tabs" (`session.model.unit.test.ts`) keeps a trace in memory. When the run ends without a failure, `dispose()` of the SUT Adapter calls `conform()` on the trace. A result other than `conforms` stops the run with an error. Then fast-check shrinks the run, and the test prints the shortest counterexample and its Replay Line. The test file loads the WASM module, and reads `SessionRefresh.tla` and `SessionRefresh.conform.cfg`, one time.
+- **One observation for each Model event.** After each event, the SUT Adapter waits until the SUT settles. Then it adds one observation. The observation has state only and no action name. It sets `store`, `view` and `phase` from `read()` of the SUT Adapter, and `nextToken`:
   - `store`: the Access Token in the shared store;
   - `view`: the Access Token in the `sessionAtom` of each tab;
-  - `phase`: `idle` (the tab does not refresh), `requesting` (its refresh request is in flight) or `waiting` (it refreshes and has no request in flight, so it waits for the lock).
-- **Access Token generations.** The recorder gives each Access Token a number in the order that it first sees it (the first Session is 1), and `null` is 0. In the Design Spec, each login and each successful refresh gives a new generation. The code tells Sessions apart by the Access Token. Thus two equal tokens are one generation for the code but two for the spec. To prevent this, the two-tab Model Test gives each login and each successful refresh a unique Access Token (`fc.noBias(fc.uuid())`). This applies to each run, also when the test writes no trace. The two-tab Model Test thus does not send two equal Access Tokens. The one-tab Model Test still sends them.
-- **Which steps.** The recorder takes the action from the event, and the steps inside one event from what the code shows: a stale or busy `REQUEST_REJECTED` gives no step (the spec does not model it); a tab that leaves `waiting` gives `Acquire`; an `onEnd` call that is not a sign-out gives `End`. If the code takes a different step, the state on the next line is not the state that the spec gives. Then the check fails. If an event gives no step but the code state changes, the recorder stops the Model Test with an error.
-- **The conformance config.** `SessionRefresh.conform.cfg` is `SessionRefresh.cfg` with `MaxTokens = 64`, so that the bound never blocks a `Login` or a refresh in a recorded run, and with no temporal property (a recorded run is finite). The invariants stay: a recorded run that breaks one fails with exit 12.
-- **Broken Traces.** Each Design Spec with a conformance config has at least one `<Name>.<mutation>.broken.jsonl`. `SessionRefresh.second-acquire.broken.jsonl` has a second `Acquire` for token 1 while the other tab holds the Session Lock. It must fail with exit 20.
-- **The runner.** `bun run check:conform` (`scripts/spec/check-conform.ts`) runs every `*.model.unit.test.ts` with `CONFORM_TRACE_DIR` set and `FC_NUM_RUNS=500` (an `FC_NUM_RUNS` that is set wins), then `everystate conform` on each recorded trace (expects exit 0) and each Broken Trace (expects exit 20). A trace goes to the `<Name>.conform.cfg` of its folder name. It exits 1 in these cases: the Model Tests fail, a check fails, a conformance config gets no trace, a trace or a Broken Trace has no conformance config, or a conformance config has no `.tla`. On a failure it keeps the traces and prints their folder. The runner core has a unit test (`scripts/spec/check-conform-core.unit.test.ts`).
-- **Where it runs.** In the `spec` job of `ci.yml`, after `bun run check:spec`. At 500 runs it takes about 30 s. With 100 runs only a few traces reach `RefreshResponds`; with 500 each outcome and the `Acquire` of a waiting tab after a response occur.
+  - `phase`: `idle` (the tab does not refresh), `requesting` (the tab refreshes and its refresh request is in the `pending` map) or `waiting` (the tab refreshes and has no pending request, so it waits for the Session Lock). `ending` never shows after the SUT settles, so it is always a hidden step. If a tab is `starting` or `ending` after the SUT settles, the SUT Adapter stops the run with an error;
+  - `nextToken`: the number of Access Token generations that the trace saw, plus 1. Issue #243 asked for `store`, `view` and `phase` only. But without `nextToken`, hidden `Login` and `SignOut` steps can use up generations while the store is `null`, so `nextToken` can have many values. Then the spec states that agree with the trace grow at each observation. In one run of 9 observations (`FC_SEED=5`), the check stopped with `limit` (more than 100 000 spec states) after 0.9 s. With `nextToken`, the same trace conforms in 31 ms with 2 spec states. The code knows `nextToken`: a new generation is written to the store at once, so the trace sees each generation in the observation of its event.
 
-A pass covers the recorded runs, on the variables that the recorder writes. It is a test, not a proof.
+  The spec finds the other variables (`rejected`, `holder`, `requests`, `overwritten`).
+- **`hidden: 3` and `stutter: true`.** One Model event is at most 4 steps of the spec, and the observation shows the state after the last one. Thus up to 3 steps are hidden (`MAX_HIDDEN_STEPS_PER_MODEL_EVENT`). The longest event is `REFRESH_RESPONDS` with a refusal while the other tab waits: `RefreshResponds` and `End` in the tab that holds the lock (it writes `null`), then `Acquire` (the waiting tab reads `null` and goes to `ending`) and `End` in the waiting tab. A `REQUEST_REJECTED` when no tab holds the lock is `RequestRejected` and `Acquire` (and `End` if the store is `null`). `stutter: true` lets an observation repeat the last state: a stale `REQUEST_REJECTED`, or a `RELOAD` that reads the Session that the tab already shows, changes no spec variable.
+- **Access Token generations.** Each Access Token gets the next generation number (1, 2, …) the first time the trace sees it. The start Session is 1, and `null` is 0. In the spec, each login and each successful refresh gives a new generation. The code tells Sessions apart by the Access Token. Thus two equal tokens are one generation for the code but two for the spec. To prevent this, the `LOGIN` and `REFRESH_RESPONDS` generators of the two-tab Model Test make the Access Token from a counter in the Model context (`issued`): `access-1`, `access-2`, …. A token is thus unique in the run, also when fast-check shrinks the run. The one-tab Model Test still sends equal Access Tokens.
+- **The conformance config.** `SessionRefresh.conform.cfg` is `SessionRefresh.cfg` with `MaxTokens = 50` and with no temporal property (a run is finite). The invariants stay. If a run makes more than 50 generations, the trace writer stops the run with an error that tells you to make `MaxTokens` larger, not a false mismatch. `bun run check:spec` runs only `<Name>.cfg` and `*.broken.cfg`, so it does not run this file.
+- **The Example Test.** The same file has an Example Test that gives a hand-written bad trace to the same helper (`conformSessionRefresh`): both tabs send a refresh for token 1. The result must be `mismatch`. A check that never fails proves nothing.
+- **Cost.** At 100 runs the test takes 1.1 to 1.7 s with the check on a developer laptop, and about 0.25 s without it (measured on 2026-12-09 with `FC_SEED` 1 to 30). Each `conform()` call parses the spec again (about 6 ms). On the CI runner, under the load of the full suite, 100 runs went past the 5 s Vitest timeout. Thus the test uses `ioPropertyParameters()` (ADR-0009), which gives 20 runs: 0.29 to 0.37 s on a laptop. The helper reads the global `numRuns` first, so `FC_NUM_RUNS` and the Stryker budget still win. At `FC_NUM_RUNS=1000` the test takes about 12 s and passes. Do not make the test timeout longer (the `no-flake-masking` lint rule forbids it), and do not make the check advisory.
+
+A pass covers the runs that fast-check made, on the variables that the observation sets. It is a test, not a proof.
 
 ## Considered Options
 
 - **TLC or Apalache, not everystate** — rejected. TLC needs Java on each developer machine and in CI; Apalache needs Java and an SMT solver. everystate is one npm package (pinned in the root `devDependencies`), has TLC's input, output and exit codes, and gives a JSON result that the runner reads. If we need TLAPS proofs or a model that is too large for everystate, we can run TLC on the same files.
 - **Design Specs in `docs/`, not beside the code** — rejected. A person who changes `session-machine.ts` must see the Design Spec in the same folder, and see that the action comments name the functions they change.
-- **A Conformance Check later** — first deferred, then added (issue #244, "The Conformance Check" above).
-- **The Conformance Check in the `unit` job** — rejected. The `unit` job runs Vitest only and must not need everystate. The `spec` job already has everystate, and its budget has room for the recording.
-- **The trace recorder in `src/`** — rejected. ADR-0011 keeps the Model and the SUT Adapter in the test file, so that coverage, Stryker and fallow see no new production file. The recorder is part of the SUT Adapter.
-- **A step with no state for each Model Test event** — rejected. The state after each event is what makes a wrong step visible. Only the steps inside one event (for example `RequestRejected` before `Acquire`) have no state, because the code shows no settled state between them.
+- **A Conformance Check now** — first deferred. Issue #244 added it as a script, and issue #243 moved it into the Model Test ("The Conformance Check" above).
+- **Trace files, a `CONFORM_TRACE_DIR` flag, a `check:conform` script and a CI step (issue #244)** — replaced by issue #243. The script ran only in the `spec` job, so a developer run did not check conformance. A failing trace was not shrunk and had no Replay Line. The script, its unit test and the Broken Trace were more code to keep.
+- **Action names in the trace (one line for each spec step)** — rejected by issue #243. The SUT Adapter had to choose the steps of each event (for example, that a tab that leaves `waiting` did `Acquire`). That copies a part of the spec into the test, and it can hide a step on which the code and the spec do not agree. With state only, everystate finds the steps. The check is a little weaker: it accepts any path of at most 4 spec steps to the observed state.
+- **Probes in production code to log each spec step** — rejected. ADR-0011 keeps the Model and the SUT Adapter in the test file, so that coverage, Stryker and fallow see no new production file.
 - **Rung 5.5, not a renumbering** — rejected. A fractional number is hard to read and to sort. ADR-0015 renumbers Route Test to 7, Stryker to 8 and DAST to 9.
 
 ## Consequences
 
 - A change to the `refresh` actor, `withStoredSession`, `refreshUnderLock`, `applyRefreshResult` or `SessionLock.withLock` needs a look at `SessionRefresh.tla`. The Design Spec was last compared with the code at commit `e36ba0d08d` (`main` before this change).
-- `bun run check:spec` runs the Spec Checks on the developer machine, and `bun run check:conform` runs the Conformance Check. `docs/test/spec-checks.md` tells how to read a counterexample and how to add a Broken Config.
-- The runners have unit tests (`scripts/spec/check-spec-core.unit.test.ts`, `scripts/spec/check-conform-core.unit.test.ts`) in the `scripts` Vitest project.
-- A change to a step name or a variable name of `SessionRefresh.tla` needs the same change in the recorder of `session.model.unit.test.ts` and in the Broken Trace. A change to the steps that the code takes for an event fails the Conformance Check until the Design Spec or the code is correct again.
-- Stryker and fallow do not read `.tla`, `.cfg` or `.jsonl` files.
+- `bun run check:spec` runs the Spec Checks on the developer machine, and `bun run test` runs the Conformance Check. `docs/test/spec-checks.md` tells how to read a counterexample, a conform mismatch, and how to add a Broken Config.
+- The runner has a unit test (`scripts/spec/check-spec-core.unit.test.ts`) in the `scripts` Vitest project.
+- A change to the variable names `store`, `view`, `phase` or `nextToken` of `SessionRefresh.tla` needs the same change in the SUT Adapter of `session.model.unit.test.ts`. A change that makes one Model event more than 4 spec steps needs a larger `hidden`. A change to the steps that the code takes fails the Conformance Check until the Design Spec or the code is correct again.
+- Stryker and fallow do not read `.tla` or `.cfg` files.

@@ -45,24 +45,30 @@ Then compare with the code. If the model allows a step that the code cannot do, 
 
 ## Conformance Check
 
-A Spec Check reads only the model. A Conformance Check also reads the code: the Model Test records each run of the real code as a trace, and `everystate conform` checks that the Design Spec allows it. See ADR-0019.
+A Spec Check reads only the model. A Conformance Check also reads the code: the Model Test "Session across tabs" keeps a trace of each run, and calls `conform()` of everystate on it with `SessionRefresh.conform.cfg`. It runs in `bun run test`. See ADR-0019.
 
-```sh
-bun run check:conform
+### Read a conform mismatch
+
+The test fails with a fast-check counterexample, a Replay Line and an error like this:
+
+```
+The run does not conform to SessionRefresh.tla: mismatch at observation 3.
+Before: [{"store":1,"view":{"a":1,"b":1},"phase":{"a":"idle","b":"requesting"},"nextToken":2}]
+Observed: {"state":{"store":1,"view":{"a":1,"b":1},"phase":{"a":"requesting","b":"requesting"},"nextToken":2}}
+Nearest spec steps: [{"action":"RequestRejected(a)","differs":[{"var":"phase", ...}]}]
+Trace (one state for each Model event, the first is the start):
+  1: ...
 ```
 
-Each recorded trace must conform (exit 0). Each `<Name>.<mutation>.broken.jsonl` must not conform (exit 20). The runner records 500 runs. Set `FC_NUM_RUNS` to change this. CI runs it in the `spec` job.
+1. Find the Model event of the failing observation: observation 1 is the start, and observation `n` is the state after event `n - 1` of the counterexample.
+2. Compare `Before` and `Observed`. The numbers are Access Token generations: 1 is the start Session, and 0 is `null`. `nextToken` is the next generation.
+3. Read `Nearest spec steps`: the steps that the spec allows here, and the variables in which they differ from the code. In the example, tab a sends a refresh for token 1 while tab b has one in flight. The spec allows only `waiting` for tab a.
+4. Run the Replay Line to get the same run again.
+5. Fix the side that is wrong: the code (in a separate change), the Design Spec, or the observation in the SUT Adapter. Do not make `hidden` larger, or remove `stutter`, to make a run pass. Change `hidden` only when one Model event really takes more spec steps, and write the reason in ADR-0019.
 
-To check one trace:
+An error that says that a run made more Access Token generations than `MaxTokens` is not a mismatch. Make `MaxTokens` in `SessionRefresh.conform.cfg` larger. A `limit` result tells that too many spec states agree with the trace: observe one more variable that the code knows (ADR-0019 tells why the trace has `nextToken`). Do not make the limit larger.
 
-```sh
-cd packages/core/src/lib/session
-npx everystate conform -trace SessionRefresh.second-acquire.broken.jsonl -config SessionRefresh.conform.cfg SessionRefresh.tla
-```
-
-On a failure, the runner keeps the traces and prints their folder. Read the failing trace as you read a counterexample. Then fix the side that is wrong: the code (in a separate change), the Design Spec, or the recorder in the Model Test. Do not add `-hidden` or `-stutter` to make a trace pass.
-
-To add a Conformance Check to a Design Spec, make its Model Test write `$CONFORM_TRACE_DIR/<Name>/<run>.jsonl`. Then add `<Name>.conform.cfg` and at least one `<Name>.<mutation>.broken.jsonl`.
+To add a Conformance Check to another Design Spec, add `<Name>.conform.cfg` (`check:spec` does not run it), keep one state-only observation for each Model event in its Model Test, and call `conform()` in `dispose()`. Add an Example Test with a bad trace that must not conform.
 
 ## Add a Design Spec
 
