@@ -22,9 +22,9 @@ A flaky gate is worse than no gate: it gets disabled or forced through within a 
 
 ## Vocabulary
 
-**Candidate Survivor**: A mutant Stryker reports as `Survived` that has not been reproduced by hand. Because of #6073 the report's `Survived` count is an upper bound, not a finding. Promote one to a real gap only after applying the mutation manually and watching its covering tests still pass. _Avoid_: survivor, missed mutant, coverage gap
+**Candidate Survivor** and **Equivalent Mutant** are defined in [`docs/GLOSSARY.md`](../GLOSSARY.md).
 
-**Equivalent Mutant**: A mutation that cannot change observable behaviour, so no test can kill it — typically on a branch unreachable by construction. Suppressed at the site with `// Stryker disable next-line <Mutators>: <proof>`, never by widening `mutator.excludedMutations`. _Avoid_: false positive, unkillable, noise
+Because of #6073, the report's `Survived` count is an upper bound, not a finding. Suppress an Equivalent Mutant at the site with `// Stryker disable next-line <Mutators>: <proof>`, never by widening `mutator.excludedMutations`.
 
 > **Suppress only what is un-killable, never what is merely untested.** A survivor you *could* kill with a better assertion is the finding. If you cannot write the one-sentence proof of unreachability into the `: reason`, it is not an Equivalent Mutant — it is a missing test.
 

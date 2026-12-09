@@ -8,13 +8,9 @@ A flow whose next step depends on the current step (ADR-0010) has bugs that occu
 
 ## Vocabulary
 
-**Model Test**: A test that runs a Model and the real code side by side with the same events, and compares them after each step. In code it is `propertyTest(model, …)` or `testPaths(model, …)` from `@xstate/test`. _Avoid_: MBT, state machine test, statechart test
+**Model Test**, **Model**, **SUT Adapter** and **Projection** are defined in [`docs/GLOSSARY.md`](../GLOSSARY.md).
 
-**Model**: An XState machine, written in the test file, that is the spec of the expected behavior. It is never the machine under test: a Model that is the code agrees with the code. _Avoid_: test model, oracle machine
-
-**SUT Adapter**: The `sut` object of a Model Test. It turns each Model event into calls on the real code, and reads back what the code shows. _Avoid_: driver, harness, bridge
-
-**Projection**: The plain value that both sides reduce to for the comparison: `projectModel(snapshot)` for the Model, `read()` for the real code. _Avoid_: observation, view
+In code, a Model Test is `propertyTest(model, …)` or `testPaths(model, …)` from `@xstate/test`. The Model is an XState machine. The SUT Adapter is the `sut` object. The Projection is `projectModel(snapshot)` for the Model and `read()` for the real code.
 
 ## Decisions
 

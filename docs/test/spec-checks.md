@@ -1,6 +1,6 @@
 # Spec Checks
 
-A Spec Check runs `everystate` (a TLA+ model checker) on a **Design Spec** (a `.tla` model of a design and its `.cfg`). It tries every order of steps up to fixed bounds and prints the shortest order that breaks a property. See [ADR-0019](../adr/0019-spec-checks-use-everystate.md) for the terms and decisions, and the `formal-verification` skill for how to write a Design Spec.
+A **Spec Check** runs `everystate` (a TLA+ model checker) on a **Design Spec** (here, a `.tla` file and its `.cfg`). It tries every order of steps up to fixed bounds and prints the shortest order that breaks a property. [`docs/GLOSSARY.md`](../GLOSSARY.md) defines the terms. See [ADR-0019](../adr/0019-spec-checks-use-everystate.md) for the decisions, and the `formal-verification` skill for how to write a Design Spec.
 
 Example: `packages/core/src/lib/session/SessionRefresh.tla`.
 

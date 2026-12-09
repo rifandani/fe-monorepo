@@ -4,9 +4,7 @@ The four unit tests covering the API layer faked HTTP by replacing imports (`vi.
 
 ## Vocabulary
 
-> **Network Boundary** — where a request leaves the process (`fetch`/`http`/`XHR`). MSW fakes here, so everything the module does to build and parse the request really executes.
->
-> **Module Boundary** — where an import is replaced (`vi.mock`). Faking here skips everything the replaced module would have done.
+**Network Boundary** and **Module Boundary** are defined in [`docs/GLOSSARY.md`](../GLOSSARY.md). In this repo, MSW fakes at the Network Boundary (`fetch`/`http`/`XHR`), and `vi.mock` fakes at the Module Boundary.
 
 **Rule of thumb: if the subject under test builds or parses an HTTP request, fake at the Network Boundary; otherwise fake at the Module Boundary.** Both idioms are legitimate; mixing them in one file is a smell.
 

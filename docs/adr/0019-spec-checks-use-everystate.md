@@ -8,15 +8,9 @@ A Spec Check verifies the design, not the code. A pass tells that the model keep
 
 ## Vocabulary
 
-These terms are only for this ADR and `docs/test/spec-checks.md`. They are not in a `GLOSSARY.md`.
+**Design Spec**, **Spec Check**, **Conformance Check** and **Broken Config** are defined in [`docs/GLOSSARY.md`](../GLOSSARY.md).
 
-**Design Spec**: The TLA+ `.tla` and `.cfg` pair that describes a design. _Avoid_: model, TLA model
-
-**Spec Check**: One everystate run on a Design Spec, at stated bounds. _Avoid_: model check
-
-**Conformance Check**: A `conform()` call of everystate that checks a trace of one run of the real code against a Design Spec. _Avoid_: trace validation
-
-**Broken Config**: A `.cfg` that turns off one guard of a Design Spec, on which the Spec Check must fail. _Avoid_: mutant, negative spec
+In this repo, a Design Spec is a `.tla` and `.cfg` pair. A Spec Check is one everystate run. A Conformance Check is a `conform()` call of everystate. A Broken Config is a `.cfg` file.
 
 ## Decisions
 

@@ -8,9 +8,7 @@ A lint rule cannot find which errors are expected. Thus this ADR states the rule
 
 ## Vocabulary
 
-**Expected Failure**: A failure that the app knows can occur when the code is correct: the server refuses the request, the server does not answer in time, the device cannot reach the server, or the outcome is unknown (ADR-0012). The UI tells the person what occurred. It is not sent to telemetry. _Avoid_: handled error, user error
-
-**Defect**: A failure that the code did not expect: a bug, a response with a wrong shape, a request that the client cannot build. The UI shows only a generic message, and the app sends the cause to telemetry. _Avoid_: crash, unknown error
+**Expected Failure** and **Defect** are defined in [`packages/core/GLOSSARY.md`](../../packages/core/GLOSSARY.md).
 
 ## Decisions
 

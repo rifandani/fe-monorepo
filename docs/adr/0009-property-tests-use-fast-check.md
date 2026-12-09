@@ -12,13 +12,9 @@ Depends on [ADR-0001](./0001-unit-tests-are-pure-module-logic.md) (scope of the 
 
 ## Vocabulary
 
-**Property Test**: A test that states a rule that is always (or never) true for a family of inputs, and lets fast-check generate the inputs and shrink a failure to a minimal counterexample. In code it is `test.prop([...arbitraries])(...)`, or `it.effect.prop(name, [...arbitraries], ...)` in an Effect file. _Avoid_: fuzz test, random test, generative test
+**Property Test**, **Example Test**, **Differential Property** and **Replay Line** are defined in [`docs/GLOSSARY.md`](../GLOSSARY.md).
 
-**Example Test**: A test with chosen inputs and an exact expected output. It documents how to use the code. Example Tests come first in a `describe`; Property Tests come after them. _Avoid_: unit test (both kinds are unit tests), static test
-
-**Differential Property**: A Property Test that states "the code and an independent oracle give the same result for each input". The oracle is a platform API, a library, or a reference model with a different algorithm. _Avoid_: differential test, oracle test, back-to-back test
-
-**Replay Line**: The last line of a failed Property Test report: one shell command (`FC_SEED=<seed> bunx vitest run <file> -t "<name>"`) that reruns only that test with the seed that failed. _Avoid_: repro command, seed line
+In code, a Property Test is `test.prop([...arbitraries])(...)`, or `it.effect.prop(name, [...arbitraries], ...)` in an Effect file. Example Tests come first in a `describe`; Property Tests come after them. The Replay Line is `FC_SEED=<seed> bunx vitest run <file> -t "<name>"`.
 
 ## Decisions
 

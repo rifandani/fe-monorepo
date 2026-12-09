@@ -8,6 +8,14 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 **Reference Feature**: A user-visible feature of an app (login, home, profile, theme toggle, language toggle, the Component Catalog) that exists to show how a pattern of the template works, not to serve end users. _Avoid_: demo, sample, example feature, product feature
 
+### Code layout
+
+**Domain Folder**: The one folder that holds all the code of one API domain: its schemas, its endpoint Effects, and its query and mutation option factories ([ADR-0006](../../docs/adr/0006-core-owns-the-effect-seams.md)). _Avoid_: feature folder, module
+
+**Composition Root**: The one place in each app that selects the platform adapters (storage, transport, telemetry) and states the services that every app Effect can use. _Avoid_: bootstrap, setup, providers
+
+**Toolbox**: The plain helpers in core (hooks, utils, constants and types) for apps that do not exist yet. They are not written on Effect. _Avoid_: shared utils, helpers
+
 ### Internationalization
 
 **Locale**: One of the supported lowercase BCP-47 language tags (`en-us`, `id-id`), listed once in core with its display name and Message Catalog. A raw tag that is not one of them is never a Locale; it is first mapped to a Device Locale. It selects which Message Catalog to use. _Avoid_: language, languageCode, lng, resolvedLanguage
@@ -26,7 +34,7 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 **Expected Failure**: A failure that the app knows can occur when the code is correct: the server refuses the request, the server does not answer in time, the device cannot reach the server, or the outcome is unknown. Each maps to one Translation Key. The UI shows it, and it is not sent to telemetry (ADR-0014). _Avoid_: handled error, user error
 
-**Defect**: A failure that the code did not expect (a bug, a response with a wrong shape). The UI shows only a generic message, and the app sends the cause to telemetry (ADR-0014). _Avoid_: crash, unknown error
+**Defect**: A failure that the code did not expect (a bug, a response with a wrong shape, a request that the client cannot build). The UI shows only a generic message, and the app sends the cause to telemetry (ADR-0014). _Avoid_: crash, unknown error
 
 **Author Error**: An error for the author or the developer, not for the person who uses the app: an env variable that is not set or not valid, a Feature Flag with no definition, a lint finding. Its message gives the location, the rejected value and a fix (ADR-0014, "Author errors"). _Avoid_: dev error, config error
 

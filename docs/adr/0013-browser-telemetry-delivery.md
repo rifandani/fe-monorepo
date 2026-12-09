@@ -6,9 +6,7 @@ The spa exports traces through a `BatchSpanProcessor` and metrics through a `Per
 
 ## Vocabulary
 
-**Telemetry Delivery**: Sending the spans and metrics that the exporters keep in memory, before the browser stops the page. _Avoid_: telemetry flush (a flush is one step of the delivery)
-
-**Flush Hook**: A function that a module registers with `onBeforeTelemetryFlush`. It records the last values of the module (for example, the latest CLS and INP) before the exporters send them.
+**Telemetry Delivery** is defined in [`packages/core/GLOSSARY.md`](../../packages/core/GLOSSARY.md), and **Flush Hook** in [`apps/spa/GLOSSARY.md`](../../apps/spa/GLOSSARY.md). For example, a Flush Hook records the latest CLS and INP.
 
 ## Decisions
 

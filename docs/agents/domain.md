@@ -16,7 +16,9 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
 ```
 /
 ├── GLOSSARY-MAP.md
-├── docs/adr/                          ← system-wide decisions
+├── docs/
+│   ├── GLOSSARY.md                    ← engineering (repo-wide) vocabulary
+│   └── adr/                           ← system-wide decisions
 ├── apps/
 │   ├── spa/
 │   │   ├── GLOSSARY.md
@@ -34,6 +36,7 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
 
 | Context | `GLOSSARY.md` | Context-scoped ADRs |
 | ------- | ------------- | ------------------- |
+| `engineering` | `docs/GLOSSARY.md` | `docs/adr/` |
 | `spa`   | `apps/spa/GLOSSARY.md` | `apps/spa/docs/adr/` |
 | `expo`  | `apps/expo/GLOSSARY.md` | `apps/expo/docs/adr/` |
 | `core`  | `packages/core/GLOSSARY.md` | `packages/core/docs/adr/` |

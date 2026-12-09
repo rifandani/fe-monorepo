@@ -8,11 +8,7 @@ A lint rule cannot know which kind of failure a change can cause. Thus this ADR 
 
 ## Vocabulary
 
-**Testing Ladder**: The ordered list of checks in this repo, from the fastest and most local (typecheck) to the slowest and least local (DAST). _Avoid_: test pyramid, test strategy
-
-**Rung**: One check on the Testing Ladder. A lower Rung runs sooner, runs faster, and points to a smaller part of the code when it fails. _Avoid_: level, layer, tier
-
-**Lowest Rung**: For a failure kind, the lowest Rung that can catch it. _Avoid_: right test, best test
+**Testing Ladder**, **Rung** and **Lowest Rung** are defined in [`docs/GLOSSARY.md`](../GLOSSARY.md).
 
 ## The ladder
 

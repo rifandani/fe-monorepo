@@ -6,9 +6,7 @@
 
 ## Vocabulary
 
-**Retry Safety**: The statement that a mutation is `"idempotent"` (sending it again has the same effect as sending it once) or `"not-idempotent"`. It is in the mutation `meta` as `retrySafety`. _Avoid_: retryable, safe mutation
-
-**Unknown Outcome**: A timeout of a not-idempotent mutation. The server possibly did the work. _Avoid_: failed, lost request
+**Retry Safety** and **Unknown Outcome** are defined in [`packages/core/GLOSSARY.md`](../../packages/core/GLOSSARY.md). In code, Retry Safety is `"idempotent"` or `"not-idempotent"`, in the mutation `meta` as `retrySafety`.
 
 ## Decisions
 
