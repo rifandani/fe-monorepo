@@ -392,6 +392,13 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "formal-verification": {
+      "commit": "3217e0c9e1c12f4d2deca636c65895d94414af91",
+      "computedHash": "bb5eab36ac1c142dbbe21ce7e576cba7abc1a579b81866eaf94b4a65f3a31a50",
+      "skillPath": "skills/formal-verification/SKILL.md",
+      "source": "mattzcarey/everystate",
+      "sourceType": "github"
+    },
     "grill-me": {
       "commit": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
       "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
