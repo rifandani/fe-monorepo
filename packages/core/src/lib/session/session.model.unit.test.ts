@@ -3,7 +3,7 @@ import path from "node:path";
 import { setImmediate as nextMacrotask } from "node:timers/promises";
 
 import { fc } from "@fast-check/vitest";
-import { sessionArb } from "@test/arbitraries";
+import { ioPropertyParameters, sessionArb } from "@test/arbitraries";
 import {
   authLoginResponseSchema,
   userIdSchema,
@@ -962,6 +962,7 @@ describe("Session across tabs", () => {
     const { coverage } = await propertyTest(tabsModel, {
       events: tabsEventSpec,
       sut: tabsSut,
+      ...ioPropertyParameters(),
     });
 
     assertTestCoverage(coverage, { transitions: 1, stateNodes: 1 });
