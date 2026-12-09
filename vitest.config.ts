@@ -14,6 +14,7 @@ export default defineConfig({
       "apps/spa",
       "apps/expo",
       "tools/lint",
+      "tools/spec",
       "scripts",
     ],
     coverage: {

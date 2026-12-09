@@ -52,6 +52,8 @@ The tabs of one browser share one `localStorage`, so they share one Session, but
 
 The Model Test "Session across tabs" in `session.model.unit.test.ts` runs two Sessions on one shared memory store and one memory Session Lock (ADR-0011). Its Projection includes the number of `onEnd` calls in each tab. Its Model does not let a tab log in or sign out while it holds the lock and the other tab waits. In that order, the waiting tab can read the store before or after the login. Both results are correct, but the Model can give only one expected Projection.
 
+The Spec Check of [ADR-0019](./0019-spec-checks-use-everystate.md) (`SessionRefresh.tla`) checks every order of these events in a model of this design, up to fixed bounds.
+
 Known limits:
 
 - `reloadSession` writes the value that it read back to the store, because `Atom.kvs` has no setter for the atom only. The read and the write run in one task, and `localStorage` gives a tab the writes of other tabs between tasks.
