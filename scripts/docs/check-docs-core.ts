@@ -143,9 +143,13 @@ export const checkSkillLayout = (layout: SkillLayout): string[] => {
     const link = layout.claudeSkillLinks.get(skill);
     const expected = `../../.agents/skills/${skill}`;
 
-    if (link !== expected) {
+    if (!layout.claudeSkillLinks.has(skill)) {
       problems.push(
-        `.claude/skills/${skill} must be a symlink to ${expected} (found ${link ?? "no symlink"})`
+        `.agents/skills/${skill} has no .claude/skills/${skill} (symlink to ${expected} or a copy)`
+      );
+    } else if (link !== undefined && link !== expected) {
+      problems.push(
+        `.claude/skills/${skill} is a symlink to ${link}; point it to ${expected} or use a copy`
       );
     }
   }

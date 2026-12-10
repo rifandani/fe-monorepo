@@ -129,11 +129,35 @@ describe("checkSkillLayout", () => {
     expect(problems).toStrictEqual([]);
   });
 
-  it("should report a copied skill folder in .claude/skills", () => {
+  it("should accept a copied skill folder in .claude/skills", () => {
     const layout = {
       agentsSkills: ["impeccable"],
       lockedSkills: ["impeccable"],
       claudeSkillLinks: new Map([["impeccable", undefined]]),
+    };
+
+    const problems = checkSkillLayout(layout);
+
+    expect(problems).toStrictEqual([]);
+  });
+
+  it("should report a Claude symlink that points away from the source", () => {
+    const layout = {
+      agentsSkills: ["gh"],
+      lockedSkills: ["gh"],
+      claudeSkillLinks: new Map([["gh", "../../.cursor/skills/gh"]]),
+    };
+
+    const problems = checkSkillLayout(layout);
+
+    expect(problems).toHaveLength(1);
+  });
+
+  it("should report a source skill with no Claude entry", () => {
+    const layout = {
+      agentsSkills: ["gh"],
+      lockedSkills: ["gh"],
+      claudeSkillLinks: new Map<string, string | undefined>(),
     };
 
     const problems = checkSkillLayout(layout);
