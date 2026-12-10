@@ -139,7 +139,7 @@ describe("makeSecureKeyValueStore", () => {
       })
   );
 
-  it.effect("should name no key when a delete of the store fails", () =>
+  it.effect("should fail a remove when the Keystore cannot delete", () =>
     Effect.gen(function* () {
       const store = storeOn({
         ...memorySecureStore(),
@@ -152,9 +152,29 @@ describe("makeSecureKeyValueStore", () => {
 
       expect(error).toMatchObject({
         method: "remove",
+        key: sessionKey,
         message: `SecureStore remove failed for key ${sessionKey}`,
       });
     })
+  );
+
+  it.effect(
+    "should fail a set when the Keystore cannot write, and keep the old item",
+    () =>
+      Effect.gen(function* () {
+        const memory = memorySecureStore();
+        memory.setItem(sessionKey, '{"username":"ada"}');
+        const store = storeOn(readOnlyOn(memory));
+
+        const error = yield* Effect.flip(store.set(sessionKey, "{}"));
+
+        expect(error).toMatchObject({
+          method: "set",
+          key: sessionKey,
+          message: `SecureStore set failed for key ${sessionKey}`,
+        });
+        expect(memory.getItem(sessionKey)).toBe('{"username":"ada"}');
+      })
   );
 
   it.effect.prop(
@@ -200,5 +220,12 @@ const lockedOn = (storage: SecureStoreLike): SecureStoreLike => ({
   ...storage,
   getItem: () => {
     throw new Error("User interaction is not allowed.");
+  },
+});
+
+const readOnlyOn = (storage: SecureStoreLike): SecureStoreLike => ({
+  ...storage,
+  setItem: () => {
+    throw new Error("Keystore key is invalidated.");
   },
 });

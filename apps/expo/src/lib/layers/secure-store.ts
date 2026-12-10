@@ -27,11 +27,11 @@ interface SecureKeyValueStoreOptions {
   readonly onReadFailure: (error: KeyValueStore.KeyValueStoreError) => void;
 }
 
-const toError = (method: string, key: string | undefined, cause: unknown) =>
+const toError = (method: string, key: string, cause: unknown) =>
   new KeyValueStore.KeyValueStoreError({
     method,
-    ...(key !== undefined && { key }),
-    message: `SecureStore ${method} failed${key === undefined ? "" : ` for key ${key}`}`,
+    key,
+    message: `SecureStore ${method} failed for key ${key}`,
     cause,
   });
 
