@@ -10,7 +10,7 @@ Coverage is a floor, not a target. The `coverage.include` allowlist in `vitest.c
 - **Schema-only files are not measured.** An import runs every line of a file that only declares schemas, so it scores 100% with no assertion. Mutation testing found this ([ADR-0003](./0003-mutation-testing-is-advisory.md)). Thus each `schemas.ts` is in `coverage.exclude`.
 - **Coverage runs on the whole suite only** (`bun test:unit:cov`). Vitest reads coverage options only from the root config, so `--project <name> --coverage` shows the other projects at 0%.
 - **To skip unreachable defensive code,** use `/* v8 ignore next -- @preserve */`. Without `@preserve`, the transform removes the comment.
-- **Before a merge, UI coverage is zero.** Route Tests do not run on pull requests (ADR-0007). This is accepted. A UI bug on `main` does not show that this scope rule failed.
+- **Before a merge, UI coverage is zero.** Route Tests do not run on pull requests ([ADR-0007](./0007-route-tests-run-in-vitest-browser-mode.md)). This is accepted. A UI bug on `main` does not show that this scope rule failed.
 
 ## Considered Options
 

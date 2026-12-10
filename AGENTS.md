@@ -4,39 +4,19 @@ Always talk in ASD-STE100 Simplified Technical English.
 
 ## Product
 
-Read [product.md](product.md) before you plan, scope or triage a feature. It gives the vision, the users, the core features, the business rules, the non-goals and the success metrics.
+Read [product.md](product.md) before you plan, scope or triage a feature.
 
-## Vendored Repositories
+## Vendored repositories
 
-This project vendors external repositories under @repos/ for coding-agent reference.
+`repos/` holds the source of libraries that this repo uses. Before you use a library API, read its source, tests and agent guide (LLMS.md, AGENTS.md) there, not your memory. Do not edit `repos/` unless the user asks.
 
-- Use vendored repositories as read-only reference material when working with related libraries.
-- Prefer examples and patterns from vendored source code over generated guesses or web search results.
-- Do not edit files under @repos/ unless explicitly asked.
-- Do not import from @repos/; application code should continue importing from normal package dependencies.
+## Docs
 
-When working with a related library, inspect its vendored repository for idiomatic usage, tests, module structure, API design, examples, and docs. If the vendored repository contains agent-oriented guidance such as LLMS.md, AGENTS.md, or AGENT.md, read that guidance before making changes.
+- Domain terms: [GLOSSARY-MAP.md](GLOSSARY-MAP.md). Use its terms in names, tests and issues.
+- Decisions: `docs/adr/` and `<workspace>/docs/adr/`. If your change contradicts an ADR, say so.
+- Issues: GitHub Issues through `gh` ([docs/agents/issue-tracker.md](docs/agents/issue-tracker.md)).
 
-## Agent skills
-
-### Issue tracker
-
-GitHub Issues on `rifandani/fe-monorepo` via `gh` CLI; external PRs are not a triage surface. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Canonical five-role vocabulary with default label strings. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Multi-context — `GLOSSARY-MAP.md` at repo root points to per-context `GLOSSARY.md` files. See `docs/agents/domain.md`.
-
-## Commands
-
-- Run tests with `bun run test` (Vitest). Do not use `bun test`: it starts the Bun test runner, which these tests do not support.
-- Run app and package scripts through the workspace filters: `bun spa <script>`, `bun expo <script>`, `bun core <script>` (for example, `bun spa dev`). The root has no single `dev` or `build` script.
-
-### Testing
+## Checks
 
 When writing tests, call Skill tool with `/javascript-testing-expert`.
 

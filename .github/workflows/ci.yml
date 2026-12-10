@@ -126,6 +126,9 @@ jobs:
       - name: Lint and typecheck
         run: bun lint
 
+      - name: Check doc links, ADR references and skill layout
+        run: bun run check:docs
+
   typerange:
     runs-on: ubuntu-latest
     steps:

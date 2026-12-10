@@ -1,3 +1,6 @@
 [install]
 exact = true
 linker = "isolated"
+
+[test]
+preload = ["./scripts/bun-test-guard.ts"]

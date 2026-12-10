@@ -37,16 +37,16 @@ A failure that only Rungs 7–9 can catch is found after the merge.
 | An import across workspaces: an app imports another app, or core imports an app | 1 oxlint (`no-restricted-imports`) | — | — |
 | A wrong import in a workspace: a feature imports another feature | 2 fallow boundaries | The types are correct; only the import graph is wrong | — |
 | Dead code, an unused dependency, a duplicate function, an import cycle | 2 fallow | The code compiles and runs | — |
-| A pure function gives a wrong value for a known input | 3 Example Test | Only a run shows the value | 0001 |
-| A wrong URL, a dropped header, a response that does not parse | 3 Example Test with MSW | Only a run of the real `Http` and Schema shows the request | 0002 |
-| A rule fails only for some inputs: an edge value, a round trip, an order of items | 4 Property Test | An Example Test has only the inputs that a person thinks of | 0009 |
-| A stateful flow fails only in some orders of events | 5 Model Test (unit) | A Property Test of one function does not send events to a flow | 0010, 0011 |
-| The code and the Design Spec do not agree | 5 Model Test (unit), Conformance Check | A Spec Check reads only the model | 0019 |
-| A design lets a bad state occur in a rare order of events | 6 Spec Check | A Model Test tries random orders; only an exhaustive search covers each order up to the bounds | 0010, 0019 |
-| A route, guard, provider or translation is not connected, or the page shows the wrong thing | 7 Route Test | The unit suite does not mount the app | 0008 |
-| A UI flow fails only in some orders of events | 7 Model Test (Route Test) | The same as the row above | 0011 |
-| A test runs a line but does not see a wrong value on it | 8 Stryker | Coverage tells only that the line ran | 0003 |
-| A missing or wrong security header, a weak CSP, a cookie flag, a hosting redirect | 9 DAST | The hosting configuration sets these, and the test server does not read it | 0005 |
+| A pure function gives a wrong value for a known input | 3 Example Test | Only a run shows the value | [0001](./0001-unit-tests-are-pure-module-logic.md) |
+| A wrong URL, a dropped header, a response that does not parse | 3 Example Test with MSW | Only a run of the real `Http` and Schema shows the request | [0002](./0002-network-boundary-mocking-with-msw.md) |
+| A rule fails only for some inputs: an edge value, a round trip, an order of items | 4 Property Test | An Example Test has only the inputs that a person thinks of | [0008](./0008-property-tests-use-fast-check.md) |
+| A stateful flow fails only in some orders of events | 5 Model Test (unit) | A Property Test of one function does not send events to a flow | [0009](./0009-session-lifecycle-is-an-xstate-machine.md), [0010](./0010-model-tests-use-xstate-test.md) |
+| The code and the Design Spec do not agree | 5 Model Test (unit), Conformance Check | A Spec Check reads only the model | [0017](./0017-spec-checks-use-everystate.md) |
+| A design lets a bad state occur in a rare order of events | 6 Spec Check | A Model Test tries random orders; only an exhaustive search covers each order up to the bounds | [0009](./0009-session-lifecycle-is-an-xstate-machine.md), [0017](./0017-spec-checks-use-everystate.md) |
+| A route, guard, provider or translation is not connected, or the page shows the wrong thing | 7 Route Test | The unit suite does not mount the app | [0007](./0007-route-tests-run-in-vitest-browser-mode.md) |
+| A UI flow fails only in some orders of events | 7 Model Test (Route Test) | The same as the row above | [0010](./0010-model-tests-use-xstate-test.md) |
+| A test runs a line but does not see a wrong value on it | 8 Stryker | Coverage tells only that the line ran | [0003](./0003-mutation-testing-is-advisory.md) |
+| A missing or wrong security header, a weak CSP, a cookie flag, a hosting redirect | 9 DAST | The hosting configuration sets these, and the test server does not read it | [0005](./0005-dast-scans-the-deployed-spa.md) |
 | A key or a password in a commit | gitleaks (`ci.yml`) | — | — |
 | A dependency with a known vulnerability | SCA (`security.yml`) | — | — |
 | An unsafe data flow in the source (injection, an open redirect) | CodeQL (`security.yml`) | A test checks only the inputs that it sends | — |
