@@ -1,6 +1,6 @@
 import path from "node:path";
 
-export interface DocProblem {
+interface DocProblem {
   readonly file: string;
   readonly line: number;
   readonly message: string;
@@ -25,71 +25,90 @@ const resolveTarget = (file: string, target: string) => {
   );
 };
 
-const checkLine = (
+type LineProblem = (message: string) => DocProblem;
+
+const checkLinks = (
   file: string,
-  line: string,
-  lineNumber: number,
+  text: string,
+  problem: LineProblem,
   exists: (repoPath: string) => boolean
-): DocProblem[] => {
+) => {
   const problems: DocProblem[] = [];
-  const text = stripCode(line);
-  const linkedSpans: [number, number][] = [];
+  const spans: [number, number][] = [];
 
   for (const match of text.matchAll(linkPattern)) {
     const { text: linkText = "", target = "" } = match.groups ?? {};
-    linkedSpans.push([match.index, match.index + match[0].length]);
+    spans.push([match.index, match.index + match[0].length]);
 
     if (isExternal(target)) {
       continue;
     }
 
     const resolved = resolveTarget(file, target);
-
-    if (!exists(resolved)) {
-      problems.push({
-        file,
-        line: lineNumber,
-        message: `link target "${target}" does not exist (resolved to ${resolved})`,
-      });
-      continue;
-    }
-
     const textNumber = /ADR-(?<n>\d{4})/u.exec(linkText)?.groups?.n;
     const fileNumber = adrFilePattern.exec(resolved)?.groups?.number;
 
-    if (textNumber !== undefined && textNumber !== fileNumber) {
-      problems.push({
-        file,
-        line: lineNumber,
-        message: `link text says ADR-${textNumber} but points to ${resolved}`,
-      });
+    if (!exists(resolved)) {
+      problems.push(
+        problem(
+          `link target "${target}" does not exist (resolved to ${resolved})`
+        )
+      );
+    } else if (textNumber !== undefined && textNumber !== fileNumber) {
+      problems.push(
+        problem(`link text says ADR-${textNumber} but points to ${resolved}`)
+      );
     }
   }
 
-  for (const match of text.matchAll(adrNumberPattern)) {
-    const inLink = linkedSpans.some(
-      ([start, end]) => match.index >= start && match.index < end
-    );
+  return { problems, spans };
+};
 
-    if (!inLink) {
-      problems.push({
-        file,
-        line: lineNumber,
-        message: `bare ADR-${match.groups?.number ?? ""}: write it as a link to the ADR file, so a renumbering breaks the check and not the reader`,
-      });
-    }
-  }
+const checkBareAdrs = (
+  text: string,
+  spans: readonly [number, number][],
+  problem: LineProblem
+) =>
+  [...text.matchAll(adrNumberPattern)].flatMap((match) =>
+    spans.some(([start, end]) => match.index >= start && match.index < end)
+      ? []
+      : [
+          problem(
+            `bare ADR-${match.groups?.number ?? ""}: write it as a link to the ADR file, so a renumbering breaks the check and not the reader`
+          ),
+        ]
+  );
 
-  if (/\/adr\/[^/]+\.md$/u.test(file) && bareTableAdrPattern.test(text)) {
-    problems.push({
-      file,
-      line: lineNumber,
-      message:
-        "bare ADR number in a table cell: write it as a link to the ADR file",
-    });
-  }
+const checkAdrTable = (file: string, text: string, problem: LineProblem) =>
+  /\/adr\/[^/]+\.md$/u.test(file) && bareTableAdrPattern.test(text)
+    ? [
+        problem(
+          "bare ADR number in a table cell: write it as a link to the ADR file"
+        ),
+      ]
+    : [];
 
-  return problems;
+const checkLine = (
+  file: string,
+  line: string,
+  lineNumber: number,
+  exists: (repoPath: string) => boolean
+): DocProblem[] => {
+  const text = stripCode(line);
+
+  const problem: LineProblem = (message) => ({
+    file,
+    line: lineNumber,
+    message,
+  });
+
+  const links = checkLinks(file, text, problem, exists);
+
+  return [
+    ...links.problems,
+    ...checkBareAdrs(text, links.spans, problem),
+    ...checkAdrTable(file, text, problem),
+  ];
 };
 
 export const checkMarkdown = (
@@ -121,7 +140,7 @@ export const isCheckedDoc = (file: string) =>
         (index === 0 && (segment === "repos" || segment.startsWith(".")))
     );
 
-export interface SkillLayout {
+interface SkillLayout {
   readonly agentsSkills: readonly string[];
   readonly lockedSkills: readonly string[];
   readonly claudeSkillLinks: ReadonlyMap<string, string | undefined>;
