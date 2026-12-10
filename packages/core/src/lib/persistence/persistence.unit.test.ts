@@ -49,8 +49,10 @@ const makeStorage = (entries: Map<string, string>): Storage => ({
 const setup = (seed: Record<string, string> = {}) => {
   const entries = new Map(Object.entries(seed));
 
+  const storage = KeyValueStore.layerStorage(() => makeStorage(entries));
+
   const persistence = makePersistence(
-    KeyValueStore.layerStorage(() => makeStorage(entries)),
+    { session: storage, preferences: storage },
     { defaultLocale: () => "id-id" }
   );
 

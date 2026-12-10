@@ -33,6 +33,22 @@ const { MockMMKV, mmkvEntries } = vi.hoisted(() => {
 
 vi.mock("react-native-mmkv", () => ({ MMKV: MockMMKV }));
 
+vi.mock("expo-secure-store", () => {
+  const keychain = new Map<string, string>();
+
+  return {
+    AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 6,
+    getItem: (key: string) => keychain.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      keychain.set(key, value);
+    },
+    deleteItemAsync: async (key: string) => {
+      keychain.delete(key);
+      await Promise.resolve();
+    },
+  };
+});
+
 vi.mock("expo-localization", () => ({
   getLocales: () => [{ languageTag: "en-US" }],
 }));

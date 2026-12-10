@@ -43,9 +43,15 @@ const ada: AuthLoginResponseSchema = {
 };
 
 const setup = async (initialEntry: string, signedIn = false) => {
-  const persistence = makePersistence(KeyValueStore.layerMemory, {
-    defaultLocale: () => "en-us",
-  });
+  const persistence = makePersistence(
+    {
+      session: KeyValueStore.layerMemory,
+      preferences: KeyValueStore.layerMemory,
+    },
+    {
+      defaultLocale: () => "en-us",
+    }
+  );
 
   const session = Session.layer(persistence).pipe(
     Layer.provide(SessionRefresh.layerRejecting)

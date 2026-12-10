@@ -192,9 +192,15 @@ const settleProjection = async (read: () => object) => {
 };
 
 const createSession = () => {
-  const persistence = makePersistence(KeyValueStore.layerMemory, {
-    defaultLocale: () => "en-us",
-  });
+  const persistence = makePersistence(
+    {
+      session: KeyValueStore.layerMemory,
+      preferences: KeyValueStore.layerMemory,
+    },
+    {
+      defaultLocale: () => "en-us",
+    }
+  );
 
   const { registry, sessionAtom } = persistence;
   let refreshCalls = 0;
@@ -751,9 +757,12 @@ const createTabs = () => {
   >();
 
   const openTab = (tab: Tab) => {
-    const persistence = makePersistence(shared.layer, {
-      defaultLocale: () => "en-us",
-    });
+    const persistence = makePersistence(
+      { session: shared.layer, preferences: KeyValueStore.layerMemory },
+      {
+        defaultLocale: () => "en-us",
+      }
+    );
 
     const refreshStub = SessionRefresh.of({
       refresh: () =>

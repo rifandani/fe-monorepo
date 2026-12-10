@@ -56,6 +56,7 @@ const PLUGINS = [
   "expo-image",
   "expo-localization",
   "expo-router",
+  ["expo-secure-store", { faceIDPermission: false }],
   [
     "expo-splash-screen",
     {
