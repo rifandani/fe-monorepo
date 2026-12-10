@@ -2,7 +2,7 @@
 
 We run [StrykerJS](https://stryker-mutator.io/) with the Vitest runner. Coverage tells that a test ran a line. Stryker tells if a test sees a wrong value on that line. Stryker is advisory: it runs only on demand (`mutation.yml`, `workflow_dispatch`), `break` is `null`, and no score can fail anything.
 
-It is not a gate because its verdicts are not stable. [stryker-js#6073](https://github.com/stryker-mutator/stryker-js/issues/6073) reports that the same mutant changes between `Survived` and `Killed` across identical runs. Under load, a mutant run can collect its tests and not run them, and the runner then reports `Survived`. A flaky gate gets turned off. Thus coverage is the floor we enforce (ADR-0001), and the mutation score is a ceiling we read.
+It is not a gate because its verdicts are not stable. [stryker-js#6073](https://github.com/stryker-mutator/stryker-js/issues/6073) reports that the same mutant changes between `Survived` and `Killed` across identical runs. Under load, a mutant run can collect its tests and not run them, and the runner then reports `Survived`. A flaky gate gets turned off. Thus coverage is the floor we enforce ([ADR-0001](./0001-unit-tests-are-pure-module-logic.md)), and the mutation score is a ceiling we read.
 
 **Candidate Survivor** and **Equivalent Mutant** are defined in [`docs/GLOSSARY.md`](../GLOSSARY.md).
 

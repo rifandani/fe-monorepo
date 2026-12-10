@@ -46,6 +46,7 @@
         "apps/spa/e2e/support/setup.ts",
         "apps/spa/e2e/support/global-setup.ts",
         "scripts/hooks/block-git-hook-bypass.ts",
+        "scripts/bun-test-guard.ts",
         "tools/lint/vitest.rule-tester.ts",
         "packages/rozenite-feature-flags-plugin/rozenite.config.ts",
         "packages/rozenite-feature-flags-plugin/src/panel/**"
@@ -78,7 +79,7 @@
     ],
     "thresholdOverrides": []
   },
-  "ignoreBinaries": ["eas", "maestro"],
+  "ignoreBinaries": ["eas", "maestro", "maple"],
   "ignoreDependencies": [
     "@stryker-mutator/core",
     "@stryker-mutator/vitest-runner",

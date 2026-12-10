@@ -97,6 +97,12 @@ const filesAllowedToUseEffectHooks = [
   "apps/spa/src/providers/*",
 ];
 
+const vendoredRepoImport = {
+  regex: "(?:^|/)repos/",
+  message:
+    "Do not import from repos/. It holds vendored source for reference only. Import the package from node_modules.",
+};
+
 const appWorkspaces = [
   {
     app: "spa",
@@ -125,7 +131,10 @@ const appImportOverrides: NonNullable<OxlintConfig["overrides"]> =
         rules: {
           "no-restricted-imports": [
             "error",
-            { patterns: [otherAppImport], paths: [effectHookImportBan] },
+            {
+              patterns: [otherAppImport, vendoredRepoImport],
+              paths: [effectHookImportBan],
+            },
           ],
         },
       },
@@ -135,7 +144,10 @@ const appImportOverrides: NonNullable<OxlintConfig["overrides"]> =
             file.startsWith(`apps/${app}/`) || file.startsWith("apps/*/")
         ),
         rules: {
-          "no-restricted-imports": ["error", { patterns: [otherAppImport] }],
+          "no-restricted-imports": [
+            "error",
+            { patterns: [otherAppImport, vendoredRepoImport] },
+          ],
         },
       },
     ];
@@ -251,6 +263,7 @@ export default defineConfig({
                   "^@workspace/(?:spa|expo)(?:/|$)|^\\..*/apps/(?:spa|expo)(?:/|$)",
                 message: "Shared core code must not import an app.",
               },
+              vendoredRepoImport,
             ],
           },
         ],
