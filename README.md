@@ -13,7 +13,7 @@ Open your agent and run: `/getting-started set up this repo`
 ## 🗒️ Notes
 
 - We have adjusted `/tdd` skills from original Matt Pocock's
-- Our custom skills are: `/bump-deps`, `/bump-ui`, `/delete-wt`, `/getting-started`, `/release`, `/settle-pr`, `/upkeep-implicit-state-machine`, `/upkeep-lint-suppressions`, `/upkeep-react-patterns`, `/upkeep-storage-space`, `/upkeep-warning-logs`, `/wt`
+- Our custom skills are: `/bump-deps`, `/bump-ui`, `/delete-wt`, `/getting-started`, `/release`, `/settle-pr`, `/upkeep-agent-docs`, `/upkeep-implicit-state-machine`, `/upkeep-lint-suppressions`, `/upkeep-react-patterns`, `/upkeep-storage-space`, `/upkeep-warning-logs`, `/wt`
 - Don't forget to sync local env and CI env
 
 ## 📱 Apps

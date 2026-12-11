@@ -1,0 +1,5 @@
+interface:
+  display_name: "Upkeep Agent Docs"
+  short_description: "Turn agent docs into checks; keep only text an ablation eval proves"
+policy:
+  allow_implicit_invocation: false

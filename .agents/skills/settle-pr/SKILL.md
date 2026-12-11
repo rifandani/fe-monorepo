@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 **Settle** each bot comment before any code changes — valid feedback applied minimally, invalid feedback rejected with evidence. Then **compound**: a settled thread that would have changed how the code was written becomes a **guard** — a lint rule, a tool-config entry — or, when nothing executable can see it, a line of prose.
 
-GitHub PR operations use [`gh`](https://cli.github.com/) per [`docs/agents/issue-tracker.md`](../../../docs/agents/issue-tracker.md). Review threads, replies, and resolve need GraphQL via `gh api` — see [`../gh/SKILL.md`](../gh/SKILL.md).
+GitHub PR operations use [`gh`](https://cli.github.com/) per [`docs/agents/issue-tracker.md`](../../../docs/agents/issue-tracker.md). Review threads, replies, and resolve need `gh api` (GraphQL and REST), as steps 2 and 5 show.
 
 ## 1. Pin the PR
 
