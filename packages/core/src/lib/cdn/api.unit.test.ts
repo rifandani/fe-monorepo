@@ -28,9 +28,8 @@ describe("cdnApi.getCdnFile", () => {
 
       const result = yield* getCdnFile(fileUrl);
 
-      expect(yield* Effect.promise(async () => await result.blob.text())).toBe(
-        "img"
-      );
+      const text = yield* Effect.promise(async () => await result.blob.text());
+      expect(text).toBe("img");
       expect(result.blob.type).toBe("image/png");
       expect(result.headers["content-type"]).toBe("image/png");
       expect(result.response.status).toBe(200);

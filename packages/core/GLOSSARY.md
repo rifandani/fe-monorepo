@@ -14,7 +14,7 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 **Composition Root**: The one place in each app that selects the platform adapters (storage, transport, telemetry) and states the services that every app Effect can use. _Avoid_: bootstrap, setup, providers
 
-**Toolbox**: The plain helpers in core (hooks, utils, constants and types) for apps that do not exist yet. They are not written on Effect. _Avoid_: shared utils, helpers
+**Toolbox**: The plain helpers in core (hooks, utils, constants and types) for apps that do not exist yet. They are plain functions, not Effect services. _Avoid_: shared utils, helpers
 
 ### Internationalization
 

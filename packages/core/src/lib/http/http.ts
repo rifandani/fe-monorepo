@@ -240,11 +240,10 @@ export class Http extends Context.Service<
     Layer.effect(
       Http,
       Effect.gen(function* () {
-        return makeHttpClient(
-          yield* HttpClient.HttpClient,
-          yield* Session,
-          config
-        );
+        const client = yield* HttpClient.HttpClient;
+        const session = yield* Session;
+
+        return makeHttpClient(client, session, config);
       })
     );
 
@@ -252,7 +251,9 @@ export class Http extends Context.Service<
     Layer.effect(
       Http,
       Effect.gen(function* () {
-        return makeHttpClient(yield* HttpClient.HttpClient, undefined, config);
+        const client = yield* HttpClient.HttpClient;
+
+        return makeHttpClient(client, undefined, config);
       })
     );
 }

@@ -33,7 +33,8 @@ describe("resetSessionOnNewInstall", () => {
         const result = resetSessionOnNewInstall(local, keychain, rethrow);
 
         expect(result).toBe("reset");
-        expect(yield* readStoredSession(keychain)).toEqual(Option.some(null));
+        const storedSession = yield* readStoredSession(keychain);
+        expect(storedSession).toEqual(Option.some(null));
       })
   );
 
@@ -87,7 +88,8 @@ describe("resetSessionOnNewInstall", () => {
 
         resetSessionOnNewInstall(memoryMmkv(), keychain, rethrow);
 
-        expect(yield* readStoredSession(keychain)).toEqual(Option.some(null));
+        const storedSession = yield* readStoredSession(keychain);
+        expect(storedSession).toEqual(Option.some(null));
       })
   );
 });

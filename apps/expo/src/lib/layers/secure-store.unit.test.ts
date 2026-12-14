@@ -69,7 +69,8 @@ describe("makeSecureKeyValueStore", () => {
 
       yield* store.set(sessionKey, '{"username":"ada"}');
 
-      expect(yield* store.get(sessionKey)).toBe('{"username":"ada"}');
+      const storedValue = yield* store.get(sessionKey);
+      expect(storedValue).toBe('{"username":"ada"}');
     })
   );
 
@@ -80,7 +81,8 @@ describe("makeSecureKeyValueStore", () => {
 
       yield* store.remove(sessionKey);
 
-      expect(yield* store.get(sessionKey)).toBeUndefined();
+      const storedValue = yield* store.get(sessionKey);
+      expect(storedValue).toBeUndefined();
     })
   );
 
@@ -96,7 +98,8 @@ describe("makeSecureKeyValueStore", () => {
       const keys = yield* store.keys;
 
       expect(keys).toEqual([sessionKey]);
-      expect(yield* store.size).toBe(1);
+      const size = yield* store.size;
+      expect(size).toBe(1);
     })
   );
 
@@ -107,7 +110,8 @@ describe("makeSecureKeyValueStore", () => {
 
       yield* store.clear;
 
-      expect(yield* store.isEmpty).toBe(true);
+      const isEmpty = yield* store.isEmpty;
+      expect(isEmpty).toBe(true);
     })
   );
 
@@ -188,7 +192,8 @@ describe("makeSecureKeyValueStore", () => {
           yield* store.set(sessionKey, value);
         }
 
-        expect(yield* store.get(sessionKey)).toBe(values.at(-1));
+        const storedValue = yield* store.get(sessionKey);
+        expect(storedValue).toBe(values.at(-1));
       })
   );
 });

@@ -18,6 +18,17 @@ const presets: OxlintConfig[] = [
   effectStrict,
 ];
 
+const timeAndRandomnessReads = [
+  ["Date", "now", "Read the time through `Clock` or `DateTime` from Effect."],
+  ["Math", "random", "Read random values through `Random` from Effect."],
+  ["crypto", "randomUUID", "Read random values through `Random` from Effect."],
+  [
+    "crypto",
+    "getRandomValues",
+    "Read random values through `Random` from Effect.",
+  ],
+].map(([object, property, message]) => ({ object, property, message }));
+
 const rules: OxlintConfig["rules"] = {
   "comments/no-comments": "error",
   "comments/directive-reason": "error",
@@ -27,12 +38,14 @@ const rules: OxlintConfig["rules"] = {
   "state/no-boolean-flag-cluster": "warn",
   "tanstack-query/explicit-retry": "error",
   "tanstack-query/mutations-fail-offline": "error",
+  "anti-slop-effect/no-array-method-this-argument": "error",
   "anti-slop-effect/no-manual-effect-error-tag": "error",
   "anti-slop-effect/no-manual-tag-comparison": "error",
   "anti-slop-effect/no-manual-tagged-construction": "error",
   "anti-slop-effect/no-manual-tagged-type": "error",
   "anti-slop-effect/no-service-constructor-imports": "error",
   "anti-slop-effect/prefer-effect-match": "error",
+  "anti-slop-effect/prefer-record-functions": "error",
   "anti-slop-effect/prefer-tagged-error-handling": "error",
   "anti-slop-effect/require-cause-when-narrowing": "error",
   "anti-slop-effect/require-operation-span": "error",
@@ -60,6 +73,7 @@ const rules: OxlintConfig["rules"] = {
   "no-inline-comments": "off",
   "no-nested-ternary": "off",
   "unicorn/no-array-reduce": "off",
+  "unicorn/no-array-method-this-argument": "off",
   "react/jsx-no-constructed-context-values": "off",
   "react/rule-suppression": "off",
   "unicorn/throw-new-error": "off",
@@ -67,6 +81,8 @@ const rules: OxlintConfig["rules"] = {
   "func-names": ["error", "always", { generators: "never" }],
   "effecttsgo/global-console-in-effect": "error",
   "effecttsgo/global-date-in-effect": "error",
+  "effecttsgo/yield-in-call-argument": "error",
+  "no-restricted-properties": ["error", ...timeAndRandomnessReads],
   "effecttsgo/unstable-api-usage": "off",
   "typescript/only-throw-error": [
     "error",
@@ -235,6 +251,12 @@ export default defineConfig({
       ],
       rules: {
         "landmines/no-unowned-task": "off",
+      },
+    },
+    {
+      files: ["**/e2e/**", "**/scripts/**", "scripts/**", "tools/**"],
+      rules: {
+        "no-restricted-properties": "off",
       },
     },
     {

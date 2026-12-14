@@ -1,3 +1,5 @@
+import { DateTime } from "effect";
+
 interface FrameHandle {
   kind: "frame";
   id: number;
@@ -14,6 +16,8 @@ interface IntervalHandle {
 }
 
 export type RafHandle = FrameHandle | IntervalHandle | TimeoutHandle;
+
+const nowMillis = () => DateTime.toEpochMillis(DateTime.nowUnsafe());
 
 const hasRequestAnimationFrame = () => "requestAnimationFrame" in globalThis;
 
@@ -33,10 +37,10 @@ export const startRafTimeout = (
   }
 
   const handle: FrameHandle = { kind: "frame", id: 0 };
-  const startTime = Date.now();
+  const startTime = nowMillis();
 
   const loop = () => {
-    if (Date.now() - startTime >= delay) {
+    if (nowMillis() - startTime >= delay) {
       run();
     } else {
       handle.id = requestAnimationFrame(loop);
@@ -60,13 +64,13 @@ export const startRafInterval = (
     return { kind: "interval", id: setInterval(run, delay) };
   }
 
-  let start = Date.now();
+  let start = nowMillis();
   const handle: FrameHandle = { kind: "frame", id: 0 };
 
   const loop = () => {
-    if (Date.now() - start >= delay) {
+    if (nowMillis() - start >= delay) {
       run();
-      start = Date.now();
+      start = nowMillis();
     }
 
     handle.id = requestAnimationFrame(loop);

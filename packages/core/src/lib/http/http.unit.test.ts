@@ -406,7 +406,8 @@ describe("Http", () => {
 
         yield* getThings().pipe(withHttp());
 
-        expect(yield* recordedRequests).toEqual([
+        const requests = yield* recordedRequests;
+        expect(requests).toEqual([
           {
             attributes: {
               "http.request.method": "GET",
@@ -427,7 +428,8 @@ describe("Http", () => {
 
         yield* Effect.flip(getThings().pipe(withHttp()));
 
-        expect(yield* recordedRequests).toEqual([
+        const requests = yield* recordedRequests;
+        expect(requests).toEqual([
           {
             attributes: {
               "error.type": "503",
@@ -447,7 +449,8 @@ describe("Http", () => {
 
       yield* Effect.flip(getThings().pipe(withSlowHttp));
 
-      expect(yield* recordedRequests).toEqual([
+      const requests = yield* recordedRequests;
+      expect(requests).toEqual([
         {
           attributes: {
             "error.type": "timeout",
@@ -470,7 +473,8 @@ describe("Http", () => {
       });
       yield* Fiber.interrupt(request);
 
-      expect(yield* recordedRequests).toEqual([
+      const requests = yield* recordedRequests;
+      expect(requests).toEqual([
         {
           attributes: {
             "error.type": "cancelled",
@@ -491,7 +495,8 @@ describe("Http", () => {
         getThings().pipe(withTransport(dyingTransport, MOCK_API_BASE_URL))
       );
 
-      expect(yield* recordedRequests).toEqual([
+      const requests = yield* recordedRequests;
+      expect(requests).toEqual([
         {
           attributes: {
             "error.type": "_OTHER",
@@ -512,7 +517,8 @@ describe("Http", () => {
           getPath("things/42").pipe(withHttp({ baseUrl: "/api" }))
         );
 
-        expect(yield* recordedRequests).toEqual([
+        const requests = yield* recordedRequests;
+        expect(requests).toEqual([
           {
             attributes: {
               "error.type": "InvalidUrlError",
@@ -533,7 +539,8 @@ describe("Http", () => {
 
         yield* Effect.flip(getThings().pipe(withHttp()));
 
-        expect(yield* recordedDurations).toEqual([
+        const durations = yield* recordedDurations;
+        expect(durations).toEqual([
           {
             attributes: {
               "error.type": "404",
@@ -555,7 +562,8 @@ describe("Http", () => {
 
         yield* getPath("things/42?page=2").pipe(withHttp());
 
-        expect(yield* recordedUrlTemplates).toEqual(["/things/{id}"]);
+        const urlTemplates = yield* recordedUrlTemplates;
+        expect(urlTemplates).toEqual(["/things/{id}"]);
       }).pipe(withMetricRegistry)
   );
 
@@ -568,8 +576,10 @@ describe("Http", () => {
         const TaggedTransport = Layer.effect(
           HttpClient.HttpClient,
           Effect.gen(function* () {
+            const client = yield* HttpClient.HttpClient;
+
             return HttpClient.mapRequest(
-              yield* HttpClient.HttpClient,
+              client,
               HttpClientRequest.setHeader("x-transport", "tagged")
             );
           })
@@ -648,7 +658,8 @@ describe("Http", () => {
           yield* getPath(`things/${id}`).pipe(withHttp());
         }
 
-        expect(yield* recordedUrlTemplates).toEqual(["/things/{id}"]);
+        const urlTemplates = yield* recordedUrlTemplates;
+        expect(urlTemplates).toEqual(["/things/{id}"]);
       }).pipe(withMetricRegistry),
     ioPropertyOptions()
   );
