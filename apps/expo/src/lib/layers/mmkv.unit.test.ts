@@ -87,8 +87,11 @@ describe("makeMmkvKeyValueStore", () => {
 
       yield* store.set("key", "value");
 
-      expect(yield* store.get("key")).toBe("value");
-      expect(yield* store.has("key")).toBe(true);
+      const value = yield* store.get("key");
+      const hasKey = yield* store.has("key");
+
+      expect(value).toBe("value");
+      expect(hasKey).toBe(true);
     })
   );
 
@@ -100,9 +103,13 @@ describe("makeMmkvKeyValueStore", () => {
 
       yield* store.remove("a");
 
-      expect(yield* store.get("a")).toBeUndefined();
-      expect(yield* store.keys).toEqual(["b"]);
-      expect(yield* store.size).toBe(1);
+      const removedValue = yield* store.get("a");
+      const keys = yield* store.keys;
+      const size = yield* store.size;
+
+      expect(removedValue).toBeUndefined();
+      expect(keys).toEqual(["b"]);
+      expect(size).toBe(1);
     })
   );
 
@@ -113,7 +120,8 @@ describe("makeMmkvKeyValueStore", () => {
 
       yield* store.clear;
 
-      expect(yield* store.isEmpty).toBe(true);
+      const isEmpty = yield* store.isEmpty;
+      expect(isEmpty).toBe(true);
     })
   );
 
@@ -163,7 +171,8 @@ describe("makeMmkvKeyValueStore", () => {
         }
 
         for (const [key, value] of Object.entries(entries)) {
-          expect(yield* store.get(key)).toBe(value);
+          const storedValue = yield* store.get(key);
+          expect(storedValue).toBe(value);
         }
 
         expect((yield* store.keys).toSorted()).toEqual(

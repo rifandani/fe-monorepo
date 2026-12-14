@@ -17,9 +17,12 @@ const resolveEndpoint = (configured: Option.Option<string>) =>
 
 export const TelemetryLive = Layer.unwrap(
   Effect.gen(function* () {
-    const endpoint = resolveEndpoint(yield* EnvConfig.otelEndpoint);
+    const maybeEndpoint = yield* EnvConfig.otelEndpoint;
+    const maybeHeaders = yield* EnvConfig.otelHeaders;
 
-    const headers = Option.match(yield* EnvConfig.otelHeaders, {
+    const endpoint = resolveEndpoint(maybeEndpoint);
+
+    const headers = Option.match(maybeHeaders, {
       onNone: () => ({}),
       onSome: toHeaderRecord,
     });

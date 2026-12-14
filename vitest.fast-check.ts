@@ -1,4 +1,4 @@
-import { Arbitrary } from "effect";
+import { Arbitrary, Record } from "effect";
 import {
   configureGlobal,
   defaultReportMessage,
@@ -38,9 +38,7 @@ const buildGlobalParameters = (): GlobalParameters => {
     numRuns: readSetting("FC_NUM_RUNS", STRYKER_NUM_RUNS),
   };
 
-  return Object.fromEntries(
-    Object.entries(settings).filter(([, value]) => value !== undefined)
-  );
+  return Record.filter(settings, (value) => value !== undefined);
 };
 
 const escapeRegExp = (text: string) =>

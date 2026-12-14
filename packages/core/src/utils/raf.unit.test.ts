@@ -30,7 +30,7 @@ const installAnimationFrames = () => {
       id,
       setTimeout(() => {
         frames.delete(id);
-        onFrame(Date.now());
+        onFrame(performance.now());
       }, FRAME_MS)
     );
 

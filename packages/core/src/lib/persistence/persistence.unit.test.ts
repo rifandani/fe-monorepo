@@ -12,6 +12,7 @@ import {
   makePersistence,
   persistenceKeys,
 } from "@workspace/core/persistence/persistence";
+import { Record } from "effect";
 import { KeyValueStore } from "effect/persistence";
 import { describe, expect, it } from "vitest";
 
@@ -46,7 +47,7 @@ const makeStorage = (entries: Map<string, string>): Storage => ({
   },
 });
 
-const setup = (seed: Record<string, string> = {}) => {
+const setup = (seed: globalThis.Record<string, string> = {}) => {
   const entries = new Map(Object.entries(seed));
 
   const storage = KeyValueStore.layerStorage(() => makeStorage(entries));
@@ -150,12 +151,7 @@ describe("makePersistence", () => {
 
   it("should decode the committed v1 snapshot of every stored shape", () => {
     const { persistence } = setup(
-      Object.fromEntries(
-        Object.entries(storedV1).map(([key, value]) => [
-          key,
-          JSON.stringify(value),
-        ])
-      )
+      Record.map(storedV1, (value) => JSON.stringify(value))
     );
 
     const { registry } = persistence;

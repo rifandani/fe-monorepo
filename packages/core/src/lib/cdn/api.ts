@@ -2,14 +2,15 @@ import type {
   GetCdnFileRequestSchema,
   GetCdnFileSuccessSchema,
 } from "@workspace/core/cdn/schemas";
-import { Effect } from "effect";
+import { DateTime, Effect } from "effect";
 import { HttpClient } from "effect/http";
 
 export const cdnApi = {
   getCdnFile: Effect.fn("cdnApi.getCdnFile")(function* ({
     url,
   }: GetCdnFileRequestSchema) {
-    const client = HttpClient.filterStatusOk(yield* HttpClient.HttpClient);
+    const baseClient = yield* HttpClient.HttpClient;
+    const client = HttpClient.filterStatusOk(baseClient);
     const response = yield* client.get(url);
     const buffer = yield* response.arrayBuffer;
     const headers = Object.fromEntries(Object.entries(response.headers));
@@ -22,7 +23,7 @@ export const cdnApi = {
 export const toCdnFile = (blob?: Blob, filename?: string) =>
   blob
     ? new File([blob], filename ?? "unknown-filename", {
-        lastModified: Date.now(),
+        lastModified: DateTime.toEpochMillis(DateTime.nowUnsafe()),
         type: blob.type,
       })
     : null;

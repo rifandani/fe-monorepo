@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Effect, Record } from "effect";
 
 type ErrorAttributeValue = boolean | null | number | string | undefined;
 
@@ -18,7 +18,7 @@ const describeThrown = (cause: unknown): string => {
 
 export const toReportedError = (
   cause: unknown,
-  extra: Record<string, ErrorAttributeValue> = {}
+  extra: globalThis.Record<string, ErrorAttributeValue> = {}
 ): ReportedError => ({
   ...extra,
   message: cause instanceof Error ? cause.message : describeThrown(cause),
@@ -27,9 +27,7 @@ export const toReportedError = (
 });
 
 const errorAttributes = (error: ReportedError) =>
-  Object.fromEntries(
-    Object.entries(error).map(([key, value]) => [`error.${key}`, String(value)])
-  );
+  Record.mapEntries(error, (value, key) => [`error.${key}`, String(value)]);
 
 export const recordException = (name: string, error: ReportedError) => {
   const attributes = errorAttributes(error);
