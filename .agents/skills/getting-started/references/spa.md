@@ -27,8 +27,6 @@ Ask for the local hostname. Offer a name derived from the chosen project name. I
 
 Set the production `DOMAIN` and `sourceData` routes in `scripts/gen-sitemap.ts`. Set the `Sitemap:` URL in `public/robots.txt`. Generate `public/sitemap.xml` again using the production environment so that its URLs match the chosen public domain.
 
-In `public/.well-known/security.txt`, set `Contact` and `Policy` to the new repo. Set `Expires` to 11 months from today. Without this change, researchers send reports about the fork to the template author.
-
 ## Assets and product direction
 
 Ask for replacement assets or their paths and for brand colors. Apply available assets; list unavailable ones as pending.

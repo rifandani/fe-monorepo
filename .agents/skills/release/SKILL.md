@@ -55,9 +55,7 @@ Run all checks; stop on first failure:
 
 Run `bun cs:v`.
 
-If `apps/spa/public/.well-known/security.txt` exists and its `Expires` date is less than 6 months away, set it to 11 months from today. An expired file tells security researchers not to trust the contact.
-
-**Done when:** every package in the fixed group shares one new version in its `package.json`, each has an updated `CHANGELOG.md`, pending changeset files are consumed, and `security.txt`, if it exists, expires in 6 months or more.
+**Done when:** every package in the fixed group shares one new version in its `package.json`, each has an updated `CHANGELOG.md`, and pending changeset files are consumed.
 
 ### 3. Go
 
@@ -65,7 +63,7 @@ Show the new version `X.Y.Z` and a short release summary. Wait for explicit go b
 
 ### 4. Commit, tag, push
 
-1. Stage version bumps + CHANGELOGs + deleted changesets + `security.txt` if its date changed.
+1. Stage version bumps + CHANGELOGs + deleted changesets.
 2. Commit: `chore: release vX.Y.Z`
 3. Annotated tag: `git tag -a "vX.Y.Z" -m "vX.Y.Z"`
 4. Push: `git push origin main` and `git push origin "vX.Y.Z"`
