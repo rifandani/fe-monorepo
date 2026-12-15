@@ -1,21 +1,20 @@
-# SEO (Search Engine Optimization)
+# SEO
 
-Use `useSeo` to generate metadata for each page at runtime in browser.
+Use `useSeo` to set the title, description, Open Graph tags and schema.org JSON-LD of each page:
 
 ```tsx
-import { useSeo } from '@/hooks/use-seo'
+import { useSeo } from "@/hooks/use-seo";
 
 function Page() {
-  useSeo({
-    title,
-    description,
-  })
+  useSeo({ title, description });
 }
 ```
 
+The static tags in `index.html` are the fallback for crawlers that do not run JavaScript.
+
 ## `sitemap.xml`
 
-Everytime we add a new page, we need to update the `scripts/gen-sitemap` and regenerate the `sitemap.xml` by running:
+When you add a public page, add it to `scripts/gen-sitemap.ts`, then run:
 
 ```bash
 bun sitemap:gen
