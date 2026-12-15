@@ -37,6 +37,7 @@
     "repos:update": "bun scripts/update-vendored-repos.ts",
     "check:spec": "bun scripts/spec/check-spec.ts",
     "check:docs": "bun scripts/docs/check-docs.ts",
+    "check:precache": "bun scripts/pwa/check-precache.ts",
     "check:all": "bun run check:boundaries && fallow --quiet",
     "check:viz": "fallow viz --out .fallow/map.html",
     "check:fix": "fallow fix --yes --no-create-config",

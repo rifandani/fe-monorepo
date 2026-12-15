@@ -251,3 +251,6 @@ jobs:
 
       - name: Build
         run: bun spa build
+
+      - name: Check the service worker precache list
+        run: bun run check:precache

@@ -47,6 +47,7 @@ A failure that only Rungs 7–9 can catch is found after the merge.
 | A UI flow fails only in some orders of events | 7 Model Test (Route Test) | The same as the row above | [0010](./0010-model-tests-use-xstate-test.md) |
 | A test runs a line but does not see a wrong value on it | 8 Stryker | Coverage tells only that the line ran | [0003](./0003-mutation-testing-is-advisory.md) |
 | A missing or wrong security header, a weak CSP, a cookie flag, a hosting redirect | 9 DAST | The hosting configuration sets these, and the test server does not read it | [0005](./0005-dast-scans-the-deployed-spa.md) |
+| The built service worker lists a file two times, so it does not start | Precache check (`ci.yml` `dev-spa-build`, `bun run check:precache`) | Only the build makes the precache list, and no Rung reads the build output | — |
 | A key or a password in a commit | gitleaks (`ci.yml`) | — | — |
 | A dependency with a known vulnerability | SCA (`security.yml`) | — | — |
 | An unsafe data flow in the source (injection, an open redirect) | CodeQL (`security.yml`) | A test checks only the inputs that it sends | — |
