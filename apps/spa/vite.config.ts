@@ -1,3 +1,4 @@
+import { copyFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
@@ -27,6 +28,18 @@ const serveDevServiceWorker = (): Plugin => ({
   name: "serve-dev-service-worker",
 });
 
+const copyIndexHtmlToNotFoundPage = (): Plugin => ({
+  apply: "build",
+  name: "emit-not-found-page",
+  writeBundle(options) {
+    const outDir = options.dir ?? path.resolve(import.meta.dirname, "dist");
+    copyFileSync(
+      path.join(outDir, "index.html"),
+      path.join(outDir, "404.html")
+    );
+  },
+});
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "");
 
@@ -52,6 +65,7 @@ export default defineConfig(({ mode }) => {
         filename: "html/visualizer-stats.html",
       }) satisfies PluginOption,
       serveDevServiceWorker(),
+      copyIndexHtmlToNotFoundPage(),
       VitePWA({
         strategies: "injectManifest",
         srcDir: "src/app",

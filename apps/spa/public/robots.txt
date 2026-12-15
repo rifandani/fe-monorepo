@@ -1,3 +1,29 @@
-User-Agent: *
+# Agent-readiness policy. Replace https://spa.com with the origin of your fork.
+# Content Signals (https://contentsignals.org): search and answer engines may
+# index and cite this site, and agents may use it at inference time, but it is
+# not for model training. Signals are preferences, not enforcement.
+
+# Search and answer engines: allowed, because they drive citations.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
+
+# Model-training crawlers: blocked.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+Disallow: /
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
 Sitemap: https://spa.com/sitemap.xml

@@ -1,0 +1,22 @@
+# @workspace/spa
+
+> The web reference app of fe-monorepo: an opinionated React 19 template for web (SPA, PWA) and Expo apps that share one core. The app screens are Reference Features that show the patterns; the template is the product.
+
+This site is a client-rendered single-page app. Most screens need a sign-in, so the app itself has little public content. The source and the docs below explain what the app does and how it is built.
+
+## Pages
+
+- [Login](https://spa.com/login): sign in with a DummyJSON demo account (for example `emilys` / `emilyspass`).
+- [Home](https://spa.com/): theme toggle, language toggle (`en-us`, `id-id`) and profile menu. Needs a Session.
+
+## Docs
+
+- [README](https://github.com/rifandani/fe-monorepo/blob/main/README.md): how to start a fork and run the apps.
+- [Product](https://github.com/rifandani/fe-monorepo/blob/main/product.md): vision, users, core features, business rules and non-goals.
+- [Agent guide](https://github.com/rifandani/fe-monorepo/blob/main/AGENTS.md): conventions for coding agents in this repo.
+- [Architecture decisions](https://github.com/rifandani/fe-monorepo/tree/main/docs/adr): ADRs for testing, sessions, telemetry and more.
+
+## Optional
+
+- [Glossary map](https://github.com/rifandani/fe-monorepo/blob/main/GLOSSARY-MAP.md): domain terms for each context.
+- [Observability](https://github.com/rifandani/fe-monorepo/blob/main/docs/observability.md): OpenTelemetry setup and the Maple telemetry backend.
