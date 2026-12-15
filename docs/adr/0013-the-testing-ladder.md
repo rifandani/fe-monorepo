@@ -14,11 +14,11 @@ The repo has many checks, and each ADR tells how one check works. No document to
 | 4   | Property Test        | `bun run test` (`test.prop`, `it.effect.prop`)                 | `ci.yml` `unit`, each PR         | Yes      |
 | 5   | Model Test (unit)    | `bun run test` (`*.model.unit.test.ts`)                        | `ci.yml` `unit`, each PR         | Yes      |
 | 6   | Spec Check           | `bun run check:spec` (`*.tla`, `*.cfg`, `*.broken.cfg`)        | `ci.yml` `spec`, each PR         | Yes      |
-| 7   | Route Test           | `bun spa test:e2e` (`*.e2e.test.tsx`)                          | `e2e.yml`, push to `main`        | No       |
+| 7   | Route Test           | `bun spa test:e2e` (`*.e2e.test.tsx`)                          | `e2e.yml`, each PR and push to `main` | Yes, when the ruleset requires it ([0007](./0007-route-tests-run-in-vitest-browser-mode.md)) |
 | 8   | Stryker              | `bun run test:mutate`                                          | `mutation.yml`, on demand        | Advisory |
 | 9   | DAST                 | `ZAP_TARGET=… bun zap:spa`                                     | `dast.yml`, weekly and on demand | No       |
 
-A failure that only Rungs 7–9 can catch is found after the merge.
+A failure that only Rungs 8 and 9 can catch is found after the merge. The release gate (`bun run check:release`, [ADR-0014](./0014-mobile-releases-start-from-release-tags.md)) stops a release when `ci`, `e2e` or `security` failed on the release commit, or when the latest DAST run failed.
 
 ## Decisions
 
@@ -50,6 +50,7 @@ A failure that only Rungs 7–9 can catch is found after the merge.
 | The built service worker lists a file two times, so it does not start | Precache check (`ci.yml` `dev-spa-build`, `bun run check:precache`) | Only the build makes the precache list, and no Rung reads the build output | — |
 | A tag in the wrong order, or a tag that is not valid, in the `<head>` of the SPA | Head check on `index.html` (`ci.yml` `lint`, `bun run check:head`) | oxlint does not read HTML | — |
 | The build adds a tag to the `<head>` in the wrong place | Head check on the build (`ci.yml` `dev-spa-build`, `bun run check:head:build`) | Only the build adds the script, stylesheet and manifest tags | — |
+| A Release Tag on a commit where `ci`, `e2e` or `security` failed, or after a failed DAST run | Release gate (`release.yml` `gate`, `bun run check:release`) | A tag push runs no check; only the existing results of the release commit show it | [0014](./0014-mobile-releases-start-from-release-tags.md) |
 | A key or a password in a commit | gitleaks (`ci.yml`) | — | — |
 | A dependency with a known vulnerability | SCA (`security.yml`) | — | — |
 | An unsafe data flow in the source (injection, an open redirect) | CodeQL (`security.yml`) | A test checks only the inputs that it sends | — |

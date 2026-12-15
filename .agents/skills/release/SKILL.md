@@ -48,6 +48,7 @@ Run all checks; stop on first failure:
 | Clean | `git status` has no staged/unstaged/untracked work (except what you will create) |
 | Changesets | ≥1 `*.md` in `.changeset/` besides `config.json` / README |
 | Lint/types | `bun lint` exits 0 (it also type-checks) |
+| Release gate | `bun run check:release --sha "$(git rev-parse origin/main)"` exits 0: `ci`, `e2e` and `security` passed on that commit, and the latest complete `dast` run passed. If it stops, show each reason (workflow, conclusion, run URL) and stop. |
 
 **Done when:** every row passes.
 
@@ -68,4 +69,6 @@ Show the new version `X.Y.Z` and a short release summary. Wait for explicit go b
 3. Annotated tag: `git tag -a "vX.Y.Z" -m "vX.Y.Z"`
 4. Push: `git push origin main` and `git push origin "vX.Y.Z"`
 
-**Done when:** `origin` has the release commit and tag `vX.Y.Z`. CI (`.github/workflows/release.yml`) creates the GitHub Release from the tag — do not re-run changelogithub locally unless that workflow fails.
+Push the release commit directly to `main`. The repository ruleset gives the admin a bypass of the required checks for this push ([ADR-0007](../../../docs/adr/0007-route-tests-run-in-vitest-browser-mode.md)).
+
+**Done when:** `origin` has the release commit and tag `vX.Y.Z`. The release workflow (`.github/workflows/release.yml`) runs the release gate again on the release commit, and then creates the GitHub Release from the tag and starts the Mobile Release. If the gate stops, repair the cause and re-run the failed jobs, or make a new patch version. Do not move the tag. Do not run changelogithub locally unless that workflow fails.

@@ -40,6 +40,7 @@
     "check:precache": "bun scripts/pwa/check-precache.ts",
     "check:head": "bun scripts/head/check-head.ts apps/spa/index.html",
     "check:head:build": "bun scripts/head/check-head.ts apps/spa/dist/index.html apps/spa/dist/404.html",
+    "check:release": "node scripts/release/release-gate.ts",
     "check:all": "bun run check:boundaries && fallow --quiet",
     "check:viz": "fallow viz --out .fallow/map.html",
     "check:fix": "fallow fix --yes --no-create-config",

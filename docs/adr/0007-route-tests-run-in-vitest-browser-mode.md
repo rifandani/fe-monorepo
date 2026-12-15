@@ -17,12 +17,29 @@ The old Playwright suite needed a dev or preview server, an env file and the rea
 - **The Locale is not fixed.** Text assertions match both languages (for example `/login|masuk/iu`).
 - **On a failure,** Vitest saves a screenshot and a Playwright trace in `apps/spa/e2e/.artifacts/`, and CI uploads the folder.
 
-## Route Tests do not run on pull requests
+## Route Tests run on each pull request
 
-`e2e.yml` runs on `workflow_dispatch` and on push to `main`. It gates nothing. Reasons: a browser job adds minutes to each pull request, a manual run of `ci.yml` would start all the other jobs too, and the run on `main` still gives a signal for the merged state. The suite is now hermetic, so this decision is easier to reverse. That is a separate decision.
+A browser job on each pull request costs little: an `e2e` run takes 55 to 85 seconds, and it runs in parallel with `ci` (48 to 74 seconds).
+
+- **`e2e.yml` stays a separate workflow.** A manual run of it does not start the `ci.yml` jobs. It runs on each pull request to `main`, on each push to `main`, and on `workflow_dispatch` on any branch.
+- **No path filter.** GitHub keeps a required check in the pending state when a path filter skips its workflow.
+- **Concurrency.** A new push cancels the old run of the same pull request only. Each push to `main` and each manual run has its own group (the run id), so no run on `main` is cancelled, because the release gate ([ADR-0014](./0014-mobile-releases-start-from-release-tags.md)) needs a result for the release commit.
+- **No secret.** A pull request from a fork gets the same run.
+- **The failure artifacts are the browser proof** for a coding agent that cannot start a browser locally. Download them from the run (`gh run download <run-id> -n spa-route-test-artifacts`).
+
+### Required checks
+
+A repository ruleset makes the checks required. A coding agent must not change this setting. The maintainer, or the owner of a fork, does it in **Settings → Rules → Rulesets → New branch ruleset**:
+
+1. Target the default branch (`main`).
+2. Turn on **Require status checks to pass**, and add these checks: `spa-route-tests` (`e2e`); `zizmor`, `sherif`, `Secret detection`, `fallow`, `lint`, `typerange`, `unit`, `spec`, `dev-spa-build` (`ci`); `Dependency scanning (SCA)`, `SAST (CodeQL)`, `Mobile SAST (rnsec)` (`security`).
+3. In **Bypass list**, add the repository admin role. The `/release` skill pushes the release commit directly to `main`, and a required check rejects such a push. The release gate still checks that commit.
+
+Make the checks required only after `spa-route-tests` passed 10 times in sequence on one commit with no retry (`gh workflow run e2e.yml --ref main`).
 
 ## Considered Options
 
+- **Route Tests only on push to `main` and on demand** (the earlier decision) — dropped. A broken route went to `main` before a check saw it: `e2e` failed on `main` in 7 sequential runs in December 2026, and v1.3.0 was released in that time (issue #258).
 - **The Playwright test runner, also with `page.route` mocks** — rejected. It needs a server process, and it controls the app only from outside, so a test cannot set the Session through Persistence or reset app state. `page.route` is also a second mock style next to MSW.
 - **React Testing Library in jsdom or happy-dom** — rejected. A DOM shim has no layout, so visibility assertions cannot be true ([ADR-0001](./0001-unit-tests-are-pure-module-logic.md)).
 
