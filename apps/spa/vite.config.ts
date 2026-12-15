@@ -74,6 +74,7 @@ export default defineConfig(({ mode }) => {
         filename: "sw.ts",
         registerType: "prompt",
         injectRegister: false,
+        includeManifestIcons: false,
         pwaAssets: {
           config: true,
           disabled: false,
