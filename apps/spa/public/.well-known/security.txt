@@ -1,5 +1,4 @@
 # RFC 9116. A fork must replace Contact and Policy with its own repository.
 Contact: https://github.com/rifandani/fe-monorepo/security/advisories/new
 Expires: 2027-11-15T00:00:00Z
-Preferred-Languages: en, id
 Policy: https://github.com/rifandani/fe-monorepo/blob/main/.github/SECURITY.md
