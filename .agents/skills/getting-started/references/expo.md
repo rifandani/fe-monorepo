@@ -22,6 +22,10 @@ Invoke the `app-marketing-context` skill after the app identity is set. It write
 - **Goals:** Success metrics of the root `product.md`.
 - **Markets:** the languages in repo root `packages/core/src/i18n/locales/`.
 
+## App links (optional)
+
+Offer this when the user keeps both apps and has a production domain and store accounts. Then read [App links](app-links.md). Otherwise mark it as deferred.
+
 ## Storage, text, and assets
 
 - `src/lib/layers/mmkv.ts` and `mmkv.unit.test.ts`: replace the template `encryptionKey` value with the selected project-specific storage value. For an app already in use, account for existing encrypted data before changing it.

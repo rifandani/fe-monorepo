@@ -38,6 +38,18 @@ describe("login route", () => {
       .toBeVisible();
   });
 
+  test("a password manager can identify the username and password fields", async () => {
+    await renderRoute("/login");
+    const { usernameInput, passwordInput } = loginForm();
+
+    await expect
+      .element(usernameInput)
+      .toHaveAttribute("autocomplete", "username");
+    await expect
+      .element(passwordInput)
+      .toHaveAttribute("autocomplete", "current-password");
+  });
+
   test("valid credentials sign the person in and open the Home page", async () => {
     await renderRoute("/login");
 
