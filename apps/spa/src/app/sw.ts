@@ -76,7 +76,9 @@ cleanupOutdatedCaches();
 registerRoute(
   new NavigationRoute(
     createHandlerBoundToURL("index.html"),
-    import.meta.env.DEV ? { allowlist: [/^\/$/u] } : {}
+    import.meta.env.DEV
+      ? { allowlist: [/^\/$/u] }
+      : { denylist: [/^\/\.well-known\//u] }
   )
 );
 

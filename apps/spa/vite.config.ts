@@ -11,6 +11,7 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { visualizer } from "rollup-plugin-visualizer";
 import type { Plugin, PluginOption } from "vite";
 import { defineConfig, loadEnv } from "vite";
+import devtoolsJson from "vite-plugin-devtools-json";
 import { VitePWA } from "vite-plugin-pwa";
 
 const serveDevServiceWorker = (): Plugin => ({
@@ -50,6 +51,7 @@ export default defineConfig(({ mode }) => {
     envPrefix: ["VITE_", "PORTLESS_"],
     plugins: [
       tanstackDevtools(),
+      devtoolsJson(),
       tailwindcss(),
       tanstackRouter({
         autoCodeSplitting: true,

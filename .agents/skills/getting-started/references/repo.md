@@ -16,7 +16,7 @@ If the user changes `@workspace`, find every consumer. Include `.changeset/confi
 - Change the root README title. Replace the DeepWiki badge and Mintlify destination with the user's sites, or remove those links if replacements do not exist.
 - Update the Issue tracker repo in existing `AGENTS.md` or `CLAUDE.md` and any explicit repo target in `docs/agents/issue-tracker.md`. Use the files that exist.
 - Change the issues links in `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`.
-- Change the report contact in `.github/SECURITY.md` and `.github/CODE_OF_CONDUCT.md`.
+- Change the report contact in `.github/SECURITY.md` and `.github/CODE_OF_CONDUCT.md`. If the contact is GitHub private vulnerability reporting, enable it on the target repo: `gh api -X PUT repos/<owner>/<repo>/private-vulnerability-reporting`. It is off by default.
 - Change `.gitleaks.toml` `title`.
 - Remove the template author's home-directory `Read(...)` permissions in `.claude/settings.json`, or replace them with user-supplied paths that are needed. Preserve other permissions.
 

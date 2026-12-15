@@ -6,7 +6,9 @@ Currently, only the latest on `main` is supported with security updates.
 
 ## Reporting a Vulnerability
 
-Report via a private channel to the Application lead when possible. If that is unavailable, open a GitHub issue labeled `security` and avoid including exploit details in public text.
+Report through [GitHub private vulnerability reporting](https://github.com/rifandani/fe-monorepo/security/advisories/new). If that is unavailable, open a GitHub issue labeled `security` and avoid including exploit details in public text.
+
+The deployed SPA gives the same contact in `/.well-known/security.txt` (source: `apps/spa/public/.well-known/security.txt`).
 
 ## Secure development process
 

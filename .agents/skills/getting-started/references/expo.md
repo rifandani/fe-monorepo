@@ -22,6 +22,18 @@ Invoke the `app-marketing-context` skill after the app identity is set. It write
 - **Goals:** Success metrics of the root `product.md`.
 - **Markets:** the languages in repo root `packages/core/src/i18n/locales/`.
 
+## App links (optional)
+
+Offer this only when the user keeps both apps and has a production domain and store accounts. Otherwise mark it as deferred. The template has no association files, because they need real IDs. The result: an `https://` link opens the app, and on iOS the website and the app share saved passwords.
+
+- Collect the Apple Team ID and the Android SHA-256 fingerprints: the EAS key from `eas credentials -p android`, and the Google Play App Signing key from Play Console.
+- `apps/spa/public/.well-known/apple-app-site-association`: JSON with no file extension. Put `<TEAM_ID>.<BUNDLE_IDENTIFIER>` in `applinks.details[].appIDs` and in `webcredentials.apps`. List only the paths that exist in both apps.
+- `apps/spa/public/.well-known/assetlinks.json`: the package name and the fingerprints, with the relation `delegate_permission/common.handle_all_urls`.
+- `apps/spa/vercel.json`: set `Content-Type: application/json` for `/.well-known/apple-app-site-association`.
+- `app.config.ts`: add `ios.associatedDomains` (`applinks:<domain>` and `webcredentials:<domain>`) and `android.intentFilters` with `autoVerify: true`. Use only the bundle IDs that the two files list.
+
+Follow the Expo guides for [iOS](https://docs.expo.dev/linking/ios-universal-links/) and [Android](https://docs.expo.dev/linking/android-app-links/). Deploy the SPA first, then check that each URL returns 200 with `application/json` and no redirect, then build the native app. Apple reads the file through its CDN, so a change can take 24 hours to reach it, and an installed app checks again approximately once each week.
+
 ## Storage, text, and assets
 
 - `src/lib/layers/mmkv.ts` and `mmkv.unit.test.ts`: replace the template `encryptionKey` value with the selected project-specific storage value. For an app already in use, account for existing encrypted data before changing it.

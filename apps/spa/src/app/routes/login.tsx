@@ -32,6 +32,7 @@ const LoginForm = () => {
             id="username"
             label={t("username")}
             placeholder={t("usernamePlaceholder")}
+            autoComplete="username"
           />
         )}
       </form.Field>
@@ -44,6 +45,7 @@ const LoginForm = () => {
             id="password"
             label={t("password")}
             placeholder={t("passwordPlaceholder")}
+            autoComplete="current-password"
             type="password"
           />
         )}

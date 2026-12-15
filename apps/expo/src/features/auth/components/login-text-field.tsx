@@ -37,11 +37,13 @@ export const LoginTextField = ({
   field,
   label,
   placeholder,
+  autoComplete,
   secureTextEntry = false,
 }: {
   field: LoginFieldApi;
   label: string;
   placeholder: string;
+  autoComplete: "current-password" | "username";
   secureTextEntry?: boolean;
 }) => {
   const { colors } = useAppTheme();
@@ -56,6 +58,7 @@ export const LoginTextField = ({
         placeholder={placeholder}
         placeholderTextColor={colors.mutedText}
         secureTextEntry={secureTextEntry}
+        autoComplete={autoComplete}
         autoCapitalize="none"
         autoCorrect={false}
         onBlur={field.handleBlur}

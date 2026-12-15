@@ -24,6 +24,7 @@ export const LoginTextField = ({
   id,
   label,
   placeholder,
+  autoComplete,
   type = "text",
   className,
 }: {
@@ -31,6 +32,7 @@ export const LoginTextField = ({
   id: string;
   label: string;
   placeholder: string;
+  autoComplete: "current-password" | "username";
   type?: "password" | "text";
   className: string;
 }) => (
@@ -38,6 +40,7 @@ export const LoginTextField = ({
     className={className}
     validationBehavior="aria"
     type={type}
+    autoComplete={autoComplete}
     isRequired
     value={field.state.value}
     onChange={field.handleChange}
