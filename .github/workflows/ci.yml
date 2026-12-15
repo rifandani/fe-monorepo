@@ -129,6 +129,9 @@ jobs:
       - name: Check doc links, ADR references and skill layout
         run: bun run check:docs
 
+      - name: Check the order and validity of the SPA head
+        run: bun run check:head
+
   typerange:
     runs-on: ubuntu-latest
     steps:
@@ -254,3 +257,6 @@ jobs:
 
       - name: Check the service worker precache list
         run: bun run check:precache
+
+      - name: Check the order and validity of the built SPA head
+        run: bun run check:head:build

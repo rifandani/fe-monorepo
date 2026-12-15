@@ -8,5 +8,10 @@
     "types": ["node"],
     "skipLibCheck": true
   },
-  "include": ["vite.config.*", "vitest.e2e.config.*", "pwa-assets.config.*"]
+  "include": [
+    "vite.config.*",
+    "vitest.e2e.config.*",
+    "pwa-assets.config.*",
+    "../../scripts/head/head-core.ts"
+  ]
 }

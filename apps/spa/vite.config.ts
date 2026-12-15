@@ -14,6 +14,8 @@ import { defineConfig, loadEnv } from "vite";
 import devtoolsJson from "vite-plugin-devtools-json";
 import { VitePWA } from "vite-plugin-pwa";
 
+import { sortHead } from "../../scripts/head/head-core";
+
 const serveDevServiceWorker = (): Plugin => ({
   configureServer(server) {
     server.middlewares.use((req, _res, next) => {
@@ -38,6 +40,16 @@ const copyIndexHtmlToNotFoundPage = (): Plugin => ({
       path.join(outDir, "index.html"),
       path.join(outDir, "404.html")
     );
+  },
+});
+
+const sortHeadTags = (): Plugin => ({
+  apply: "build",
+  enforce: "post",
+  name: "sort-head-tags",
+  transformIndexHtml: {
+    handler: sortHead,
+    order: "post",
   },
 });
 
@@ -79,6 +91,8 @@ export default defineConfig(({ mode }) => {
           config: true,
           disabled: false,
           htmlPreset: "2023",
+          includeHtmlHeadLinks: false,
+          injectThemeColor: false,
           overrideManifestIcons: true,
         },
         manifest: {
@@ -200,6 +214,7 @@ export default defineConfig(({ mode }) => {
           type: "module",
         },
       }),
+      sortHeadTags(),
     ],
     resolve: {
       alias: {
