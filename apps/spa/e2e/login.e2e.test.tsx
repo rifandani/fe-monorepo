@@ -1,11 +1,11 @@
 import { onlineManager } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
-import { describe, expect, test } from "vitest";
+import { describe, expect, onTestFinished, test } from "vitest";
 import { page } from "vitest/browser";
 
 import { persistence } from "@/lib/layers/persistence";
 
-import { loginForm } from "./support/login-form";
+import { loginForm, submittingText } from "./support/login-form";
 import { api, emily, emilySession, worker } from "./support/network";
 import { currentPath, renderRoute } from "./support/render-route";
 
@@ -14,6 +14,31 @@ const invalidPassword = "0lelp";
 
 const wrongUsername = "1emilys";
 const wrongPassword = "1emilyspass";
+
+const holdLogin = () => {
+  const { promise, resolve } = Promise.withResolvers<null>();
+  let requests = 0;
+
+  worker.use(
+    http.post(api("auth/login"), async () => {
+      requests += 1;
+      await promise;
+
+      return HttpResponse.json(emilySession);
+    })
+  );
+
+  const answer = () => {
+    resolve(null);
+  };
+
+  onTestFinished(answer);
+
+  return {
+    answer,
+    requestCount: () => requests,
+  };
+};
 
 describe("login route", () => {
   test("a signed-in person goes back to the Home page", async () => {
@@ -79,6 +104,39 @@ describe("login route", () => {
     await expect.element(usernameInput).not.toBeInTheDocument();
     await expect.element(passwordInput).not.toBeInTheDocument();
     await expect.element(submitButton).not.toBeInTheDocument();
+  });
+
+  test("two clicks during a slow login send one login request", async () => {
+    const login = holdLogin();
+    await renderRoute("/login");
+    const { usernameInput, passwordInput, submitButton } = loginForm();
+
+    await usernameInput.fill(emily.username);
+    await passwordInput.fill(emily.password);
+    await submitButton.click();
+    await expect.poll(login.requestCount).toBe(1);
+    await submitButton.click({ force: true });
+    login.answer();
+
+    await expect.poll(currentPath).toBe("/");
+    expect(login.requestCount()).toBe(1);
+  });
+
+  test("the submit button is disabled and shows the loading text until the server answers", async () => {
+    const login = holdLogin();
+    await renderRoute("/login");
+    const { usernameInput, passwordInput, submitButton } = loginForm();
+
+    await usernameInput.fill(emily.username);
+    await passwordInput.fill(emily.password);
+    await submitButton.click();
+
+    await expect.element(submitButton).toMatchTextContent(submittingText);
+    await expect.element(submitButton).toBeDisabled();
+
+    login.answer();
+
+    await expect.poll(currentPath).toBe("/");
   });
 
   test("invalid and wrong credentials keep the person on the Login page", async () => {

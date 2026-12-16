@@ -7,14 +7,15 @@ import { HttpClientRequest } from "effect/http";
 import { http, HttpResponse } from "msw";
 import { toast } from "sonner";
 import { describe, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { createMachine } from "xstate";
 import type { EventFrom, SnapshotFrom } from "xstate";
 
 import { persistence } from "@/lib/layers/persistence";
 import { appRuntime } from "@/lib/layers/runtime";
+import { queryClient } from "@/providers/query/client";
 
-import { loginForm } from "./support/login-form";
+import { loginForm, submittingText } from "./support/login-form";
 import { api, emily, emilySession, worker } from "./support/network";
 import {
   currentPath,
@@ -22,6 +23,8 @@ import {
   renderRoute,
 } from "./support/render-route";
 import { resetApp } from "./support/reset-app";
+
+type LoginResult = "accepted" | "refused";
 
 type RefreshResult = "tokens" | "refused" | "failed";
 
@@ -31,13 +34,24 @@ const sessionUiModel = createMachine({
   states: {
     signedOut: {
       initial: "form",
-      on: {
-        LOGIN_VALID: { target: "#sessionUi.signedIn" },
-        LOGIN_WRONG: { target: ".wrongCredentials" },
-      },
       states: {
-        form: {},
-        wrongCredentials: {},
+        form: {
+          on: {
+            SUBMIT_LOGIN: { target: "submitting" },
+          },
+        },
+        submitting: {
+          on: {
+            SUBMIT_AGAIN: { target: "submitting" },
+            LOGIN_SUCCEEDS: { target: "#sessionUi.signedIn" },
+            LOGIN_REFUSED: { target: "wrongCredentials" },
+          },
+        },
+        wrongCredentials: {
+          on: {
+            SUBMIT_LOGIN: { target: "submitting" },
+          },
+        },
       },
     },
     signedIn: {
@@ -83,30 +97,46 @@ const rejectedRequest = Effect.gen(function* () {
   yield* client.execute(HttpClientRequest.get(protectedPath));
 }).pipe(Effect.ignore);
 
+const refusedLogin = () =>
+  HttpResponse.json({ message: "Invalid credentials" }, { status: 400 });
+
 const refusedRefresh = () =>
   HttpResponse.json({ message: "refused" }, { status: 401 });
 
 const failedRefresh = () =>
   HttpResponse.json({ message: "failed" }, { status: 500 });
 
-const logInWith = async (password: string) => {
-  const { usernameInput, passwordInput, submitButton, mutationError } =
-    loginForm();
-
+const dismissToasts = async () => {
   toast.dismiss();
-  await expect.element(mutationError).not.toBeInTheDocument();
+  await expect.element(loginForm().mutationError).not.toBeInTheDocument();
+};
+
+const submitLogin = async () => {
+  const { usernameInput, passwordInput, submitButton } = loginForm();
+
+  await dismissToasts();
   await usernameInput.fill(emily.username);
-  await passwordInput.fill(password);
+  await passwordInput.fill(emily.password);
   await submitButton.click();
 };
 
 const createSession = async () => {
   const rejectedTokens = new Set<string>();
+  const waitingLogins: ((result: LoginResult) => void)[] = [];
   const waitingRefreshes: ((result: RefreshResult) => void)[] = [];
   let refreshes = 0;
   let issuedAccessToken = emilySession.accessToken;
 
   worker.use(
+    http.post(api("auth/login"), async () => {
+      const { promise, resolve } = Promise.withResolvers<LoginResult>();
+      waitingLogins.push(resolve);
+      const result = await promise;
+
+      return result === "accepted"
+        ? HttpResponse.json(emilySession)
+        : refusedLogin();
+    }),
     http.get(api(protectedPath), ({ request }) => {
       const token = request.headers
         .get("Authorization")
@@ -139,21 +169,41 @@ const createSession = async () => {
     })
   );
 
-  const respond = async (result: RefreshResult) => {
+  const respondToRefresh = async (result: RefreshResult) => {
     await expect.poll(() => waitingRefreshes.length).toBeGreaterThan(0);
     waitingRefreshes.shift()?.(result);
   };
 
+  const expectOneWaitingLogin = async () => {
+    await expect.poll(() => waitingLogins.length).toBe(1);
+  };
+
+  const respondToLogin = async (result: LoginResult) => {
+    await expectOneWaitingLogin();
+    waitingLogins.shift()?.(result);
+  };
+
   const send = async (event: ModelEvent) => {
     switch (event.type) {
-      case "LOGIN_VALID": {
-        issuedAccessToken = emilySession.accessToken;
-        await logInWith(emily.password);
+      case "SUBMIT_LOGIN": {
+        await submitLogin();
+        await expectOneWaitingLogin();
         break;
       }
 
-      case "LOGIN_WRONG": {
-        await logInWith(`${emily.password}-wrong`);
+      case "SUBMIT_AGAIN": {
+        await userEvent.type(loginForm().passwordInput, "{Enter}");
+        break;
+      }
+
+      case "LOGIN_SUCCEEDS": {
+        issuedAccessToken = emilySession.accessToken;
+        await respondToLogin("accepted");
+        break;
+      }
+
+      case "LOGIN_REFUSED": {
+        await respondToLogin("refused");
         break;
       }
 
@@ -175,17 +225,17 @@ const createSession = async () => {
       }
 
       case "REFRESH_SUCCEEDS": {
-        await respond("tokens");
+        await respondToRefresh("tokens");
         break;
       }
 
       case "REFRESH_FAILS": {
-        await respond("failed");
+        await respondToRefresh("failed");
         break;
       }
 
       case "REFRESH_REFUSED": {
-        await respond("refused");
+        await respondToRefresh("refused");
         break;
       }
 
@@ -196,6 +246,10 @@ const createSession = async () => {
   };
 
   const dispose = async () => {
+    for (const answer of waitingLogins.splice(0)) {
+      answer("refused");
+    }
+
     for (const release of waitingRefreshes.splice(0)) {
       release("failed");
     }
@@ -203,6 +257,8 @@ const createSession = async () => {
     await expect
       .poll(() => persistence.registry.get(sessionActivityAtom))
       .toBe("idle");
+    await expect.poll(() => queryClient.isMutating()).toBe(0);
+    await dismissToasts();
     await resetApp();
   };
 
@@ -248,6 +304,15 @@ describe("session through the UI", () => {
           await expect
             .element(loginForm().mutationError)
             .not.toBeInTheDocument();
+        },
+        "signedOut.submitting": async () => {
+          const { submitButton, mutationError } = loginForm();
+
+          await expectSignedOut();
+          expect(queryClient.isMutating()).toBe(1);
+          await expect.element(submitButton).toBeDisabled();
+          await expect.element(submitButton).toMatchTextContent(submittingText);
+          await expect.element(mutationError).not.toBeInTheDocument();
         },
         "signedOut.wrongCredentials": async () => {
           await expectSignedOut();

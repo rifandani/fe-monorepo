@@ -14,8 +14,8 @@ export const useLoginForm = () => {
       password: "",
       username: "",
     },
-    onSubmit: ({ value }) => {
-      loginMutation.mutate(value);
+    onSubmit: async ({ value }) => {
+      await Promise.allSettled([loginMutation.mutateAsync(value)]);
     },
     validators: {
       onChange: loginValidator,
