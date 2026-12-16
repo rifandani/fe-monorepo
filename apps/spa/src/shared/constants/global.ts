@@ -16,3 +16,5 @@ const TRACER_ROUTER = "router";
 export const TRACER_ROUTER_ON_ERROR = `${TRACER_ROUTER}.onError`;
 const TRACER_MUTATION = "mutation";
 export const TRACER_MUTATION_ON_ERROR = `${TRACER_MUTATION}.onError`;
+const TRACER_SERVICE_WORKER = "serviceWorker";
+export const TRACER_SERVICE_WORKER_ON_REGISTER_ERROR = `${TRACER_SERVICE_WORKER}.onRegisterError`;

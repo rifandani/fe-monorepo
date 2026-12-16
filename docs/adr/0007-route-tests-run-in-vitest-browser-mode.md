@@ -1,6 +1,6 @@
 # Route Tests run in Vitest browser mode
 
-The spa end-to-end suite runs in Vitest browser mode with the Playwright provider. Each **Route Test** (see [`apps/spa/GLOSSARY.md`](../../apps/spa/GLOSSARY.md)) mounts the whole app (`<Entry />`, the production `router`, the real browser history) at one URL in a real headless Chromium. Every route, guard, provider and translation is real. Only the network is fake, with `msw/browser`.
+The spa end-to-end suite runs in Vitest browser mode with the Playwright provider. Each **Route Test** (see [`apps/spa/GLOSSARY.md`](../../apps/spa/GLOSSARY.md)) mounts the whole app (`<Entry />`, the production `router`, the real browser history) at one URL in a real headless Chromium. Every route, guard, provider and translation is real. Only the network is fake, with `msw/browser`. One exception: `service-worker.e2e.test.tsx` replaces `virtual:pwa-register/react`, because `vite-plugin-pwa` gives a stub that never registers when no dev service worker runs.
 
 The old Playwright suite needed a dev or preview server, an env file and the real third-party API. A failure could come from the network, the server or the test. The new suite needs no server process, no env file, no secret and no external host.
 

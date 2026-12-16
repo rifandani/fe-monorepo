@@ -19,6 +19,8 @@ A bug and a refusal from the server got the same toast. The toast showed the tex
 - **The server message goes before the translation.** The server knows why it refused, and the client does not. Only a non-empty message in an Error Envelope is shown. A plain-text or HTML body is never shown.
 - **A Defect shows a generic message.** The text of the cause never goes to the UI. It is for developers, it is in English only, and it can contain internal detail.
 - **A Defect goes to telemetry. An Expected Failure does not.** Each app gives a `FailurePresenter` (a toast and a defect reporter). The app owns its telemetry adapter, because core has no tracer ([ADR-0006](./0006-core-owns-the-effect-seams.md)).
+- **Each app reports a Defect through one function,** `reportDefect(name, cause, details?)` (`@/utils/report-defect`). `details` holds extra attributes, for example the component stack. It classifies the cause with `toFailure` and drops an Expected Failure, so no call site can send one. It also owns the fiber, so a call site needs no lint suppression. Do not call `recordException` in other app code.
+- **The Expo error boundary shows the same text as a toast** (`failureMessage`), never the name or the message of the error.
 - **A mutation presents its failure one time,** in the `onError` that `withRetrySafety` adds. Inline error text only renders the message, and does not report.
 
 ## Author errors

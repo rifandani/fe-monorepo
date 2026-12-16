@@ -8,3 +8,5 @@ export {
 
 const TRACER_MUTATION = "mutation";
 export const TRACER_MUTATION_ON_ERROR = `${TRACER_MUTATION}.onError`;
+const TRACER_ERROR_BOUNDARY = "errorBoundary";
+export const TRACER_ERROR_BOUNDARY_ON_ERROR = `${TRACER_ERROR_BOUNDARY}.onError`;

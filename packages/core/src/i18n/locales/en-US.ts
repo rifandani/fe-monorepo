@@ -13,6 +13,7 @@ export default {
     "Could not connect to the server. Check your connection and try again.",
   errorUnknownOutcome:
     "The server did not answer in time. The action possibly completed. Check the result before you try again.",
+  tryAgain: "Try again",
   theme: "Theme",
   system: "System",
   light: "Light",

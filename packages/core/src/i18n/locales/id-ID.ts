@@ -13,6 +13,7 @@ export default {
     "Tidak dapat terhubung ke server. Periksa koneksi Anda dan coba lagi.",
   errorUnknownOutcome:
     "Server tidak merespons tepat waktu. Tindakan mungkin sudah selesai. Periksa hasilnya sebelum mencoba lagi.",
+  tryAgain: "Coba lagi",
   theme: "Tema",
   system: "Sistem",
   light: "Terang",
