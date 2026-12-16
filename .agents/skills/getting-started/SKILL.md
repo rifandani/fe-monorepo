@@ -75,6 +75,8 @@ Verify with `gh secret list --env <env>` and `gh variable list`. Keep workflow p
 
 Ask where production telemetry goes: a self-hosted Maple host, another OTLP backend, or none for now. For a host, put its endpoint and ingest-key header in `apps/spa/.env.prod` before the upload above, and in the EAS `production` environment for Expo. `docs/observability.md` gives the variable names and the rule that the access token stays out of client env values.
 
+The pull request checks block a merge only after the user makes them required in a repository ruleset. Do not change the ruleset yourself. Give the user the steps and check names in the "Required checks" section of `docs/adr/0007-route-tests-run-in-vitest-browser-mode.md`, and list the step as pending.
+
 `.github/settings.yml` holds the triage labels. Keep them unless the user chooses a different mapping.
 
 Prepare local configuration first. Use existing authorization for GitHub or EAS changes. If it does not cover the action, show the target repo or account and the prepared change before requesting approval. Use secure secret input or local file transfer; keep secret values out of chat and tracked files. If access is unavailable or setup is deferred, give the exact remaining action and mark it pending.

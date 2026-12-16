@@ -3,27 +3,33 @@ name: E2E
 # The spa Route Tests (Vitest browser mode), deliberately outside ci.yml.
 # Rationale: docs/adr/0007-route-tests-run-in-vitest-browser-mode.md.
 #
-# Two reasons for the separate file:
-#   1. Same trap mutation.yml documents in reverse — a `workflow_dispatch` on
-#      ci.yml would also fire sherif, gitleaks, fallow, lint, unit and
-#      both builds on every manual e2e run.
-#   2. Route Tests do not run on pull requests. See ADR-0007.
+# Why a separate file: a `workflow_dispatch` on ci.yml would also fire
+# sherif, gitleaks, fallow, lint, unit and both builds on every manual e2e run
+# (the same trap that mutation.yml documents in reverse).
 #
-# Triggers: manual on any branch (`gh workflow run e2e.yml --ref <branch>`), and
-# automatic on push to main so the merged state still gets a signal.
+# Triggers:
+#   - each pull request to main. No path filter: GitHub keeps a required check
+#     pending when a path filter skips its workflow.
+#   - each push to main, so the release gate (scripts/release) finds a result
+#     for the release commit.
+#   - manual on any branch (`gh workflow run e2e.yml --ref <branch>`), to repeat
+#     a run when you look for a flake.
 #
-# This gates nothing. `main` has no branch protection and no required status
-# checks, so a red run here is information, not a block.
+# The `spa-route-tests` job is a merge gate when the repository ruleset makes it
+# a required check (docs/adr/0007).
 #
 # The suite is hermetic: it pins every env value in vitest.e2e.config.ts and
 # fakes the API with MSW. So there is no env file, no secret, no build and no
-# preview server here.
+# preview server here, and a pull request from a fork gets the same run.
 
 on:
-  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,29 +37,34 @@ permissions:
 env:
   FORCE_COLOR: "1"
 
-# A superseded e2e run only reports on code that has already been replaced.
-# ci.yml deliberately has no equivalent block; this is scoped to e2e only.
+# A new push cancels the old run of the same pull request only. Each push to
+# main and each manual run gets its own group (the run id): GitHub cancels a
+# pending run when another run joins its group, and a cancelled run on main
+# would stop the release gate for that commit.
 concurrency:
-  group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('e2e-pr-{0}', github.event.pull_request.number) || format('e2e-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   spa-route-tests:
+    name: spa-route-tests
     timeout-minutes: 30
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
 
       - name: Install bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
 
@@ -69,7 +80,7 @@ jobs:
           echo "version=$(node -p "require('./apps/spa/node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Restore playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
@@ -83,9 +94,10 @@ jobs:
         run: bun spa test:e2e
 
       # Failure screenshots and traces (open a trace with
-      # `npx playwright show-trace <file>`).
+      # `npx playwright show-trace <file>`). A coding agent that cannot start a
+      # browser locally gets its browser proof from this download.
       - name: Save failure artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: spa-route-test-artifacts

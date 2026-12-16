@@ -990,6 +990,26 @@ const refreshAnsweredInTabA = pathThrough([
   }),
 ]);
 
+const rejectedInTabA = ({ context }: TabsSnapshot): TabsEvent => ({
+  type: "REQUEST_REJECTED",
+  tab: "a",
+  token: context.views.a?.accessToken ?? "",
+});
+
+const refreshAfterSignOutInTabB = pathThrough([
+  () => ({ type: "SIGN_OUT", tab: "b" }),
+  rejectedInTabA,
+]);
+
+const refreshAfterLoginInTabB = pathThrough([
+  (snapshot) => ({
+    type: "LOGIN",
+    tab: "b",
+    session: { ...ada, accessToken: issuedToken(snapshot) },
+  }),
+  rejectedInTabA,
+]);
+
 const phasesAtToken1 = (a: SpecPhase, b: SpecPhase): SpecObservation => ({
   state: { store: 1, view: { a: 1, b: 1 }, phase: { a, b }, nextToken: 2 },
 });
@@ -1013,7 +1033,12 @@ describe("Session across tabs", () => {
       sut: tabsSut,
       numRuns,
       frontiers: {
-        paths: [pathThrough([]), refreshAnsweredInTabA],
+        paths: [
+          pathThrough([]),
+          refreshAnsweredInTabA,
+          refreshAfterSignOutInTabB,
+          refreshAfterLoginInTabB,
+        ],
         runsPerFrontier: ({ frontier }) =>
           frontier.steps.length === 0 ? numRuns : 1,
       },
