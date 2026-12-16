@@ -21,7 +21,7 @@ const RememberMeCheckbox = () => {
 
 export const LoginForm = () => {
   const { t } = useTranslation();
-  const { form, loginMutation } = useLoginForm();
+  const { form } = useLoginForm();
 
   return (
     <Column spacing={12} style={{ width: "100%" }}>
@@ -56,8 +56,8 @@ export const LoginForm = () => {
         {([canSubmit, isSubmitting]) => (
           <Button
             testID="login-form-submit"
-            label={loginMutation.isPending ? t("loginLoading") : t("login")}
-            disabled={loginMutation.isPending || !canSubmit || isSubmitting}
+            label={t(isSubmitting ? "loginLoading" : "login")}
+            disabled={!canSubmit || isSubmitting}
             onPress={() => {
               void form.handleSubmit();
             }}
