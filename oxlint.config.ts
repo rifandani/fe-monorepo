@@ -271,6 +271,13 @@ export default defineConfig({
       },
     },
     {
+      files: ["apps/*/src/**", "packages/*/src/**"],
+      excludeFiles: ["packages/core/src/utils/logger.ts"],
+      rules: {
+        "no-console": "error",
+      },
+    },
+    {
       files: ["apps/*/src/components/ui/**"],
       rules: allRulesOff,
     },

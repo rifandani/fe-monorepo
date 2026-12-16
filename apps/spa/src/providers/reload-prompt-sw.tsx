@@ -1,8 +1,11 @@
+import { logger } from "@workspace/core/utils/logger";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useRegisterSW } from "virtual:pwa-register/react";
 
 import { useTranslation } from "@/providers/i18n/context";
+import { TRACER_SERVICE_WORKER_ON_REGISTER_ERROR } from "@/shared/constants/global";
+import { reportDefect } from "@/utils/report-defect";
 import { isOffline, resolveSwPrompt } from "@/utils/sw";
 
 const UPDATE_CHECK_PERIOD_MS = 60 * 60 * 1000;
@@ -16,7 +19,7 @@ const checkForSwUpdate = async (
   }
 
   try {
-    console.log("🔵 Checking for SW updates...");
+    logger.log("🔵 Checking for SW updates...");
 
     // fallow-ignore-next-line security-sink -- swUrl comes from vite-plugin-pwa's onRegisteredSW; SW scripts are same-origin by spec
     const resp = await fetch(swUrl, {
@@ -28,11 +31,11 @@ const checkForSwUpdate = async (
     });
 
     if (resp.status === 200) {
-      console.log("🔵 Updating SW...");
+      logger.log("🔵 Updating SW...");
       await r.update();
     }
   } catch (error) {
-    console.warn("SW update check failed:", error);
+    logger.warn("SW update check failed", error);
   }
 };
 
@@ -45,7 +48,7 @@ const startPeriodicSync = (
   swUrl: string,
   r: ServiceWorkerRegistration
 ): (() => void) => {
-  console.log("✅ SW activated", r);
+  logger.log("✅ SW activated", r);
 
   const intervalId = setInterval(() => {
     void checkForSwUpdate(swUrl, r);
@@ -84,7 +87,7 @@ const onSwActivated = (
 };
 
 const onRegisterError = (cause: unknown) => {
-  console.error("🛑 Service Worker registration error", cause);
+  reportDefect(TRACER_SERVICE_WORKER_ON_REGISTER_ERROR, cause);
 };
 
 export const ReloadPromptSw = () => {

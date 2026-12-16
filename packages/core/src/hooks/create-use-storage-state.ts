@@ -1,5 +1,6 @@
 import { useMemoizedFn } from "@workspace/core/hooks/use-memoized-fn";
 import { useUpdateEffect } from "@workspace/core/hooks/use-update-effect";
+import { logger } from "@workspace/core/utils/logger";
 import { isFunction } from "radashi";
 import { useState } from "react";
 
@@ -16,7 +17,7 @@ const toError = (cause: unknown) =>
   cause instanceof Error ? cause : new Error(String(cause));
 
 const logError = (error: Error) => {
-  console.error(error);
+  logger.error("Storage state failed", error);
 };
 
 const serialize = <T>(value: T, options: Options<T>) => {
@@ -88,7 +89,7 @@ export const createUseStorageState = (
         try {
           storage?.setItem(key, serialize(currentState, options));
         } catch (error) {
-          console.error(error);
+          logError(toError(error));
         }
       }
     };
