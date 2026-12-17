@@ -3,6 +3,7 @@ name: app-icon-optimization
 description: When the user wants to design, test, or improve their app icon to increase tap-through rate and conversions in App Store search and browse. Use when the user mentions "app icon", "icon design", "icon A/B test", "icon variants", "tap-through rate", "icon conversion", "icon refresh", or wants to know what makes a good app icon. For screenshot optimization, see screenshot-optimization. For full listing A/B tests, see ab-test-store-listing.
 metadata:
   version: 1.0.0
+disable-model-invocation: true
 ---
 
 # App Icon Optimization

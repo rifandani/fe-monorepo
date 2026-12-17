@@ -3,6 +3,7 @@ name: android-aso
 description: When the user wants to optimize their Google Play Store listing — title, short description, full description, keywords, ratings, or Play Store-specific features. Use when the user mentions "Google Play", "Android", "Play Store", "Play Console", "short description", "full description indexed", "Google Play ASO", or wants Google Play-specific keyword, creative, or ratings strategy. For iOS App Store optimization, see aso-audit and metadata-optimization.
 metadata:
   version: 1.0.0
+disable-model-invocation: true
 ---
 
 # Android ASO (Google Play)

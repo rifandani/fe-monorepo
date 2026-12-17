@@ -2,6 +2,7 @@
 name: expo-data-fetching
 description: Implement or debug data fetching in Expo apps. Use for fetch API calls, React Query, SWR, authenticated requests, caching, retries, offline support, loading and error states, or Expo Router data loaders (useLoaderData).
 license: MIT
+disable-model-invocation: true
 ---
 
 # Expo Networking

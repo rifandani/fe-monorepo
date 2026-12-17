@@ -2,6 +2,7 @@
 name: expo-mascot
 description: Create a customizable 2D mascot for an Expo app. Use for a numbered mascot concept sheet, a transparent base image, a Rive rig or idle loop, fitted outfit images, swappable Rive outfit slots, or placing an animated mascot on an Expo screen.
 license: MIT
+disable-model-invocation: true
 ---
 
 # Expo Mascot

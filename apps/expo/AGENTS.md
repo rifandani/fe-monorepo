@@ -11,6 +11,10 @@ Expo changes its APIs in each SDK release. Before you write code that uses an Ex
 - After you add a library with native code, the app needs a new development build (`bunx expo run:ios|android` or `eas build --profile development`). Run the EAS CLI as `bunx eas-cli <command>`.
 - Before you add a dependency, look for an Expo module or a skill that does the job.
 
+## Skills
+
+Start with the Router Skill, `expo-overview`. The other `expo-*` and `eas-*` skills are Manual Skills: read `.agents/skills/<name>/SKILL.md`. The Router Skill does not list `expo-mascot` (a 2D mascot) and `expo-migrate-module` (Expo Modules API 1.0 to 2.0). If a skill and this file do not agree, obey this file.
+
 ## Tools for the running app
 
 `bun expo dev` starts Metro with the Expo MCP server (`EXPO_UNSTABLE_MCP_SERVER=1`) and Rozenite (`WITH_ROZENITE=true`).

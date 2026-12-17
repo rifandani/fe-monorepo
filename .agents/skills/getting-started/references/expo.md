@@ -15,7 +15,7 @@ Ask for the display name, bundle identifier, URL scheme, Expo owner, project slu
 
 ## Marketing context
 
-Invoke the `app-marketing-context` skill after the app identity is set. It writes the root `app-marketing-context.md`, which the ASO and app marketing skills read first. Seed its sections from answers that you already have, and ask the user only for the gaps:
+After the app identity is set, read `.agents/skills/app-marketing-context/SKILL.md` and follow it. It is a Manual Skill, so you cannot invoke it. It writes the root `app-marketing-context.md`, which the ASO and app marketing skills read first. Seed its sections from answers that you already have, and ask the user only for the gaps:
 
 - **App Overview:** the display name, the bundle identifier as the Google Play package name, and the platforms. For an app without a store listing, write "not yet launched" and mark the Apple numeric App ID as pending.
 - **Value Proposition:** Vision, Users, and Core features of the root `product.md`.

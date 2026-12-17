@@ -1,6 +1,6 @@
 import path from "node:path";
 
-interface DocProblem {
+export interface DocProblem {
   readonly file: string;
   readonly line: number;
   readonly message: string;

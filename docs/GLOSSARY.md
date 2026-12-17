@@ -55,3 +55,9 @@ The testing and tooling vocabulary of the whole monorepo. It is not about one ap
 **Candidate Survivor**: A mutant that Stryker reports as `Survived`, and that nobody has reproduced by hand. It is not a finding until a person applies the mutation and sees that its covering tests still pass ([ADR-0003](./adr/0003-mutation-testing-is-advisory.md)). _Avoid_: survivor, missed mutant, coverage gap
 
 **Equivalent Mutant**: A mutation that cannot change the observable behavior, so no test can kill it. Usually it is on a branch that cannot be reached. _Avoid_: false positive, unkillable, noise
+
+### Agent skills
+
+**Manual Skill**: A skill that an agent cannot start by itself. A person calls it, or a **Router Skill** or a doc points to its file. _Avoid_: disabled skill, user-only skill
+
+**Router Skill**: The one automatic skill of a group of skills, and the entry point to its **Manual Skills**. _Avoid_: entry skill, index skill, overview skill

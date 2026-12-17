@@ -3,6 +3,7 @@ name: app-marketing-context
 description: When the user wants to create or update their app marketing context document. Also use when the user mentions "app context", "marketing brief", "app positioning", or when starting any ASO or app marketing project. This is the foundation skill — all other skills check for this context first.
 metadata:
   version: 1.0.0
+disable-model-invocation: true
 ---
 
 # App Marketing Context

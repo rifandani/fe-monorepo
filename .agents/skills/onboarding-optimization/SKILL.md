@@ -3,6 +3,7 @@ name: onboarding-optimization
 description: When the user wants to improve their app's onboarding experience, increase activation rate, reduce Day 1 drop-off, or optimize the first-run flow. Use when the user mentions "onboarding", "first-run", "activation", "tutorial", "day 1 retention", "new user flow", "permission prompts", "sign-up conversion", "onboarding funnel", or "users dropping off early". For overall retention strategy, see retention-optimization. For paywall placement, see monetization-strategy.
 metadata:
   version: 1.0.0
+disable-model-invocation: true
 ---
 
 # Onboarding Optimization
