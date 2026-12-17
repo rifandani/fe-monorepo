@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@statelyai/sdk": "^0.20.1",
-    "mongodb": "^6.21.0",
+    "mongodb": "^7.9.0",
     "xstate": "workspace:*"
   }
 }

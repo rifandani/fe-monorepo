@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@statelyai/sdk": "^0.20.1",
-    "ws": "^8.18.3",
+    "ws": "^8.23.0",
     "xstate": "workspace:*"
   },
   "devDependencies": {
