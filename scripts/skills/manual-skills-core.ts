@@ -25,11 +25,16 @@ const isRouterSkill = (name: string, source: string) =>
 export const isManualSkill = (name: string, source: string) =>
   routerBySource.has(source) && !isRouterSkill(name, source);
 
-export const withManualFrontmatter = (content: string): string => {
+export const withManualFrontmatter = (
+  content: string,
+  name: string
+): string => {
   const fields = frontmatterPattern.exec(content)?.groups?.fields;
 
   if (fields === undefined) {
-    throw new Error("SKILL.md has no frontmatter");
+    throw new Error(
+      `.agents/skills/${name}/SKILL.md has no frontmatter: start the file with a \`---\` block that has a name and a description`
+    );
   }
 
   const manualFields = manualFieldPattern.test(fields)
@@ -56,21 +61,24 @@ export const withManualPolicy = (content: string): string => {
   return `${content}${separator}policy:\n${MANUAL_POLICY}\n`;
 };
 
-const startable = (name: string, file: string) =>
+const startableMessage = (name: string, file: string) =>
   `.agents/skills/${name}/${file} is a Manual Skill but an agent can start it: run \`bun run skills:manual\``;
 
 const checkManual = ({ name, skill, codex }: InstalledSkill) => [
-  ...(withManualFrontmatter(skill) === skill
+  ...(withManualFrontmatter(skill, name) === skill
     ? []
-    : [startable(name, "SKILL.md")]),
+    : [startableMessage(name, "SKILL.md")]),
   ...(withManualPolicy(codex) === codex
     ? []
-    : [startable(name, "agents/openai.yaml")]),
+    : [startableMessage(name, "agents/openai.yaml")]),
 ];
 
 const checkRouter = ({ name, skill, codex }: InstalledSkill) =>
-  withManualFrontmatter(skill) === skill || withManualPolicy(codex) === codex
-    ? [`.agents/skills/${name} is a Router Skill, so it must stay automatic`]
+  withManualFrontmatter(skill, name) === skill ||
+  withManualPolicy(codex) === codex
+    ? [
+        `.agents/skills/${name} is a Router Skill, so it must stay automatic: remove \`disable-model-invocation\` and \`allow_implicit_invocation: false\``,
+      ]
     : [];
 
 export const checkManualSkills = (

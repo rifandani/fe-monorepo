@@ -17,7 +17,12 @@ const files = editedFiles(await text(process.stdin), root).filter((file) =>
 if (files.length > 0) {
   const lint = spawnSync(
     path.join(root, "node_modules/.bin/ultracite"),
-    ["fix", "--disable-nested-config", ...files],
+    [
+      "fix",
+      "--disable-nested-config",
+      "--no-error-on-unmatched-pattern",
+      ...files,
+    ],
     { cwd: root, encoding: "utf-8" }
   );
 

@@ -13,7 +13,7 @@ Expo changes its APIs in each SDK release. Before you write code that uses an Ex
 
 ## Skills
 
-Start with the `expo-overview` skill. The other `expo-*` and `eas-*` skills are Manual Skills: read `.agents/skills/<name>/SKILL.md`. The overview does not list `expo-mascot` (a 2D mascot) and `expo-migrate-module` (Expo Modules API 1.0 to 2.0). If a skill and this file do not agree, obey this file.
+Start with the Router Skill, `expo-overview`. The other `expo-*` and `eas-*` skills are Manual Skills: read `.agents/skills/<name>/SKILL.md`. The Router Skill does not list `expo-mascot` (a 2D mascot) and `expo-migrate-module` (Expo Modules API 1.0 to 2.0). If a skill and this file do not agree, obey this file.
 
 ## Tools for the running app
 

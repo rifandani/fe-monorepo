@@ -37,7 +37,7 @@ describe("checkScriptNames", () => {
         file: "apps/expo/README.md",
         line: 3,
         message:
-          '"bun start:dev": no script "start:dev" in apps/expo/package.json or package.json',
+          '"bun start:dev": no script "start:dev" in apps/expo/package.json or package.json. Write the name of a script that exists',
       },
     ]);
   });
@@ -46,7 +46,7 @@ describe("checkScriptNames", () => {
     const problems = check("README.md", "Run `bun lint`, then `bun run lnt`.");
 
     expect(problems.map(({ message }) => message)).toStrictEqual([
-      '"bun run lnt": no script "lnt" in package.json',
+      '"bun run lnt": no script "lnt" in package.json. Write the name of a script that exists',
     ]);
   });
 
@@ -66,7 +66,7 @@ describe("checkScriptNames", () => {
     const problems = check("README.md", "`bun expo dev` and `bun expo lint`");
 
     expect(problems.map(({ message }) => message)).toStrictEqual([
-      '"bun expo lint": no script "lint" in apps/expo/package.json',
+      '"bun expo lint": no script "lint" in apps/expo/package.json. Write the name of a script that exists',
     ]);
   });
 
@@ -75,7 +75,7 @@ describe("checkScriptNames", () => {
       "README.md",
       "```bash",
       "bun lint && bun one",
-      "CI=1 bun two",
+      "CI=1 E2E=1 bun two",
       "# then run `bun three`",
       "```"
     );
@@ -92,6 +92,10 @@ describe("checkScriptNames", () => {
     "`bun run check.ts`",
     "`bun --filter @workspace/expo dev`",
     "`bun <app> dev`",
+    "`bun run --filter @workspace/expo dev`",
+    "`bun run --parallel`",
+    "`bun completions`",
+    "`bun feedback`",
     "`bun expo`",
     "the bun package store",
   ])("should accept %s, which names no script", (text) => {

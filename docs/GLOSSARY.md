@@ -58,6 +58,6 @@ The testing and tooling vocabulary of the whole monorepo. It is not about one ap
 
 ### Agent skills
 
-**Manual Skill**: A skill that an agent does not start by itself. A person calls it, or a **Router Skill** points to it. _Avoid_: disabled skill, user-only skill
+**Manual Skill**: A skill that an agent cannot start by itself. A person calls it, or a **Router Skill** or a doc points to its file. _Avoid_: disabled skill, user-only skill
 
-**Router Skill**: The one automatic skill of a group. It selects the **Manual Skill** for the task. _Avoid_: entry skill, index skill, overview skill
+**Router Skill**: The one automatic skill of a group of skills, and the entry point to its **Manual Skills**. _Avoid_: entry skill, index skill, overview skill

@@ -14,7 +14,10 @@ const manual = installedSkills().filter(({ name, source }) =>
 
 for (const { name, skill, codex } of manual) {
   mkdirSync(skillPath(name, "agents"), { recursive: true });
-  writeFileSync(skillPath(name, "SKILL.md"), withManualFrontmatter(skill));
+  writeFileSync(
+    skillPath(name, "SKILL.md"),
+    withManualFrontmatter(skill, name)
+  );
   writeFileSync(skillPath(name, "agents/openai.yaml"), withManualPolicy(codex));
 }
 

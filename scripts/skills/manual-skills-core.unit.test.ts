@@ -36,7 +36,7 @@ describe("isManualSkill", () => {
 
 describe("withManualFrontmatter", () => {
   it("should add the field at the end of the frontmatter only", () => {
-    expect(withManualFrontmatter(AUTOMATIC)).toBe(MANUAL);
+    expect(withManualFrontmatter(AUTOMATIC, "eas-update")).toBe(MANUAL);
   });
 
   it("should replace a field that keeps the skill automatic", () => {
@@ -46,7 +46,7 @@ describe("withManualFrontmatter", () => {
       "license: MIT"
     );
 
-    expect(withManualFrontmatter(content)).toBe(
+    expect(withManualFrontmatter(content, "eas-update")).toBe(
       skillFile(
         "name: eas-update",
         "disable-model-invocation: true",
@@ -55,18 +55,21 @@ describe("withManualFrontmatter", () => {
     );
   });
 
-  it("should reject a file with no frontmatter", () => {
-    expect(() => withManualFrontmatter("# Title\n")).toThrow("frontmatter");
+  it("should name the file that has no frontmatter", () => {
+    expect(() => withManualFrontmatter("# Title\n", "eas-update")).toThrow(
+      ".agents/skills/eas-update/SKILL.md has no frontmatter"
+    );
   });
 
   test.prop([fc.lorem({ mode: "sentences" })])(
     "should always give the same file when it runs again",
     (description) => {
       const once = withManualFrontmatter(
-        skillFile("name: x", "description: >-", `  ${description}`)
+        skillFile("name: x", "description: >-", `  ${description}`),
+        "x"
       );
 
-      expect(withManualFrontmatter(once)).toBe(once);
+      expect(withManualFrontmatter(once, "x")).toBe(once);
     }
   );
 });
@@ -96,8 +99,8 @@ describe("withManualPolicy", () => {
     );
   });
 
-  test.prop([fc.constantFrom("", "interface:\n  a: 1", MANUAL_POLICY)])(
-    "should always give the same file when it runs again",
+  it.each(["", "interface:\n  a: 1", MANUAL_POLICY])(
+    "should give the same file when it runs again on %j",
     (content) => {
       const once = withManualPolicy(content);
 
@@ -154,7 +157,7 @@ describe("checkManualSkills", () => {
     ]);
 
     expect(problems).toStrictEqual([
-      ".agents/skills/aso-router is a Router Skill, so it must stay automatic",
+      ".agents/skills/aso-router is a Router Skill, so it must stay automatic: remove `disable-model-invocation` and `allow_implicit_invocation: false`",
     ]);
   });
 });

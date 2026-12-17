@@ -28,7 +28,7 @@ A test exists to fail. Its value is the message it gives on the day it fails, so
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Select the seams yourself, before you write any test.** Use the highest public interface that already exists, and put each check on the **Lowest Rung** of its failure kind ([ADR-0013](../../../docs/adr/0013-the-testing-ladder.md)). You can't test everything, so selecting the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
+**Select the seams yourself, before you write any test.** First find the **Lowest Rung** for the failure kind ([ADR-0013](../../../docs/adr/0013-the-testing-ladder.md)). Then use the highest public interface that already exists and that this Rung can test. You cannot test everything: select seams on the critical paths and the complex logic, not on every edge case.
 
 List the seams in the PR body, each with a one-line note on what it catches and what it misses. Ask the user only when a test needs a new public interface.
 

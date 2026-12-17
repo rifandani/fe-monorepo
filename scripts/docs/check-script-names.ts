@@ -6,6 +6,8 @@ interface PackageScripts {
   readonly scripts: Readonly<Record<string, string>>;
 }
 
+const FIX = "Write the name of a script that exists";
+
 const bunCommands = new Set([
   "a",
   "add",
@@ -13,8 +15,10 @@ const bunCommands = new Set([
   "build",
   "c",
   "ci",
+  "completions",
   "create",
   "exec",
+  "feedback",
   "i",
   "info",
   "init",
@@ -38,7 +42,7 @@ const bunCommands = new Set([
 const codeSpanPattern = /`(?<code>[^`]+)`/gu;
 
 const commandPattern =
-  /(?:^|[`;&|(])\s*(?:\$\s+)?(?:[A-Z_]+=\S*\s+)*(?<command>bun\s+(?<run>run\s+)?(?<script>[a-z][\w:.-]*)(?:\s+(?<next>[a-z][\w:.-]*))?)(?![\w/:.-])/gu;
+  /(?:^|[`;&|(])\s*(?:\$\s+)?(?:[A-Z_][A-Z0-9_]*=\S*\s+)*(?<command>bun\s+(?<run>run\s+)?(?<script>(?!run\s)[a-z][\w:.-]*)(?:\s+(?<next>[a-z][\w:.-]*))?)(?![\w/:.-])/gu;
 
 const workspaceFilterPattern = /--filter (?<name>\S+)$/u;
 const filePattern = /\.[cm]?[jt]sx?$/u;
@@ -60,7 +64,7 @@ const shortcutTarget = (
   return packages.find((owner) => owner.name === name);
 };
 
-const missingScript = (
+const missingScriptMessage = (
   groups: Readonly<Record<string, string | undefined>>,
   owners: readonly PackageScripts[],
   packages: readonly PackageScripts[]
@@ -71,7 +75,7 @@ const missingScript = (
   if (target !== undefined) {
     return next === undefined || hasScript(target, next)
       ? undefined
-      : `"${command}": no script "${next}" in ${manifest(target)}`;
+      : `"${command}": no script "${next}" in ${manifest(target)}. ${FIX}`;
   }
 
   const namesNoScript =
@@ -83,7 +87,7 @@ const missingScript = (
 
   const shown = `bun ${run === undefined ? "" : "run "}${script}`;
 
-  return `"${shown}": no script "${script}" in ${owners.map(manifest).join(" or ")}`;
+  return `"${shown}": no script "${script}" in ${owners.map(manifest).join(" or ")}. ${FIX}`;
 };
 
 export const checkScriptNames = (
@@ -113,7 +117,7 @@ export const checkScriptNames = (
     return code
       .flatMap((text) => [...text.matchAll(commandPattern)])
       .flatMap((match) => {
-        const message = missingScript(match.groups ?? {}, owners, packages);
+        const message = missingScriptMessage(match.groups ?? {}, owners, packages);
 
         return message === undefined
           ? []
