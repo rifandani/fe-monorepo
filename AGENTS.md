@@ -18,6 +18,4 @@ Read [product.md](product.md) before you plan, scope or triage a feature.
 
 ## Checks
 
-When writing tests, call Skill tool with `/javascript-testing-expert`.
-
 Before you write a check, find the failure kind in [ADR-0013: The testing ladder](docs/adr/0013-the-testing-ladder.md). Put the check on its Lowest Rung.

@@ -28,6 +28,8 @@ describe("isManualSkill", () => {
     ["expo-ui", "expo/skills", true],
     ["expo-overview", "expo/skills", false],
     ["break-ui", "emilkowalski/skills", true],
+    ["modern-web-guidance", "GoogleChrome/modern-web-guidance", true],
+    ["javascript-testing-expert", "dubzzz/fast-check", true],
     ["tdd", "mattpocock/skills", false],
   ])("should decide for %s from %s: %s", (name, source, expected) => {
     expect(isManualSkill(name, source)).toBe(expected);

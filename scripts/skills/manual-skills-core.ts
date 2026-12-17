@@ -7,7 +7,9 @@ const policyPattern = /^policy:[ \t]*$/mu;
 const policyFieldPattern = /^[ \t]+allow_implicit_invocation:.*$/mu;
 
 const routerBySource: ReadonlyMap<string, string | undefined> = new Map([
+  ["GoogleChrome/modern-web-guidance", undefined],
   ["appeeky/aso-skills", "aso-router"],
+  ["dubzzz/fast-check", undefined],
   ["emilkowalski/skills", undefined],
   ["expo/skills", "expo-overview"],
 ]);

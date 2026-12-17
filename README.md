@@ -13,7 +13,7 @@ Open your agent and run: `/getting-started set up this repo`
 ## 🗒️ Notes
 
 - We have adjusted `/tdd` skills from original Matt Pocock's: the agent selects the test seams itself
-- The app store marketing, Expo and Emil Kowalski skills are Manual Skills (see the [engineering glossary](docs/GLOSSARY.md)). For the first two groups, start with the Router Skill: `/aso-router` or `/expo-overview`. `bun bump:skills` keeps them manual
+- The app store marketing, Expo and Emil Kowalski skills are Manual Skills (see the [engineering glossary](docs/GLOSSARY.md)). `/javascript-testing-expert` and `/modern-web-guidance` are also manual, because a comparison showed no better results with them (#261). For the first two groups, start with the Router Skill: `/aso-router` or `/expo-overview`. `bun bump:skills` keeps them manual
 - Our custom skills are: `/bump-deps`, `/bump-ui`, `/delete-wt`, `/getting-started`, `/release`, `/settle-pr`, `/upkeep-agent-docs`, `/upkeep-implicit-state-machine`, `/upkeep-lint-suppressions`, `/upkeep-react-patterns`, `/upkeep-storage-space`, `/upkeep-warning-logs`, `/wt`
 - Don't forget to sync local env and CI env
 
