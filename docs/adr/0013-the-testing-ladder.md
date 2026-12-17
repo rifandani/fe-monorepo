@@ -51,6 +51,7 @@ A failure that only Rungs 8 and 9 can catch is found after the merge. The releas
 | The built service worker lists a file two times, so it does not start | Precache check (`ci.yml` `dev-spa-build`, `bun run check:precache`) | Only the build makes the precache list, and no Rung reads the build output | — |
 | A tag in the wrong order, or a tag that is not valid, in the `<head>` of the SPA | Head check on `index.html` (`ci.yml` `lint`, `bun run check:head`) | oxlint does not read HTML | — |
 | The build adds a tag to the `<head>` in the wrong place | Head check on the build (`ci.yml` `dev-spa-build`, `bun run check:head:build`) | Only the build adds the script, stylesheet and manifest tags | — |
+| A dead link, a bare ADR number or a script name that does not exist in a doc, or a Manual Skill that an agent can start | Docs check (`ci.yml` `lint`, `bun run check:docs`) | oxlint does not read Markdown or YAML | — |
 | A Release Tag on a commit where `ci`, `e2e` or `security` failed, or after a failed DAST run | Release gate (`release.yml` `gate`, `bun run check:release`) | A tag push runs no check; only the existing results of the release commit show it | [0014](./0014-mobile-releases-start-from-release-tags.md) |
 | A key or a password in a commit | gitleaks (`ci.yml`) | — | — |
 | A dependency with a known vulnerability | SCA (`security.yml`) | — | — |

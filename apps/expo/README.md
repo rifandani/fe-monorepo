@@ -41,8 +41,9 @@ eas init
 If there are any new versions of Expo SDK, please check the corresponding changelog first (refer to the "Deprecations, renamings, and removals" section above for breaking changes that are most likely to impact our app), most of the time here's how to upgrade the app to the next versions:
 
 ```bash
-# Upgrade all dependencies to match Expo SDK 53
-npx expo install expo@^53.0.0 --fix
+# Upgrade Expo to the latest SDK, then align the other dependencies with it
+bunx expo install expo@latest
+bunx expo install --fix
 
 # Check for any possible known issues
 bun expo doctor
@@ -70,7 +71,7 @@ After that, install the app to your android device/simulator and start the app:
 
 ```bash
 # run the app
-bun start:dev
+bun dev
 ```
 
 Or, we can straight forward doing prebuild -> create a development build -> runs the app on connected android device/simulator, all at once with single command:

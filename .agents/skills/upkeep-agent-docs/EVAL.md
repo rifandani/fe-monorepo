@@ -21,13 +21,15 @@ Make one commit per condition from the same base commit. The commits differ only
 - **B**: domain-only text: root instructions plus the domain docs (glossaries, `product.md`, ADR pointers). No custom skills.
 - **C**: minimal root instructions only. No custom skills and no extra docs.
 
-Vendored skills, `repos/`, code, config and tool settings are identical in A, B and C. Check this with `git diff --stat` between the condition commits: only target files can appear. Condition commits are eval fixtures; never merge them.
+To test one skill, vendored or custom, use two conditions instead: **with** the skill, and **without** it. "Without" removes the skill folder, its agent links, its `skills-lock.json` entry and each instruction that names it.
+
+All other vendored skills, `repos/`, code, config and tool settings are identical in all conditions. Check this with `git diff --stat` between the condition commits: only target files can appear. Condition commits are eval fixtures; never merge them.
 
 ## 3. Run the replicates
 
 Run 3 fresh replicates per task and condition. Each replicate:
 
-- Starts from its condition commit in its own git worktree.
+- Starts from its condition commit in its own git worktree. For a replayed task, use a fresh repository with only that commit: a worktree shares the history, and the history contains the answer.
 - Is a new agent session with no memory of other runs (for example `claude -p --output-format stream-json`), with the same model, prompt and tool permissions as the other replicates.
 - Gets only the task prompt. The prompt does not name the condition or the eval.
 - Saves its full transcript and its final diff.

@@ -2,6 +2,7 @@
 name: expo-upgrade
 description: Guidelines for upgrading Expo SDK versions and fixing dependency issues
 license: MIT
+disable-model-invocation: true
 ---
 
 ## References

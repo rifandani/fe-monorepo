@@ -3,6 +3,7 @@ name: subscription-lifecycle
 description: When the user wants to optimize their subscription business end-to-end — from trial start through renewal, cancellation, and win-back. Use when the user mentions "subscription lifecycle", "trial conversion", "churn", "cancellation", "win-back", "lapsed subscribers", "dunning", "billing retry", "grace period", "renewal rate", "subscriber LTV", or "resubscribe". For paywall design and pricing strategy, see monetization-strategy. For subscription analytics dashboards, see app-analytics.
 metadata:
   version: 1.0.0
+disable-model-invocation: true
 ---
 
 # Subscription Lifecycle

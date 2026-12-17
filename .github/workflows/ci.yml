@@ -107,7 +107,7 @@ jobs:
       - name: Checkout branch
         uses: actions/checkout@v7
 
-      # ESLint runs via `node` (see node_modules/eslint/bin/eslint.js); default GHA Node is too old for Object.groupBy (ES2024).
+      # ultracite, oxlint and its JS plugins run on `node`, and the default Node of the runner can be older than `engines.node`.
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:

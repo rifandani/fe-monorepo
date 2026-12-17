@@ -2,6 +2,7 @@
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
+  globSync,
   lstatSync,
   readdirSync,
   readFileSync,
@@ -11,11 +12,14 @@ import path from "node:path";
 
 import { Schema } from "effect";
 
+import { installedSkills, lockedSkills } from "../skills/installed-skills.ts";
+import { checkManualSkills } from "../skills/manual-skills-core.ts";
 import {
   checkMarkdown,
   checkSkillLayout,
   isCheckedDoc,
 } from "./check-docs-core.ts";
+import { checkScriptNames } from "./check-script-names.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 const fromRoot = (repoPath: string) => path.resolve(repoRoot, repoPath);
@@ -31,10 +35,45 @@ if (listed.status !== 0) {
   process.exit(1);
 }
 
-const docs = listed.stdout
-  .split("\n")
-  .filter(Boolean)
-  .filter((file) => isCheckedDoc(file) || file === "AGENTS.md");
+const lockedSources = lockedSkills();
+const markdown = listed.stdout.split("\n").filter(Boolean);
+const docs = markdown.filter(isCheckedDoc);
+
+const ownSkillDocs = markdown.filter((file) => {
+  const [agents, skills, name = ""] = file.split("/");
+
+  return (
+    agents === ".agents" && skills === "skills" && !lockedSources.has(name)
+  );
+});
+
+const decodePackage = Schema.decodeUnknownSync(
+  Schema.fromJsonString(
+    Schema.Struct({
+      name: Schema.String,
+      scripts: Schema.optional(Schema.Record(Schema.String, Schema.String)),
+    })
+  )
+);
+
+const packages = [
+  "",
+  ...globSync("{apps,packages}/*", { cwd: repoRoot }),
+].flatMap((dir) => {
+  const manifest = fromRoot(path.join(dir, "package.json"));
+
+  if (!existsSync(manifest)) {
+    return [];
+  }
+
+  const { name, scripts = {} } = decodePackage(readFileSync(manifest, "utf-8"));
+
+  return [{ dir, name, scripts }];
+});
+
+const scriptProblems = [...docs, ...ownSkillDocs].flatMap((file) =>
+  checkScriptNames(file, readFileSync(fromRoot(file), "utf-8"), packages)
+);
 
 const docProblems = docs.flatMap((file) =>
   checkMarkdown(file, readFileSync(fromRoot(file), "utf-8"), (repoPath) =>
@@ -60,28 +99,20 @@ const claudeSkillLinks = new Map(
   })
 );
 
-const decodeLock = Schema.decodeUnknownSync(
-  Schema.fromJsonString(
-    Schema.Struct({
-      skills: Schema.Record(
-        Schema.String,
-        Schema.Struct({ source: Schema.String })
-      ),
-    })
-  )
-);
-
-const lock = decodeLock(readFileSync(fromRoot("skills-lock.json"), "utf-8"));
-
-const skillProblems = checkSkillLayout({
+const layoutProblems = checkSkillLayout({
   agentsSkills: directories(".agents/skills").filter((name) =>
     existsSync(fromRoot(`.agents/skills/${name}/SKILL.md`))
   ),
-  lockedSkills: Object.keys(lock.skills),
+  lockedSkills: [...lockedSources.keys()],
   claudeSkillLinks,
 });
 
-for (const problem of docProblems) {
+const skillProblems = [
+  ...layoutProblems,
+  ...checkManualSkills(installedSkills()),
+];
+
+for (const problem of [...docProblems, ...scriptProblems]) {
   console.error(
     `::error file=${problem.file},line=${problem.line}::${problem.message}`
   );
@@ -91,7 +122,7 @@ for (const problem of skillProblems) {
   console.error(`::error::${problem}`);
 }
 
-const total = docProblems.length + skillProblems.length;
+const total = docProblems.length + scriptProblems.length + skillProblems.length;
 
 console.log(
   `check:docs — ${docs.length} docs, ${claudeSkillLinks.size} skill links, ${total} problems`
