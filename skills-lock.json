@@ -462,6 +462,13 @@
       "source": "appeeky/aso-skills",
       "sourceType": "github"
     },
+    "interrupt-ui": {
+      "commit": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a",
+      "computedHash": "8a61bd5d47d4270cd559a3d9d5aa2316300a300bca9c71adb36ebd111305b702",
+      "skillPath": "skills/interrupt-ui/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "javascript-testing-expert": {
       "commit": "170194db2fcaaf82c3d28dd944d910ac15373b59",
       "computedHash": "d3a4ceea9cf1ae048bbf7ea3e1034439741727ee998529b755a518e526de8196",
