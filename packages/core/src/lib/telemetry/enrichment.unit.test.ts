@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { recordingTelemetry } from "@test/telemetry";
-import { Effect, Layer, Metric, Option, Tracer } from "effect";
+import { Effect, Layer, Metric, Option, Predicate, Tracer } from "effect";
 
 import { enrichTelemetry } from "./enrichment.ts";
 
@@ -61,6 +61,53 @@ describe("enrichTelemetry", () => {
       const [parent, child] = base.spans;
       expect(child?.parent).toEqual(Option.some(parent));
     })
+  );
+
+  it.effect(
+    "should give the parent of the enrichment to a span with no parent, and keep a parent or a root",
+    () =>
+      Effect.gen(function* () {
+        const base = recordingTelemetry();
+
+        const outer = Tracer.externalSpan({
+          spanId: "outer",
+          traceId: "trace",
+        });
+
+        const enriched = enrichTelemetry({
+          attributes: [],
+          parent: () => Option.some(outer),
+        }).pipe(Layer.provideMerge(base.layer));
+
+        yield* Effect.void.pipe(
+          Effect.withSpan("orphan"),
+          Effect.andThen(
+            Effect.void.pipe(Effect.withSpan("child"), Effect.withSpan("own"))
+          ),
+          Effect.andThen(
+            Effect.void.pipe(Effect.withSpan("root", { root: true }))
+          ),
+          Effect.provide(enriched)
+        );
+
+        const parentNames = Object.fromEntries(
+          base.spans.map((span) => [
+            span.name,
+            Option.match(span.parent, {
+              onNone: () => "none",
+              onSome: (parent) =>
+                Predicate.isTagged(parent, "Span") ? parent.name : parent.spanId,
+            }),
+          ])
+        );
+
+        expect(parentNames).toEqual({
+          child: "own",
+          orphan: "outer",
+          own: "outer",
+          root: "none",
+        });
+      })
   );
 
   it.effect("should keep the context hook of the base tracer", () =>

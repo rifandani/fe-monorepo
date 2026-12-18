@@ -1,4 +1,4 @@
-import { Context, Effect, Layer, Logger, References, Tracer } from "effect";
+import { Context, Effect, Layer, Logger, Option, References, Tracer } from "effect";
 
 export type TelemetryAttributes = Readonly<Record<string, string>>;
 
@@ -6,6 +6,7 @@ export type TelemetryAttributeSource = () => TelemetryAttributes;
 
 export interface TelemetryEnrichment {
   readonly attributes: readonly TelemetryAttributeSource[];
+  readonly parent?: () => Option.Option<Tracer.AnySpan>;
 }
 
 const readAttributes = (enrichment: TelemetryEnrichment): TelemetryAttributes =>
@@ -19,7 +20,11 @@ const enrichTracer = (
 ): Tracer.Tracer =>
   Tracer.make({
     span: (options) => {
-      const span = base.span(options);
+      const span = base.span(
+        options.root || Option.isSome(options.parent) || !enrichment.parent
+          ? options
+          : { ...options, parent: enrichment.parent() }
+      );
 
       for (const [key, value] of Object.entries(readAttributes(enrichment))) {
         span.attribute(key, value);
