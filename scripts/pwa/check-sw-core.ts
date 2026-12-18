@@ -41,7 +41,10 @@ export const checkServiceWorker = (
       report.registrationError === null ? [] : [report.registrationError]
     ),
     ...section("Service worker errors", report.workerErrors),
-    ...section("Page errors", report.pageErrors),
+    ...section(
+      "Page errors",
+      report.workerErrors.length === 0 ? report.pageErrors : []
+    ),
     ...section("Failed requests", report.failedRequests),
   ];
 
