@@ -46,7 +46,7 @@ export default defineConfig({
         "packages/core/src/i18n/locales/**",
         "packages/core/src/hooks/**",
         "packages/core/src/**/provider.ts",
-        "apps/*/src/lib/layers/{env,http,persistence,runtime,session,telemetry,visit}.ts",
+        "apps/*/src/lib/layers/{env,http,persistence,runtime,navigation,session,telemetry,visit}.ts",
       ],
     },
   },

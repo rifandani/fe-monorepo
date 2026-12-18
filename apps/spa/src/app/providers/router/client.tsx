@@ -5,10 +5,13 @@ import { logger } from "@workspace/core/utils/logger";
 
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
+import { navigation } from "@/lib/layers/navigation";
 import { persistence } from "@/lib/layers/persistence";
+import { appRuntime } from "@/lib/layers/runtime";
 import { useTranslation } from "@/providers/i18n/context";
 import { queryClient } from "@/providers/query/client";
 import { TRACER_ROUTER_ON_ERROR } from "@/shared/constants/global";
+import { watchNavigation } from "@/utils/navigation-telemetry";
 import { reportDefect } from "@/utils/report-defect";
 
 import { routeTree } from "../../routeTree.gen";
@@ -104,3 +107,8 @@ export const router = createRouter({
 });
 
 sessionGate.watch(router);
+
+watchNavigation(router, {
+  settle: () => appRuntime.runFork(navigation.settle),
+  start: (routeTemplate) => appRuntime.runFork(navigation.start(routeTemplate)),
+});

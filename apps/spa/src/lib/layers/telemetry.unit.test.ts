@@ -9,14 +9,18 @@ import {
   SimpleSpanProcessor,
 } from "@opentelemetry/sdk-trace-web";
 import { enrichTelemetry } from "@workspace/core/telemetry/enrichment";
-import { Effect, Layer } from "effect";
+import { makeNavigation } from "@workspace/core/telemetry/navigation";
+import { Effect, Fiber, Layer } from "effect";
+import { TestClock } from "effect/testing";
 
 const otelTelemetry = () => {
   const spanExporter = new InMemorySpanExporter();
   const logExporter = new InMemoryLogRecordExporter();
+  const navigation = makeNavigation({ busy: () => false });
 
   const layer = enrichTelemetry({
     attributes: [() => ({ "session.id": "visit-1" })],
+    parent: navigation.parent,
   }).pipe(
     Layer.provideMerge(
       WebSdk.layer(() => ({
@@ -29,7 +33,7 @@ const otelTelemetry = () => {
     )
   );
 
-  return { layer, logExporter, spanExporter };
+  return { layer, logExporter, navigation, spanExporter };
 };
 
 describe("enrichTelemetry over the OpenTelemetry web SDK", () => {
@@ -65,6 +69,39 @@ describe("enrichTelemetry over the OpenTelemetry web SDK", () => {
         expect(
           exported.logs.map((record) => record.attributes["session.id"])
         ).toEqual(["visit-1"]);
+      })
+  );
+
+  it.effect(
+    "should export a span with no parent as a child of the open navigate span, in its trace",
+    () =>
+      Effect.gen(function* () {
+        const { layer, navigation, spanExporter } = otelTelemetry();
+
+        const exported = yield* Effect.gen(function* () {
+          yield* navigation.start("/users/{id}");
+          yield* Effect.void.pipe(Effect.withSpan("userApi.getDetail"));
+          const settled = yield* Effect.forkChild(navigation.settle);
+          yield* TestClock.adjust("1 second");
+          yield* Fiber.join(settled);
+
+          return spanExporter.getFinishedSpans().map((span) => ({
+            name: span.name,
+            parentSpanId: span.parentSpanContext?.spanId,
+            spanId: span.spanContext().spanId,
+            traceId: span.spanContext().traceId,
+          }));
+        }).pipe(Effect.provide(layer));
+
+        const [request, navigate] = exported;
+        expect(exported.map((span) => span.name)).toEqual([
+          "userApi.getDetail",
+          "navigate /users/{id}",
+        ]);
+        expect([request?.traceId, request?.parentSpanId]).toEqual([
+          navigate?.traceId,
+          navigate?.spanId,
+        ]);
       })
   );
 });
