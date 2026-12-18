@@ -1,3 +1,4 @@
+import { deploymentEnvironmentAttributes } from "@workspace/core/telemetry/deployment-environment";
 import { toHeaderRecord } from "@workspace/core/telemetry/otlp-headers";
 import { Effect, Layer, Option } from "effect";
 import { FetchHttpClient } from "effect/http";
@@ -36,7 +37,10 @@ export const TelemetryLive = Layer.unwrap(
       headers,
       loggerMergeWithExisting: true,
       resource: {
-        attributes: { "os.name": Platform.OS },
+        attributes: {
+          "os.name": Platform.OS,
+          ...deploymentEnvironmentAttributes({ development: __DEV__ }),
+        },
         serviceName: SERVICE_NAME,
         serviceVersion: SERVICE_VERSION,
       },
