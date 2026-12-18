@@ -75,6 +75,34 @@ Know these limits:
 - In the spa, a duplicated tab copies `sessionStorage`, so the two tabs start with the same Visit.
 - In expo, the Visit is kept in the Persistence storage. If the device stops the app in the background and the person comes back within 30 min, the Visit continues.
 
+### Find slow routes
+
+Each route change makes one span named `navigate <Route Template>`, for example `navigate /users/{id}` ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). The spa takes the template from the TanStack Router route, and expo takes it from the expo-router screen. A path that matches no route gives `navigate /{unmatched}`. The name never has the concrete path or the query. A change of the query or the hash only is not a route change.
+
+The `navigate` span is a root span. A span that starts with no parent while the route loads becomes its child. Thus the requests of the route (for example `userApi.getDetail` and its `GET /users/{id}`) are in the trace of the route. The span ends at one of these events:
+
+- No query and no mutation is in flight for 100 ms. The spa starts this check when the route resolves. Expo starts it when the screen changes.
+- 10 s go by after the start of the check.
+- The next route change starts. Then the span gets `effect.fiber.interrupted = true`, so you can remove it from a load-time ranking.
+
+```bash
+maple top-ops @workspace/spa --metric p95_duration --since 1d                    # routes and endpoints by p95 duration
+maple traces -s @workspace/expo --span-name navigate --min-duration-ms 1000 --since 1d   # screen changes of 1 s or more
+maple slow-traces -s @workspace/expo --since 1d                                  # the slowest traces, each with its requests
+```
+
+In the `top-ops` list, the routes are the names that start with `navigate`. Then run `maple trace <trace-id>` to see which request made a route slow.
+
+To rank only the route changes that finished:
+
+```bash
+maple query "SELECT SpanName, count() AS Changes, quantile(0.95)(Duration) / 1000000 AS P95Ms FROM traces WHERE SpanName LIKE 'navigate %' AND SpanAttributes['effect.fiber.interrupted'] != 'true' AND \$__timeFilter(Timestamp) GROUP BY SpanName ORDER BY P95Ms DESC" --since 1d
+```
+
+This query expects `Duration` in nanoseconds, as in the OpenTelemetry ClickHouse schema. Before you trust the numbers, compare one row with the duration that `maple trace <trace-id>` shows.
+
+A request that starts after the `navigate` span ends (for example a background refetch) has no `navigate` parent.
+
 ## Production (self-hosted)
 
 Run the same binary on a server that you control. Maple Cloud is not used.
