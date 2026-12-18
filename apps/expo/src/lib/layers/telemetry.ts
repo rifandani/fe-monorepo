@@ -8,6 +8,7 @@ import { Otlp, OtlpExporter, OtlpSerialization } from "effect/observability";
 import { Platform } from "react-native";
 
 import { EnvConfig } from "@/lib/layers/env";
+import { navigation } from "@/lib/layers/navigation";
 import { visit } from "@/lib/layers/visit";
 import { SERVICE_NAME, SERVICE_VERSION } from "@/shared/constants/global";
 
@@ -55,4 +56,5 @@ const OtlpLive = Layer.unwrap(
 
 export const TelemetryLive = enrichTelemetry({
   attributes: [visitAttributes(visit)],
+  parent: navigation.parent,
 }).pipe(Layer.provideMerge(OtlpLive));

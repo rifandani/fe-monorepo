@@ -6,6 +6,7 @@ import { AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
+import { useNavigationTelemetry } from "@/hooks/use-navigation-telemetry";
 import { syncAppearanceWithTheme } from "@/lib/appearance";
 import { persistence } from "@/lib/layers/persistence";
 import { visit } from "@/lib/layers/visit";
@@ -31,6 +32,8 @@ SplashScreen.setOptions({
 const App = () => {
   const { t } = useTranslation();
   const user = useAtomValue(persistence.sessionAtom);
+
+  useNavigationTelemetry();
 
   return (
     <GestureHandlerRootView>
