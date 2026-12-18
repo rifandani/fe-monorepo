@@ -100,7 +100,7 @@ const rules: OxlintConfig["rules"] = {
 };
 
 const effectHookBanMessage =
-  "Do not call useEffect or useLayoutEffect in app code. You might not need an Effect: https://react.dev/learn/you-might-not-need-an-effect. If you must sync with an external system, use or add a shared hook in @workspace/core/hooks.";
+  "Do not call useEffect or useLayoutEffect outside the allowed hook and UI files. You might not need an Effect: https://react.dev/learn/you-might-not-need-an-effect. If you must sync with an external system, use or add a shared hook in @workspace/core/hooks.";
 
 const effectHookImportBan = {
   name: "react",
@@ -113,6 +113,16 @@ const filesAllowedToUseEffectHooks = [
   "apps/*/src/hooks/*",
   "apps/spa/src/providers/*",
 ];
+
+const packageFilesAllowedToUseEffectHooks = [
+  "packages/rozenite-feature-flags-plugin/src/panel/feature-flags-panel.tsx",
+  "packages/rozenite-feature-flags-plugin/src/react-native/use-feature-flags-dev-tools.ts",
+];
+
+const coreAppImport = {
+  regex: "^@workspace/(?:spa|expo)(?:/|$)|^\\..*/apps/(?:spa|expo)(?:/|$)",
+  message: "Shared core code must not import an app.",
+};
 
 const vendoredRepoImport = {
   regex: "(?:^|/)repos/",
@@ -283,20 +293,38 @@ export default defineConfig({
     },
     ...appImportOverrides,
     {
+      files: ["packages/*/src/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          { patterns: [vendoredRepoImport], paths: [effectHookImportBan] },
+        ],
+      },
+    },
+    {
+      files: packageFilesAllowedToUseEffectHooks,
+      rules: {
+        "no-restricted-imports": ["error", { patterns: [vendoredRepoImport] }],
+      },
+    },
+    {
       files: ["packages/core/src/**"],
       rules: {
         "no-restricted-imports": [
           "error",
           {
-            patterns: [
-              {
-                regex:
-                  "^@workspace/(?:spa|expo)(?:/|$)|^\\..*/apps/(?:spa|expo)(?:/|$)",
-                message: "Shared core code must not import an app.",
-              },
-              vendoredRepoImport,
-            ],
+            patterns: [coreAppImport, vendoredRepoImport],
+            paths: [effectHookImportBan],
           },
+        ],
+      },
+    },
+    {
+      files: ["packages/core/src/hooks/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          { patterns: [coreAppImport, vendoredRepoImport] },
         ],
       },
     },
