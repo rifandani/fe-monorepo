@@ -1,4 +1,4 @@
-import { Context, Logger, Option, Predicate, References, Tracer } from "effect";
+import { Context, Layer, Logger, Option, Predicate, References, Tracer } from "effect";
 import type { LogLevel } from "effect";
 
 export const recordingTracer = () => {
@@ -17,7 +17,7 @@ export const recordingTracer = () => {
 };
 
 export interface RecordedLog {
-  readonly annotations: Readonly<Record<string, unknown>>;
+  readonly annotations: (typeof References.CurrentLogAnnotations)["Service"];
   readonly level: LogLevel.LogLevel;
   readonly message: unknown;
   readonly spanName: string | undefined;
@@ -45,3 +45,14 @@ export const recordingLogger = () => {
 };
 
 export const silentLogs = Logger.layer([]);
+
+export const recordingTelemetry = () => {
+  const { spans, tracer } = recordingTracer();
+  const { layer, logs } = recordingLogger();
+
+  return {
+    layer: Layer.mergeAll(Layer.succeed(Tracer.Tracer, tracer), layer),
+    logs,
+    spans,
+  };
+};

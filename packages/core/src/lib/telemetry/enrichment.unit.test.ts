@@ -1,19 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
-import { recordingLogger, recordingTracer } from "@test/telemetry";
+import { recordingTelemetry } from "@test/telemetry";
 import { Effect, Layer, Metric, Option, Tracer } from "effect";
 
 import { enrichTelemetry } from "./enrichment.ts";
-
-const baseTelemetry = () => {
-  const { spans, tracer } = recordingTracer();
-  const { layer, logs } = recordingLogger();
-
-  return {
-    layer: Layer.mergeAll(Layer.succeed(Tracer.Tracer, tracer), layer),
-    logs,
-    spans,
-  };
-};
 
 const counterSource = () => {
   let count = 0;
@@ -30,7 +19,7 @@ describe("enrichTelemetry", () => {
     "should add the attributes of each source to each span when it starts",
     () =>
       Effect.gen(function* () {
-        const base = baseTelemetry();
+        const base = recordingTelemetry();
 
         const enriched = enrichTelemetry({
           attributes: [counterSource(), () => ({ "test.fixed": "yes" })],
@@ -57,7 +46,7 @@ describe("enrichTelemetry", () => {
 
   it.effect("should keep the parent of a child span", () =>
     Effect.gen(function* () {
-      const base = baseTelemetry();
+      const base = recordingTelemetry();
 
       const enriched = enrichTelemetry({
         attributes: [() => ({ "test.fixed": "yes" })],
@@ -76,7 +65,7 @@ describe("enrichTelemetry", () => {
 
   it.effect("should keep the context hook of the base tracer", () =>
     Effect.gen(function* () {
-      const base = baseTelemetry();
+      const base = recordingTelemetry();
       let contextCalls = 0;
 
       const hooked = Tracer.make({
@@ -107,7 +96,7 @@ describe("enrichTelemetry", () => {
     "should add the attributes to each log when it is written, and keep its own annotations",
     () =>
       Effect.gen(function* () {
-        const base = baseTelemetry();
+        const base = recordingTelemetry();
 
         const enriched = enrichTelemetry({
           attributes: [counterSource()],
@@ -128,7 +117,7 @@ describe("enrichTelemetry", () => {
 
   it.effect("should not add the attributes to metrics", () =>
     Effect.gen(function* () {
-      const base = baseTelemetry();
+      const base = recordingTelemetry();
 
       const enriched = enrichTelemetry({
         attributes: [() => ({ "test.fixed": "yes" })],
