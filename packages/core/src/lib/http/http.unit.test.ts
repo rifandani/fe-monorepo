@@ -16,7 +16,7 @@ import {
 } from "@workspace/core/http/schemas";
 import { currentAccessToken, Session } from "@workspace/core/session/session";
 import { SessionRefresh } from "@workspace/core/session/session-refresh";
-import { Effect, Fiber, Layer, Metric, Option, Schema } from "effect";
+import { Effect, Fiber, Layer, Metric, Option, Schema, Tracer } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { delay, http, HttpResponse } from "msw";
 
@@ -209,6 +209,24 @@ const recordedUrlTemplates = recordedRequests.pipe(
     records.map((record) => record.attributes?.["url.template"])
   )
 );
+
+const recordingTracer = () => {
+  const spans: Tracer.NativeSpan[] = [];
+
+  const tracer = Tracer.make({
+    span: (options) => {
+      const span = new Tracer.NativeSpan(options);
+      spans.push(span);
+
+      return span;
+    },
+  });
+
+  return { spans, tracer };
+};
+
+const requestSpans = (spans: readonly Tracer.NativeSpan[]) =>
+  spans.filter((span) => span.kind === "client");
 
 describe("Http", () => {
   it.effect("should resolve a relative path against the base URL", () =>
@@ -661,6 +679,67 @@ describe("Http", () => {
         const urlTemplates = yield* recordedUrlTemplates;
         expect(urlTemplates).toEqual(["/things/{id}"]);
       }).pipe(withMetricRegistry),
+    ioPropertyOptions()
+  );
+
+  it.effect("should name a request span by its method and Route Template", () =>
+    Effect.gen(function* () {
+      const { spans, tracer } = recordingTracer();
+      respondToAnyThing();
+
+      yield* getPath("things/42").pipe(
+        Effect.withSpan("thingApi.getThing"),
+        withHttp(),
+        Effect.withTracer(tracer)
+      );
+
+      const caller = spans.find((span) => span.name === "thingApi.getThing");
+      const [request] = requestSpans(spans);
+      expect(request?.name).toBe("GET /things/{id}");
+      expect(request?.attributes.get("server.address")).toBe("api.test");
+      expect(Option.getOrUndefined(request?.parent ?? Option.none())).toBe(
+        caller
+      );
+    })
+  );
+
+  it.effect(
+    "should give the same name to both sends of a request replayed after a refresh",
+    () =>
+      Effect.gen(function* () {
+        const { spans, tracer } = recordingTracer();
+        acceptOnlyNewToken();
+
+        yield* getThings().pipe(
+          withHttp({ accessToken: "old", refresh: renewingServer }),
+          Effect.withTracer(tracer)
+        );
+
+        expect(requestSpans(spans).map((span) => span.name)).toEqual([
+          "GET /things",
+          "GET /things",
+        ]);
+      })
+  );
+
+  it.effect.prop(
+    "should always give requests to one resource one span name",
+    [resourceIdsSchema],
+    ([ids]) =>
+      Effect.gen(function* () {
+        const { spans, tracer } = recordingTracer();
+        respondToAnyThing();
+
+        for (const id of ids) {
+          yield* getPath(`things/${id}`).pipe(
+            withHttp(),
+            Effect.withTracer(tracer)
+          );
+        }
+
+        const names = new Set(requestSpans(spans).map((span) => span.name));
+        expect([...names]).toEqual(["GET /things/{id}"]);
+      }),
     ioPropertyOptions()
   );
 });
