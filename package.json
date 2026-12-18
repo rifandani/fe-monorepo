@@ -39,6 +39,7 @@
     "check:spec": "bun scripts/spec/check-spec.ts",
     "check:docs": "bun scripts/docs/check-docs.ts",
     "check:precache": "bun scripts/pwa/check-precache.ts",
+    "check:sw": "node apps/spa/scripts/check-sw.ts",
     "check:head": "bun scripts/head/check-head.ts apps/spa/index.html",
     "check:head:build": "bun scripts/head/check-head.ts apps/spa/dist/index.html apps/spa/dist/404.html",
     "check:release": "node scripts/release/release-gate.ts",
