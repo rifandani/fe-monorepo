@@ -25,7 +25,7 @@ describe("checkServiceWorker", () => {
     });
   });
 
-  it("should give each error from the browser when the worker does not become active", () => {
+  it("should give the errors of the worker, not of the page, when the worker reports an error", () => {
     expect(
       checkServiceWorker({
         active: false,
@@ -50,10 +50,29 @@ describe("checkServiceWorker", () => {
         "  TypeError: Failed to register a ServiceWorker: ServiceWorker script evaluation failed",
         "Service worker errors:",
         "  Uncaught Error: boom (http://127.0.0.1:4173/sw.js:1:7)",
-        "Page errors:",
-        "  Failed to load resource: 404",
         "Failed requests:",
         "  404 GET http://127.0.0.1:4173/pwa-64x64.png (service worker)",
+      ].join("\n"),
+    });
+  });
+
+  it("should give the errors of the page when the worker reports no error", () => {
+    expect(
+      checkServiceWorker({
+        ...noErrors,
+        active: false,
+        waitedMs: 30_000,
+        pageErrors: [
+          "TypeError: register is not a function",
+          "TypeError: register is not a function",
+        ],
+      })
+    ).toEqual({
+      ok: false,
+      message: [
+        "check:sw: the service worker did not become active in 30000 ms (last status: no worker)",
+        "Page errors:",
+        "  TypeError: register is not a function",
       ].join("\n"),
     });
   });
