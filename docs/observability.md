@@ -26,6 +26,37 @@ maple query "SELECT ServiceName, count() FROM traces GROUP BY ServiceName"
 
 Add `--format table` for a table that people can read.
 
+### Get all telemetry of the Visit of one Defect
+
+Each span and log carries `session.id`: the id of its Visit ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). Metrics do not carry it. A new Visit starts when the app opens, after 30 min idle, and at End Session.
+
+1. Find the Defect and its Visit id. A severity number of 17 or more is an error:
+
+   ```bash
+   maple query "SELECT Timestamp, ServiceName, Body, TraceId, LogAttributes['session.id'] AS Visit FROM logs WHERE SeverityNumber >= 17 AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 1h
+   ```
+
+2. Get all spans of that Visit, in time order:
+
+   ```bash
+   maple query "SELECT Timestamp, ServiceName, SpanName, TraceId, Duration, StatusCode FROM traces WHERE SpanAttributes['session.id'] = '<visit id>' AND \$__timeFilter(Timestamp) ORDER BY Timestamp" --since 1d
+   ```
+
+3. Get all logs of that Visit:
+
+   ```bash
+   maple query "SELECT Timestamp, ServiceName, SeverityText, Body, TraceId FROM logs WHERE LogAttributes['session.id'] = '<visit id>' AND \$__timeFilter(Timestamp) ORDER BY Timestamp" --since 1d
+   ```
+
+Then run `maple trace <trace-id>` for one trace of the Visit. Keep the `\` before `$__timeFilter`, so that the shell does not expand it.
+
+The Maple sessions page stays empty. It reads only the replay data of the Maple browser SDK, which the apps do not use.
+
+Know these limits:
+
+- In the spa, a duplicated tab copies `sessionStorage`, so the two tabs start with the same Visit.
+- In expo, the Visit is kept in the Persistence storage. If the device stops the app in the background and the person comes back within 30 min, the Visit continues.
+
 ## Production (self-hosted)
 
 Run the same binary on a server that you control. Maple Cloud is not used.
