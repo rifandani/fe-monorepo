@@ -46,7 +46,7 @@ The service map shows an edge to the API host only when the app calls that host 
 
 ### Get all telemetry of the Visit of one Defect
 
-Each span and log carries `session.id`: the id of its Visit ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). Metrics do not carry it. A new Visit starts when the app opens, after 30 min idle, and at End Session.
+Each span and log carries `session.id`: the id of its Visit ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). Metrics do not carry it. A new Visit starts when the app opens, after 30 min idle, and at End Session. In the spa, the app opens when a tab opens. A new tab and a duplicated tab each get a new Visit. A reload of a tab does not open the app, so the tab keeps its Visit. In expo, each cold start opens the app.
 
 1. Find the Defect and its Visit id. A severity number of 17 or more is an error:
 
@@ -72,8 +72,8 @@ The Maple sessions page stays empty. It reads only the replay data of the Maple 
 
 Know these limits:
 
-- In the spa, a duplicated tab copies `sessionStorage`, so the two tabs start with the same Visit.
-- In expo, the Visit is kept in the Persistence storage. If the device stops the app in the background and the person comes back within 30 min, the Visit continues.
+- The spa keeps the Visit of a tab in `sessionStorage`, and each tab holds a Web Lock for its Visit. A duplicated tab copies `sessionStorage`, but it cannot get the Web Lock of the first tab, so it starts a new Visit. A browser with no Web Locks API cannot tell a duplicated tab from a reload. There, a duplicated tab keeps the Visit of the first tab.
+- Expo keeps the Visit only in memory. If the device stops the app in the background, the next start is a cold start, and a new Visit starts, also within 30 min.
 
 ### Find the Defects of one person
 
@@ -110,7 +110,7 @@ Know these limits:
 
 Each route change makes one span named `navigate <Route Template>`, for example `navigate /users/{id}` ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). The spa takes the template from the TanStack Router route, and expo takes it from the expo-router screen. A path that matches no route gives `navigate /{unmatched}`. The name never has the concrete path or the query. A change of the query or the hash only is not a route change.
 
-The `navigate` span is a root span. A span that starts with no parent while the route loads becomes its child. Thus the requests of the route (for example `userApi.getDetail` and its `GET /users/{id}`) are in the trace of the route. The span ends at one of these events:
+The `navigate` span is a root span. A span that starts with no parent while the route loads becomes its child. Thus the requests of the route (for example `userApi.getDetail` and its `GET /users/{id}`) are in the trace of the route. This rule does not look at the cause of a span. A span that the route did not cause also becomes a child if it starts with no parent while the route loads, for example the `endSession` span of a sign-out, or the span of a Defect. Each query starts its program in a new root fiber, so at the start of a span the app cannot tell a request of the route from other work. The span ends at one of these events:
 
 - No query and no mutation is in flight for 100 ms. The spa starts this check when the route resolves. Expo starts it when the screen changes.
 - 10 s go by after the start of the check.
@@ -199,5 +199,7 @@ This template does not use Maple Cloud. A fork can move from the self-hosted bin
 With Maple Cloud, the fork gets these features:
 
 - **Alerting, uptime checks, anomaly detection and cost monitoring.** This template does not have them ([out-of-scope record](../.out-of-scope/maple-cloud-features.md)).
-- **The Maple sessions page and the `maple users` and `maple events` commands.** With the self-hosted binary, they stay empty. The data is in the store, and `maple query` reads it ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)).
+- **The `maple users` and `maple user` commands.** They read `user.id`. With the self-hosted binary, they stay empty, and `maple query` reads `user.id` from the store ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)).
 - **The MCP server and multi-user access.** The self-hosted binary has neither ([ADR-0016](adr/0016-maple-is-the-telemetry-backend.md)).
+
+The Maple sessions page and the `maple events` command stay empty also with Maple Cloud. The sessions page needs the replay data of the Maple browser SDK, and `maple events` needs product events. The apps send neither ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)).

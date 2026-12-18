@@ -7,8 +7,8 @@ Production apps send more than errors and request timings. They also send who us
 ## Decisions
 
 - **Each span and log carries the `session.id` of its Visit.** The attribute uses the OpenTelemetry name, but the domain term is Visit, because **Session** is the login Session.
-- **A new Visit starts when the app opens, after 30 min idle, and at End Session.** In the spa, idle means no input, and each tab has its own Visit that a reload keeps. In expo, idle means 30 min or more in the background. Thus one Visit never has two people in it.
-- **The Visit rules are in `core`**, with a clock and a storage port. Each Composition Root gives the platform adapters ([ADR-0006](./0006-core-owns-the-effect-seams.md)).
+- **A new Visit starts when the app opens, after 30 min idle, and at End Session.** In the spa, the app opens when a tab opens, and idle means no input. Each tab has its own Visit: a new tab and a duplicated tab each get a new Visit. A reload of a tab does not open the app, so the tab keeps its Visit. A Web Lock for each Visit tells a duplicated tab from a reload. In expo, each cold start opens the app, and idle means 30 min or more in the background. Thus one Visit never has two people in it.
+- **The Visit rules are in `core`**, with a clock, a storage port and a lock port. Each Composition Root gives the platform adapters ([ADR-0006](./0006-core-owns-the-effect-seams.md)).
 - **When a Session exists, spans and logs carry `user.id`: the opaque id of the Session, and nothing more.** The name, email and username never go to telemetry. Metrics do not get `user.id`, because one series for each person costs too much.
 - **One `navigate <Route Template>` span for each route change**, with the requests of the route as its children. This shows which route is slow. It is not product analytics.
 - **No product events and no `track()` API.** Business events are specific to each product, and a fork owns them (`product.md`, non-goal 5).
@@ -23,5 +23,5 @@ Production apps send more than errors and request timings. They also send who us
 ## Consequences
 
 - `user.id` is personal data under laws such as GDPR and UU PDP. A fork that keeps it must state it in its privacy notice.
-- With the self-hosted binary, the Maple sessions page and the `maple users` and `maple events` commands stay empty. The data is in the store, and `maple query` reads it. A fork that moves to Maple Cloud gets these pages and changes only env values.
+- The Maple sessions page needs the replay data of the Maple browser SDK, and the `maple events` command needs product events. This ADR rejects both, so the page and the command stay empty with the self-hosted binary and with Maple Cloud. The `maple users` command reads `user.id`, so it shows data only with Maple Cloud. With the self-hosted binary, `maple query` reads the Visit and `user.id` from the store.
 - Alerting, uptime checks, anomaly detection and cost monitoring are Maple Cloud features. They are out of scope ([`.out-of-scope/maple-cloud-features.md`](../../.out-of-scope/maple-cloud-features.md)).
