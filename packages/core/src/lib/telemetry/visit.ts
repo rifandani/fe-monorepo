@@ -20,6 +20,21 @@ export interface VisitStorage {
   readonly set: (key: string, value: string) => void;
 }
 
+export interface VisitLock {
+  readonly hold: (id: string, onRefused: () => void) => () => void;
+}
+
+const releaseNothing = (): void => undefined;
+
+export const memoryVisitLock: VisitLock = {
+  hold: () => releaseNothing,
+};
+
+export interface VisitOptions {
+  readonly storage?: VisitStorage;
+  readonly lock?: VisitLock;
+}
+
 export interface Visit {
   readonly id: () => string;
   readonly input: () => void;
@@ -42,13 +57,13 @@ const readStored = (storage: VisitStorage): Option.Option<VisitState> => {
   }
 };
 
-const ignoreFailure = (): void => undefined;
+const keepStateInMemoryOnly = (): void => undefined;
 
 const writeStored = (storage: VisitStorage, state: VisitState) => {
   try {
     storage.set(visitStorageKey, Schema.encodeSync(visitStateJson)(state));
   } catch {
-    ignoreFailure();
+    keepStateInMemoryOnly();
   }
 };
 
@@ -58,34 +73,70 @@ const hexOf32Bits = (random: Random.Random) =>
     .padStart(8, "0");
 
 export const makeVisit = Effect.fn("visit.make")(function* (
-  storage: VisitStorage
+  options: VisitOptions = {}
 ) {
+  const { lock = memoryVisitLock, storage } = options;
   const clock = yield* Clock.Clock;
   const random = yield* Random.Random;
 
   const now = () => clock.currentTimeMillisUnsafe();
 
-  const newId = () =>
-    Array.from({ length: 4 }, () => hexOf32Bits(random)).join("");
-
-  let state: VisitState = Option.match(readStored(storage), {
-    onNone: () => ({ id: newId(), lastActiveAt: now(), active: false }),
-    onSome: (stored) =>
-      isIdle({ ...stored, active: false }, now())
-        ? { id: newId(), lastActiveAt: now(), active: false }
-        : { ...stored, lastActiveAt: now(), active: false },
+  const newVisit = (at: number, active: boolean): VisitState => ({
+    id: Array.from({ length: 4 }, () => hexOf32Bits(random)).join(""),
+    lastActiveAt: at,
+    active,
   });
 
+  const stored = storage === undefined ? Option.none() : readStored(storage);
+
+  let state: VisitState = Option.match(stored, {
+    onNone: () => newVisit(now(), false),
+    onSome: (previous) =>
+      isIdle({ ...previous, active: false }, now())
+        ? newVisit(now(), false)
+        : { ...previous, lastActiveAt: now(), active: false },
+  });
+
+  let release = releaseNothing;
+
+  const renew = () => {
+    save(newVisit(now(), state.active));
+  };
+
+  const holdCurrent = () => {
+    release();
+    const { id } = state;
+
+    const releaseThis = lock.hold(id, () => {
+      if (state.id === id) {
+        renew();
+      }
+    });
+
+    if (state.id === id) {
+      release = releaseThis;
+    }
+  };
+
   const save = (next: VisitState) => {
+    const changed = next.id !== state.id;
     state = next;
-    writeStored(storage, next);
+
+    if (storage !== undefined) {
+      writeStored(storage, next);
+    }
+
+    if (changed) {
+      holdCurrent();
+    }
   };
 
   save(state);
+  holdCurrent();
 
   const renewIfIdle = (at: number) => {
     if (isIdle(state, at)) {
-      save({ ...state, id: newId(), lastActiveAt: at });
+      save(newVisit(at, false));
     }
   };
 
@@ -108,9 +159,7 @@ export const makeVisit = Effect.fn("visit.make")(function* (
     background: () => {
       save({ ...state, lastActiveAt: now(), active: false });
     },
-    renew: () => {
-      save({ ...state, id: newId(), lastActiveAt: now() });
-    },
+    renew,
   } satisfies Visit;
 });
 

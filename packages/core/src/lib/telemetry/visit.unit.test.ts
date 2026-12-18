@@ -7,7 +7,7 @@ import { TestClock } from "effect/testing";
 
 import { enrichTelemetry } from "./enrichment.ts";
 import { makeVisit, visitAttributes, visitStorageKey } from "./visit.ts";
-import type { VisitStorage } from "./visit.ts";
+import type { VisitLock, VisitStorage } from "./visit.ts";
 
 const idleLimit = Duration.minutes(30);
 const idleLimitMillis = Duration.toMillis(idleLimit);
@@ -22,6 +22,56 @@ const memoryStorage = (): VisitStorage & { values: Map<string, string> } => {
     },
     values,
   };
+};
+
+const releaseNothing = (): void => undefined;
+
+const memoryLocks = () => {
+  const held = new Set<string>();
+
+  const page = () => {
+    const mine = new Set<string>();
+
+    const lock: VisitLock = {
+      hold: (id, onRefused) => {
+        if (held.has(id)) {
+          onRefused();
+
+          return releaseNothing;
+        }
+
+        held.add(id);
+        mine.add(id);
+
+        return () => {
+          held.delete(id);
+          mine.delete(id);
+        };
+      },
+    };
+
+    const unload = () => {
+      for (const id of mine) {
+        held.delete(id);
+      }
+
+      mine.clear();
+    };
+
+    return { lock, unload };
+  };
+
+  return { held, page };
+};
+
+const duplicateOf = (storage: ReturnType<typeof memoryStorage>) => {
+  const copy = memoryStorage();
+
+  for (const [key, value] of storage.values) {
+    copy.set(key, value);
+  }
+
+  return copy;
 };
 
 const wait = (millis: number) => TestClock.adjust(Duration.millis(millis));
@@ -42,7 +92,7 @@ const upTo = <S extends Schema.Top>(item: S, maxLength: number) =>
 describe("makeVisit", () => {
   it.effect("should start a new Visit when the app opens", () =>
     Effect.gen(function* () {
-      const visit = yield* makeVisit(memoryStorage());
+      const visit = yield* makeVisit({ storage: memoryStorage() });
 
       expect(visit.id()).toMatch(/^[0-9a-f]{32}$/u);
     })
@@ -50,8 +100,8 @@ describe("makeVisit", () => {
 
   it.effect("should give each new Visit its own id", () =>
     Effect.gen(function* () {
-      const first = yield* makeVisit(memoryStorage());
-      const second = yield* makeVisit(memoryStorage());
+      const first = yield* makeVisit({ storage: memoryStorage() });
+      const second = yield* makeVisit({ storage: memoryStorage() });
 
       expect(first.id()).not.toBe(second.id());
     })
@@ -60,11 +110,11 @@ describe("makeVisit", () => {
   it.effect("should keep the Visit at a reload within 30 min of input", () =>
     Effect.gen(function* () {
       const storage = memoryStorage();
-      const before = yield* makeVisit(storage);
+      const before = yield* makeVisit({ storage });
       const id = before.id();
 
       yield* wait(idleLimitMillis - 1);
-      const after = yield* makeVisit(storage);
+      const after = yield* makeVisit({ storage });
 
       expect(after.id()).toBe(id);
     })
@@ -75,11 +125,11 @@ describe("makeVisit", () => {
     () =>
       Effect.gen(function* () {
         const storage = memoryStorage();
-        const before = yield* makeVisit(storage);
+        const before = yield* makeVisit({ storage });
         const id = before.id();
 
         yield* wait(idleLimitMillis);
-        const after = yield* makeVisit(storage);
+        const after = yield* makeVisit({ storage });
 
         expect(after.id()).not.toBe(id);
       })
@@ -92,7 +142,7 @@ describe("makeVisit", () => {
         const storage = memoryStorage();
         storage.set(visitStorageKey, "not json");
 
-        const visit = yield* makeVisit(storage);
+        const visit = yield* makeVisit({ storage });
 
         expect(visit.id()).toMatch(/^[0-9a-f]{32}$/u);
       })
@@ -109,7 +159,7 @@ describe("makeVisit", () => {
         },
       };
 
-      const visit = yield* makeVisit(failing);
+      const visit = yield* makeVisit({ storage: failing });
       visit.input();
       visit.renew();
 
@@ -121,7 +171,7 @@ describe("makeVisit", () => {
     "should start a new Visit at the next read after 30 min with no input",
     () =>
       Effect.gen(function* () {
-        const visit = yield* makeVisit(memoryStorage());
+        const visit = yield* makeVisit({ storage: memoryStorage() });
         const id = visit.id();
 
         yield* wait(idleLimitMillis);
@@ -134,7 +184,7 @@ describe("makeVisit", () => {
     "should keep the Visit when input comes within 30 min of the last input",
     () =>
       Effect.gen(function* () {
-        const visit = yield* makeVisit(memoryStorage());
+        const visit = yield* makeVisit({ storage: memoryStorage() });
         const id = visit.id();
 
         yield* wait(idleLimitMillis - 1);
@@ -147,7 +197,7 @@ describe("makeVisit", () => {
 
   it.effect("should start a new Visit at End Session", () =>
     Effect.gen(function* () {
-      const visit = yield* makeVisit(memoryStorage());
+      const visit = yield* makeVisit({ storage: memoryStorage() });
       const id = visit.id();
 
       visit.renew();
@@ -160,7 +210,7 @@ describe("makeVisit", () => {
     "should keep the Visit for any time while the app is in the foreground",
     () =>
       Effect.gen(function* () {
-        const visit = yield* makeVisit(memoryStorage());
+        const visit = yield* makeVisit({ storage: memoryStorage() });
         visit.foreground();
         const id = visit.id();
 
@@ -174,7 +224,7 @@ describe("makeVisit", () => {
     "should start a new Visit when the app comes back after 30 min in the background",
     () =>
       Effect.gen(function* () {
-        const visit = yield* makeVisit(memoryStorage());
+        const visit = yield* makeVisit({ storage: memoryStorage() });
         visit.foreground();
         const id = visit.id();
 
@@ -191,7 +241,7 @@ describe("makeVisit", () => {
     [upTo(Schema.Tuple([gapSchema, Schema.Boolean]), 20)],
     ([steps]) =>
       Effect.gen(function* () {
-        const visit = yield* makeVisit(memoryStorage());
+        const visit = yield* makeVisit({ storage: memoryStorage() });
         const ids = new Set([visit.id()]);
 
         for (const [gap, readBeforeInput] of steps) {
@@ -216,7 +266,7 @@ describe("makeVisit", () => {
     [upTo(Schema.Tuple([idleGapSchema, gapSchema]), 20)],
     ([stays]) =>
       Effect.gen(function* () {
-        const visit = yield* makeVisit(memoryStorage());
+        const visit = yield* makeVisit({ storage: memoryStorage() });
         visit.foreground();
         const ids = new Set([visit.id()]);
 
@@ -244,11 +294,11 @@ describe("makeVisit", () => {
     ([gap]) =>
       Effect.gen(function* () {
         const storage = memoryStorage();
-        const before = yield* makeVisit(storage);
+        const before = yield* makeVisit({ storage });
         const id = before.id();
 
         yield* wait(gap);
-        const after = yield* makeVisit(storage);
+        const after = yield* makeVisit({ storage });
 
         expect(after.id() === id).toBe(gap < idleLimitMillis);
       }),
@@ -260,7 +310,7 @@ describe("makeVisit", () => {
     [upTo(Schema.Literals(["input", "renew", "background", "foreground"]), 30)],
     ([events]) =>
       Effect.gen(function* () {
-        const visit = yield* makeVisit(memoryStorage());
+        const visit = yield* makeVisit({ storage: memoryStorage() });
         const seen = new Set([visit.id()]);
         const reused: string[] = [];
 
@@ -284,12 +334,157 @@ describe("makeVisit", () => {
     [upTo(gapSchema, 10)],
     ([gaps]) =>
       Effect.gen(function* () {
-        const tabA = yield* makeVisit(memoryStorage());
-        const tabB = yield* makeVisit(memoryStorage());
+        const tabA = yield* makeVisit({ storage: memoryStorage() });
+        const tabB = yield* makeVisit({ storage: memoryStorage() });
 
         for (const gap of gaps) {
           yield* wait(gap);
           expect(tabA.id()).not.toBe(tabB.id());
+        }
+      }),
+    ioPropertyOptions()
+  );
+
+  it.effect(
+    "should give a duplicated tab its own Visit while the first tab is open",
+    () =>
+      Effect.gen(function* () {
+        const locks = memoryLocks();
+        const storage = memoryStorage();
+        const first = yield* makeVisit({ storage, lock: locks.page().lock });
+
+        const duplicate = yield* makeVisit({
+          storage: duplicateOf(storage),
+          lock: locks.page().lock,
+        });
+
+        expect(duplicate.id()).not.toBe(first.id());
+      })
+  );
+
+  it.effect(
+    "should keep the Visit at a reload, after the old page unloads",
+    () =>
+      Effect.gen(function* () {
+        const locks = memoryLocks();
+        const storage = memoryStorage();
+        const before = locks.page();
+        const id = (yield* makeVisit({ storage, lock: before.lock })).id();
+
+        before.unload();
+        const after = yield* makeVisit({ storage, lock: locks.page().lock });
+
+        expect(after.id()).toBe(id);
+      })
+  );
+
+  it.effect(
+    "should give a duplicated tab its own Visit after the first tab renews its Visit",
+    () =>
+      Effect.gen(function* () {
+        const locks = memoryLocks();
+        const storage = memoryStorage();
+        const first = yield* makeVisit({ storage, lock: locks.page().lock });
+
+        first.renew();
+        yield* wait(idleLimitMillis);
+        const renewedId = first.id();
+
+        const duplicate = yield* makeVisit({
+          storage: duplicateOf(storage),
+          lock: locks.page().lock,
+        });
+
+        expect(duplicate.id()).not.toBe(renewedId);
+      })
+  );
+
+  it.effect("should hold only the lock of the current Visit", () =>
+    Effect.gen(function* () {
+      const locks = memoryLocks();
+
+      const visit = yield* makeVisit({
+        storage: memoryStorage(),
+        lock: locks.page().lock,
+      });
+
+      visit.renew();
+      yield* wait(idleLimitMillis);
+      const id = visit.id();
+
+      expect([...locks.held]).toEqual([id]);
+    })
+  );
+
+  it.effect(
+    "should start a new Visit when the lock of the stored Visit is refused later",
+    () =>
+      Effect.gen(function* () {
+        let refuse = releaseNothing;
+
+        const lateLock: VisitLock = {
+          hold: (_id, onRefused) => {
+            refuse = onRefused;
+
+            return releaseNothing;
+          },
+        };
+
+        const visit = yield* makeVisit({
+          storage: memoryStorage(),
+          lock: lateLock,
+        });
+
+        const id = visit.id();
+
+        refuse();
+
+        expect(visit.id()).not.toBe(id);
+      })
+  );
+
+  it.effect(
+    "should start a new Visit at each app open when the app keeps no Visit",
+    () =>
+      Effect.gen(function* () {
+        const first = yield* makeVisit();
+
+        yield* wait(1);
+        const second = yield* makeVisit();
+
+        expect(second.id()).not.toBe(first.id());
+      })
+  );
+
+  it.effect.prop(
+    "should never give a tab and its duplicate the same Visit while both are open",
+    [
+      upTo(
+        Schema.Tuple([
+          Schema.Literals(["first", "duplicate"]),
+          Schema.Literals(["input", "renew", "background", "foreground"]),
+          gapSchema,
+        ]),
+        20
+      ),
+    ],
+    ([steps]) =>
+      Effect.gen(function* () {
+        const locks = memoryLocks();
+        const storage = memoryStorage();
+
+        const tabs = {
+          first: yield* makeVisit({ storage, lock: locks.page().lock }),
+          duplicate: yield* makeVisit({
+            storage: duplicateOf(storage),
+            lock: locks.page().lock,
+          }),
+        };
+
+        for (const [tab, event, gap] of steps) {
+          yield* wait(gap);
+          tabs[tab][event]();
+          expect(tabs.first.id()).not.toBe(tabs.duplicate.id());
         }
       }),
     ioPropertyOptions()
@@ -299,7 +494,7 @@ describe("makeVisit", () => {
 describe("visitAttributes", () => {
   it.effect("should put the Visit id on each span and log as session.id", () =>
     Effect.gen(function* () {
-      const visit = yield* makeVisit(memoryStorage());
+      const visit = yield* makeVisit({ storage: memoryStorage() });
       const { layer: base, logs, spans } = recordingTelemetry();
 
       const layer = enrichTelemetry({
@@ -320,7 +515,7 @@ describe("visitAttributes", () => {
     "should give the next span a new session.id after 30 min idle",
     () =>
       Effect.gen(function* () {
-        const visit = yield* makeVisit(memoryStorage());
+        const visit = yield* makeVisit({ storage: memoryStorage() });
         const { layer: base, spans } = recordingTelemetry();
 
         const layer = enrichTelemetry({
@@ -346,7 +541,7 @@ describe("visitAttributes", () => {
     "should give the next span a new session.id after End Session",
     () =>
       Effect.gen(function* () {
-        const visit = yield* makeVisit(memoryStorage());
+        const visit = yield* makeVisit({ storage: memoryStorage() });
         const { layer: base, spans } = recordingTelemetry();
 
         const layer = enrichTelemetry({

@@ -1,5 +1,6 @@
-import { makeVisit } from "@workspace/core/telemetry/visit";
+import { makeVisit, visitStorageKey } from "@workspace/core/telemetry/visit";
 import type { VisitStorage } from "@workspace/core/telemetry/visit";
+import { makeWebVisitLock } from "@workspace/core/telemetry/visit-lock";
 import { Effect } from "effect";
 
 const tabStorage: VisitStorage = {
@@ -9,4 +10,6 @@ const tabStorage: VisitStorage = {
   },
 };
 
-export const visit = Effect.runSync(makeVisit(tabStorage));
+export const visit = Effect.runSync(
+  makeVisit({ lock: makeWebVisitLock(visitStorageKey), storage: tabStorage })
+);

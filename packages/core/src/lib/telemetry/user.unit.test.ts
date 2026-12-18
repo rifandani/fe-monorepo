@@ -17,18 +17,6 @@ import { recordException } from "./defect.ts";
 import { enrichTelemetry } from "./enrichment.ts";
 import { userAttributes } from "./user.ts";
 import { makeVisit, visitAttributes } from "./visit.ts";
-import type { VisitStorage } from "./visit.ts";
-
-const memoryStorage = (): VisitStorage => {
-  const values = new Map<string, string>();
-
-  return {
-    get: (key) => values.get(key),
-    set: (key, value) => {
-      values.set(key, value);
-    },
-  };
-};
 
 const storeWith = (session: AuthLoginResponseSchema | null) => {
   const persistence = makePersistence(
@@ -113,7 +101,7 @@ describe("userAttributes", () => {
     () =>
       Effect.gen(function* () {
         const store = storeWith(signedIn);
-        const visit = yield* makeVisit(memoryStorage());
+        const visit = yield* makeVisit();
         const base = recordingTelemetry();
 
         const session = sessionLayer(
@@ -154,7 +142,7 @@ describe("userAttributes", () => {
     ([session]) =>
       Effect.gen(function* () {
         const store = storeWith(null);
-        const visit = yield* makeVisit(memoryStorage());
+        const visit = yield* makeVisit();
         const base = recordingTelemetry();
 
         const layer = enrichTelemetry({
