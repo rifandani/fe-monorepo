@@ -6,6 +6,7 @@ import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { BatchLogRecordProcessor } from "@opentelemetry/sdk-logs";
 import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-web";
+import { deploymentEnvironmentAttributes } from "@workspace/core/telemetry/deployment-environment";
 import { enrichTelemetry } from "@workspace/core/telemetry/enrichment";
 import { toHeaderRecord } from "@workspace/core/telemetry/otlp-headers";
 import { visitAttributes } from "@workspace/core/telemetry/visit";
@@ -70,7 +71,12 @@ const WebSdkLive = WebSdk.layer(
       resource: {
         serviceName: SERVICE_NAME,
         serviceVersion: SERVICE_VERSION,
-        attributes: browserAttributes(),
+        attributes: {
+          ...browserAttributes(),
+          ...deploymentEnvironmentAttributes({
+            development: import.meta.env.DEV,
+          }),
+        },
       },
       spanProcessor,
       metricReader,

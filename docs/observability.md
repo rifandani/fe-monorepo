@@ -26,6 +26,24 @@ maple query "SELECT ServiceName, count() FROM traces GROUP BY ServiceName"
 
 Add `--format table` for a table that people can read.
 
+### Find slow endpoints
+
+Each request that `Http` sends makes a span of kind `Client` with the name `<METHOD> <Route Template>`, for example `GET /users/{id}`. A request to `/users/1` and a request to `/users/2` make the same span name. The span also has `server.address`, the host that got the request. The code-named span that sent the request (for example `authApi.login`) is its parent.
+
+```bash
+maple top-ops @workspace/spa --metric p95_duration --since 1h   # endpoints by p95 duration
+maple top-ops @workspace/expo --metric error_rate --since 1h    # endpoints by error rate
+maple slow-traces -s @workspace/expo --since 1h                 # the slowest traces
+maple service-map -s @workspace/spa --since 1h                  # edges to external hosts
+maple service-map -s @workspace/expo -e production --since 1d   # production data only
+```
+
+`top-ops` takes the service name as an argument, not as `-s`. Its list also has the code-named spans; the endpoints are the names that start with a method.
+
+Both apps send the resource attribute `deployment.environment.name`: `development` from a dev server or a `__DEV__` build, else `production`. The `-e` flag of `slow-traces` and `service-map` reads it, so production data and development data stay apart on one Maple server.
+
+The service map shows an edge to the API host only when the app calls that host directly. If the spa sends its API requests to its own origin (for example through portless), the edge goes to that origin.
+
 ### Get all telemetry of the Visit of one Defect
 
 Each span and log carries `session.id`: the id of its Visit ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). Metrics do not carry it. A new Visit starts when the app opens, after 30 min idle, and at End Session.

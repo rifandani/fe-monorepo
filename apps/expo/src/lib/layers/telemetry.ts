@@ -1,3 +1,4 @@
+import { deploymentEnvironmentAttributes } from "@workspace/core/telemetry/deployment-environment";
 import { enrichTelemetry } from "@workspace/core/telemetry/enrichment";
 import { toHeaderRecord } from "@workspace/core/telemetry/otlp-headers";
 import { visitAttributes } from "@workspace/core/telemetry/visit";
@@ -39,7 +40,10 @@ const OtlpLive = Layer.unwrap(
       headers,
       loggerMergeWithExisting: true,
       resource: {
-        attributes: { "os.name": Platform.OS },
+        attributes: {
+          "os.name": Platform.OS,
+          ...deploymentEnvironmentAttributes({ development: __DEV__ }),
+        },
         serviceName: SERVICE_NAME,
         serviceVersion: SERVICE_VERSION,
       },
