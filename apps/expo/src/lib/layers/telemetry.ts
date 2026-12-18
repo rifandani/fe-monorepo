@@ -1,6 +1,7 @@
 import { deploymentEnvironmentAttributes } from "@workspace/core/telemetry/deployment-environment";
 import { enrichTelemetry } from "@workspace/core/telemetry/enrichment";
 import { toHeaderRecord } from "@workspace/core/telemetry/otlp-headers";
+import { userAttributes } from "@workspace/core/telemetry/user";
 import { visitAttributes } from "@workspace/core/telemetry/visit";
 import { Effect, Layer, Option } from "effect";
 import { FetchHttpClient } from "effect/http";
@@ -9,6 +10,7 @@ import { Platform } from "react-native";
 
 import { EnvConfig } from "@/lib/layers/env";
 import { navigation } from "@/lib/layers/navigation";
+import { persistence } from "@/lib/layers/persistence";
 import { visit } from "@/lib/layers/visit";
 import { SERVICE_NAME, SERVICE_VERSION } from "@/shared/constants/global";
 
@@ -55,6 +57,6 @@ const OtlpLive = Layer.unwrap(
 );
 
 export const TelemetryLive = enrichTelemetry({
-  attributes: [visitAttributes(visit)],
+  attributes: [visitAttributes(visit), userAttributes(persistence)],
   parent: navigation.parent,
 }).pipe(Layer.provideMerge(OtlpLive));
