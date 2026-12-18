@@ -52,6 +52,8 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 **Route Template**: The path of a request without origin, query and hash, with each id segment replaced by `{id}` (`/users/{id}`). The `url.template` attribute of the Golden Signals. _Avoid_: route, full URL
 
+**Visit**: One continuous use of one app instance, from when it opens until it closes or stays idle too long. All telemetry of a Visit carries its id, so people can follow what one person did. It is not a **Session**: one Visit can have no Session, and one Session can last over many Visits. _Avoid_: session, browser session, user session
+
 ### Session
 
 **Session**: What one successful login produces — the signed-in person together with the credentials that prove it. Each app persists exactly one, or none. _Avoid_: user, appUser, auth state, current user
