@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-import { chromium, errors } from "playwright";
+import { chromium } from "playwright";
 import type { Page, Request } from "playwright";
 import { preview } from "vite";
 
@@ -42,27 +42,34 @@ const describeRequest = (request: Request): string =>
 const isAppRequest = (request: Request): boolean =>
   new URL(request.url()).origin === appOrigin;
 
-const waitForActiveWorker = async (page: Page): Promise<boolean> => {
-  try {
-    await page.waitForFunction(
-      async () => {
-        const registration = await navigator.serviceWorker.getRegistration();
+const waitForActiveWorker = async (page: Page): Promise<boolean> =>
+  await page.evaluate(async (timeoutMs) => {
+    const { promise, resolve } = Promise.withResolvers<boolean>();
 
-        return registration?.active?.state === "activated";
-      },
-      undefined,
-      { timeout: WAIT_FOR_ACTIVE_MS, polling: 250 }
-    );
+    AbortSignal.timeout(timeoutMs).addEventListener("abort", () => {
+      resolve(false);
+    });
 
-    return true;
-  } catch (error) {
-    if (error instanceof errors.TimeoutError) {
-      return false;
-    }
+    const resolveWhenActivated = async (): Promise<void> => {
+      const { active } = await navigator.serviceWorker.ready;
 
-    throw error;
-  }
-};
+      if (active?.state === "activated") {
+        resolve(true);
+
+        return;
+      }
+
+      active?.addEventListener("statechange", () => {
+        if (active.state === "activated") {
+          resolve(true);
+        }
+      });
+    };
+
+    void resolveWhenActivated();
+
+    return await promise;
+  }, WAIT_FOR_ACTIVE_MS);
 
 const registerAgain = async (page: Page): Promise<string | null> =>
   await page.evaluate(async (url) => {
