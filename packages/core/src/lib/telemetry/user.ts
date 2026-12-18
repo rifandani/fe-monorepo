@@ -1,9 +1,7 @@
 import type { SessionStore } from "@workspace/core/session/session-machine";
 import type { TelemetryAttributeSource } from "@workspace/core/telemetry/enrichment";
 
-export interface UserAttributes {
-  readonly "user.id"?: string;
-}
+export type UserAttributes = Readonly<{ "user.id"?: string }>;
 
 export const userAttributes =
   ({ registry, sessionAtom }: SessionStore): TelemetryAttributeSource =>
