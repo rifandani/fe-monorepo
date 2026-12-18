@@ -1,11 +1,8 @@
 import { routeTemplateOfSegments } from "@workspace/core/telemetry/navigation";
 
-export interface NavigationHandlers {
-  readonly start: (routeTemplate: string) => void;
-  readonly settle: () => void;
-}
-
-export const watchRouteChanges = (handlers: NavigationHandlers) => {
+export const watchRouteChanges = (
+  navigate: (routeTemplate: string) => void
+) => {
   let lastPathname: string | undefined;
 
   return (pathname: string, segments: readonly string[]): void => {
@@ -14,7 +11,6 @@ export const watchRouteChanges = (handlers: NavigationHandlers) => {
     }
 
     lastPathname = pathname;
-    handlers.start(routeTemplateOfSegments(segments));
-    handlers.settle();
+    navigate(routeTemplateOfSegments(segments));
   };
 };

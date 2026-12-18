@@ -96,7 +96,9 @@ describe("enrichTelemetry", () => {
             Option.match(span.parent, {
               onNone: () => "none",
               onSome: (parent) =>
-                Predicate.isTagged(parent, "Span") ? parent.name : parent.spanId,
+                Predicate.isTagged(parent, "Span")
+                  ? parent.name
+                  : parent.spanId,
             }),
           ])
         );

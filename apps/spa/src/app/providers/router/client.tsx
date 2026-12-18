@@ -109,6 +109,10 @@ export const router = createRouter({
 sessionGate.watch(router);
 
 watchNavigation(router, {
-  settle: () => appRuntime.runFork(navigation.settle),
-  start: (routeTemplate) => appRuntime.runFork(navigation.start(routeTemplate)),
+  settle: () => {
+    void appRuntime.runPromise(navigation.settle);
+  },
+  start: (routeTemplate) => {
+    void appRuntime.runPromise(navigation.start(routeTemplate));
+  },
 });

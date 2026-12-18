@@ -1,4 +1,12 @@
-import { Context, Effect, Layer, Logger, Option, References, Tracer } from "effect";
+import {
+  Context,
+  Effect,
+  Layer,
+  Logger,
+  Option,
+  References,
+  Tracer,
+} from "effect";
 
 export type TelemetryAttributes = Readonly<Record<string, string>>;
 
