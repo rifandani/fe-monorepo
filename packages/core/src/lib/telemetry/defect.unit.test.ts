@@ -1,57 +1,10 @@
 import { describe, expect, it } from "@effect/vitest";
 import { fc, test } from "@fast-check/vitest";
-import {
-  Context,
-  Effect,
-  Exit,
-  Logger,
-  Option,
-  Predicate,
-  Schema,
-  Tracer,
-} from "effect";
-import type { LogLevel } from "effect";
+import { Effect, Exit, Schema } from "effect";
+
+import { recordingLogger, recordingTracer, silentLogs } from "@test/telemetry";
 
 import { recordException, toReportedError } from "./defect.ts";
-
-const recordingTracer = () => {
-  const spans: Tracer.NativeSpan[] = [];
-
-  const tracer = Tracer.make({
-    span: (options) => {
-      const span = new Tracer.NativeSpan(options);
-      spans.push(span);
-
-      return span;
-    },
-  });
-
-  return { spans, tracer };
-};
-
-const recordingLogger = () => {
-  const logs: {
-    level: LogLevel.LogLevel;
-    message: unknown;
-    spanName: string | undefined;
-  }[] = [];
-
-  const logger = Logger.make((options) => {
-    const span = Option.getOrUndefined(
-      Context.getOption(options.fiber.context, Tracer.ParentSpan)
-    );
-
-    logs.push({
-      level: options.logLevel,
-      message: options.message,
-      spanName: Predicate.isTagged(span, "Span") ? span.name : undefined,
-    });
-  });
-
-  return { layer: Logger.layer([logger]), logs };
-};
-
-const silentLogs = Logger.layer([]);
 
 const unstringableThrownArb = fc.anything().map((toString) => ({ toString }));
 
@@ -171,7 +124,12 @@ describe("recordException", () => {
       );
 
       expect(logs).toEqual([
-        { level: "Error", message: ["boom"], spanName: "mutation.onError" },
+        {
+          annotations: { "error.message": "boom" },
+          level: "Error",
+          message: ["boom"],
+          spanName: "mutation.onError",
+        },
       ]);
     })
   );

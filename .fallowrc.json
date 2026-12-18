@@ -19,6 +19,10 @@
       "exports": ["*"]
     },
     {
+      "file": "vitest.telemetry.ts",
+      "exports": ["*"]
+    },
+    {
       "file": "apps/spa/src/features/master-design/**",
       "exports": ["*"]
     }

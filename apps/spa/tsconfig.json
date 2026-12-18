@@ -5,7 +5,8 @@
       "react": ["./node_modules/@types/react"],
       "@/*": ["./src/*"],
       // Mirrors the `@test/arbitraries` alias in vitest.config.ts.
-      "@test/arbitraries": ["../../vitest.arbitraries.ts"]
+      "@test/arbitraries": ["../../vitest.arbitraries.ts"],
+      "@test/telemetry": ["../../vitest.telemetry.ts"]
     },
     "resolveJsonModule": true,
     "types": ["vite/client", "react"]
