@@ -83,3 +83,13 @@ maple traces --errors --since 1h
 ```
 
 The self-hosted binary has no MCP server and no alerting. Only Maple Cloud has them.
+
+## Maple Cloud
+
+This template does not use Maple Cloud. A fork can move from the self-hosted binary to Maple Cloud with no code change, because the apps send plain OTLP. The fork changes only the endpoint and the ingest key in the env values of each app (step 6 above). The client headers still carry only the ingest key. Never put the access token in a `VITE_` or `EXPO_PUBLIC_` value.
+
+With Maple Cloud, the fork gets these features:
+
+- **Alerting, uptime checks, anomaly detection and cost monitoring.** This template does not have them ([out-of-scope record](../.out-of-scope/maple-cloud-features.md)).
+- **The Maple sessions page and the `maple users` and `maple events` commands.** With the self-hosted binary, they stay empty. The data is in the store, and `maple query` reads it ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)).
+- **The MCP server and multi-user access.** The self-hosted binary has neither ([ADR-0016](adr/0016-maple-is-the-telemetry-backend.md)).
