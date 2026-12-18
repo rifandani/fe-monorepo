@@ -1,8 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { fc, test } from "@fast-check/vitest";
-import { Effect, Exit, Schema } from "effect";
-
 import { recordingLogger, recordingTracer, silentLogs } from "@test/telemetry";
+import { Effect, Exit, Schema } from "effect";
 
 import { recordException, toReportedError } from "./defect.ts";
 

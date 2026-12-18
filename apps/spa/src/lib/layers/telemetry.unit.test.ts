@@ -22,7 +22,9 @@ const otelTelemetry = () => {
       WebSdk.layer(() => ({
         resource: { serviceName: "test" },
         spanProcessor: new SimpleSpanProcessor(spanExporter),
-        logRecordProcessor: new SimpleLogRecordProcessor({ exporter: logExporter }),
+        logRecordProcessor: new SimpleLogRecordProcessor({
+          exporter: logExporter,
+        }),
       }))
     )
   );

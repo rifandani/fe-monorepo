@@ -257,12 +257,7 @@ describe("makeVisit", () => {
 
   it.effect.prop(
     "should never reuse an id after End Session",
-    [
-      upTo(
-        Schema.Literals(["input", "renew", "background", "foreground"]),
-        30
-      ),
-    ],
+    [upTo(Schema.Literals(["input", "renew", "background", "foreground"]), 30)],
     ([events]) =>
       Effect.gen(function* () {
         const visit = yield* makeVisit(memoryStorage());

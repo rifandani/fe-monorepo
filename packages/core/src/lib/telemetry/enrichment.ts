@@ -8,9 +8,7 @@ export interface TelemetryEnrichment {
   readonly attributes: readonly TelemetryAttributeSource[];
 }
 
-const readAttributes = (
-  enrichment: TelemetryEnrichment
-): TelemetryAttributes =>
+const readAttributes = (enrichment: TelemetryEnrichment): TelemetryAttributes =>
   Object.fromEntries(
     enrichment.attributes.flatMap((source) => Object.entries(source()))
   );

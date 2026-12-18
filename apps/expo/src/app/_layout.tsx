@@ -2,8 +2,8 @@ import { useAtomValue } from "@effect/atom-react";
 import { PersistenceProvider } from "@workspace/core/persistence/provider";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppState } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { syncAppearanceWithTheme } from "@/lib/appearance";

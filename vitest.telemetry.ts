@@ -1,4 +1,12 @@
-import { Context, Layer, Logger, Option, Predicate, References, Tracer } from "effect";
+import {
+  Context,
+  Layer,
+  Logger,
+  Option,
+  Predicate,
+  References,
+  Tracer,
+} from "effect";
 import type { LogLevel } from "effect";
 
 export const recordingTracer = () => {
