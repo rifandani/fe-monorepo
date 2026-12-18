@@ -75,6 +75,37 @@ Know these limits:
 - In the spa, a duplicated tab copies `sessionStorage`, so the two tabs start with the same Visit.
 - In expo, the Visit is kept in the Persistence storage. If the device stops the app in the background and the person comes back within 30 min, the Visit continues.
 
+### Find the Defects of one person
+
+When a Session exists, each span and log carries `user.id`: the opaque id of the Session, and nothing more ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). Metrics do not carry it. After End Session, the next span has no `user.id`, and it is in a new Visit.
+
+For example, person 42 says "the profile page broke":
+
+1. Find the error logs of the person, with their Visit:
+
+   ```bash
+   maple query "SELECT Timestamp, ServiceName, Body, TraceId, LogAttributes['session.id'] AS Visit FROM logs WHERE LogAttributes['user.id'] = '42' AND SeverityNumber >= 17 AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 7d
+   ```
+
+2. Find the failed spans of the person:
+
+   ```bash
+   maple query "SELECT Timestamp, ServiceName, SpanName, TraceId, StatusMessage FROM traces WHERE SpanAttributes['user.id'] = '42' AND StatusCode = 'Error' AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 7d
+   ```
+
+Then run `maple trace <trace-id>` for one Defect, or get all telemetry of its Visit with the recipe above. The value of `user.id` is a string, so put it in quotes.
+
+In Maple v0.6.4, `maple users` and `maple user` work only with Maple Cloud. With the self-hosted binary, use `maple query`.
+
+Know these limits:
+
+- In the spa, End Session in one tab removes `user.id` in the other tabs only when they read the stored Session again, for example before a token refresh. Until then, their spans can carry the old `user.id`.
+- The id comes from the auth API. In a fork, `user.id` must be an opaque id: never an email, a phone number or a name.
+
+#### Privacy
+
+`user.id` is personal data under laws such as GDPR and UU PDP. A fork that keeps it must state it in its privacy notice. The name, email and username of the Session never go to telemetry. The return type of `userAttributes` (`packages/core/src/lib/telemetry/user.ts`) allows only `user.id`, and a Property Test fails if a span or log carries the name, email or username.
+
 ## Production (self-hosted)
 
 Run the same binary on a server that you control. Maple Cloud is not used.
