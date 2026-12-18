@@ -6,11 +6,14 @@ import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { BatchLogRecordProcessor } from "@opentelemetry/sdk-logs";
 import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-web";
+import { enrichTelemetry } from "@workspace/core/telemetry/enrichment";
 import { toHeaderRecord } from "@workspace/core/telemetry/otlp-headers";
-import { Effect, Option } from "effect";
+import { visitAttributes } from "@workspace/core/telemetry/visit";
+import { Effect, Layer, Option } from "effect";
 
 import { env, EnvConfig } from "@/lib/layers/env";
 import type { otelLogLevels } from "@/lib/layers/env";
+import { visit } from "@/lib/layers/visit";
 import { SERVICE_NAME, SERVICE_VERSION } from "@/shared/constants/global";
 
 const { otelEndpoint } = env;
@@ -57,7 +60,7 @@ const browserAttributes = () => ({
   "user_agent.original": globalThis.navigator?.userAgent ?? "unknown",
 });
 
-export const TelemetryLive = WebSdk.layer(
+const WebSdkLive = WebSdk.layer(
   Effect.gen(function* () {
     const logLevel = yield* EnvConfig.otelLogLevel;
 
@@ -75,3 +78,7 @@ export const TelemetryLive = WebSdk.layer(
     };
   })
 );
+
+export const TelemetryLive = enrichTelemetry({
+  attributes: [visitAttributes(visit)],
+}).pipe(Layer.provideMerge(WebSdkLive));
