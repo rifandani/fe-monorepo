@@ -35,10 +35,6 @@ if (appUrl === undefined) {
 }
 
 const appOrigin = new URL(appUrl).origin;
-const workerErrors: string[] = [];
-const pageErrors: string[] = [];
-const failedRequests: string[] = [];
-let workerStatus: string | null = null;
 
 const describeRequest = (request: Request): string =>
   `${request.method()} ${request.url()}${request.serviceWorker() === null ? "" : " (service worker)"}`;
@@ -80,6 +76,11 @@ const registerAgain = async (page: Page): Promise<string | null> =>
   }, SERVICE_WORKER_URL);
 
 const runCheck = async (): Promise<void> => {
+  const workerErrors: string[] = [];
+  const pageErrors: string[] = [];
+  const failedRequests: string[] = [];
+  let workerStatus: string | null = null;
+
   const browser = await chromium.launch();
 
   try {
