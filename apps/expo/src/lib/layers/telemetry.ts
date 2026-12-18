@@ -1,10 +1,13 @@
+import { enrichTelemetry } from "@workspace/core/telemetry/enrichment";
 import { toHeaderRecord } from "@workspace/core/telemetry/otlp-headers";
+import { visitAttributes } from "@workspace/core/telemetry/visit";
 import { Effect, Layer, Option } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { Otlp, OtlpExporter, OtlpSerialization } from "effect/observability";
 import { Platform } from "react-native";
 
 import { EnvConfig } from "@/lib/layers/env";
+import { visit } from "@/lib/layers/visit";
 import { SERVICE_NAME, SERVICE_VERSION } from "@/shared/constants/global";
 
 const devEndpoint = (): string =>
@@ -15,7 +18,7 @@ const resolveEndpoint = (configured: Option.Option<string>) =>
     __DEV__ ? Option.some(devEndpoint()) : Option.none()
   );
 
-export const TelemetryLive = Layer.unwrap(
+const OtlpLive = Layer.unwrap(
   Effect.gen(function* () {
     const maybeEndpoint = yield* EnvConfig.otelEndpoint;
     const maybeHeaders = yield* EnvConfig.otelHeaders;
@@ -45,3 +48,7 @@ export const TelemetryLive = Layer.unwrap(
     );
   })
 );
+
+export const TelemetryLive = enrichTelemetry({
+  attributes: [visitAttributes(visit)],
+}).pipe(Layer.provideMerge(OtlpLive));
