@@ -10,6 +10,7 @@ import {
 } from "@opentelemetry/sdk-trace-web";
 import { enrichTelemetry } from "@workspace/core/telemetry/enrichment";
 import { makeNavigation } from "@workspace/core/telemetry/navigation";
+import { routeTemplateSchema } from "@workspace/core/telemetry/route-template";
 import { Effect, Fiber, Layer } from "effect";
 import { TestClock } from "effect/testing";
 
@@ -79,7 +80,7 @@ describe("enrichTelemetry over the OpenTelemetry web SDK", () => {
         const { layer, navigation, spanExporter } = otelTelemetry();
 
         const exported = yield* Effect.gen(function* () {
-          yield* navigation.start("/users/{id}");
+          yield* navigation.start(routeTemplateSchema.make("/users/{id}"));
           yield* Effect.void.pipe(Effect.withSpan("userApi.getDetail"));
           const settled = yield* Effect.forkChild(navigation.settle);
           yield* TestClock.adjust("1 second");

@@ -1,19 +1,37 @@
 import type { AnyRouter } from "@tanstack/react-router";
-import { routeTemplateOfRouteId } from "@workspace/core/telemetry/navigation";
+import {
+  routeTemplateOfRouteId,
+  unmatchedRouteTemplate,
+} from "@workspace/core/telemetry/route-template";
+import type { RouteTemplate } from "@workspace/core/telemetry/route-template";
+
+interface MatchedRoute {
+  readonly id: string;
+}
+
+type MatchedRoutes = readonly [
+  matchedRoutes: unknown,
+  rawParams: unknown,
+  foundRoute: MatchedRoute | undefined,
+];
 
 export interface NavigationRouter {
   readonly subscribe: AnyRouter["subscribe"];
-  readonly getMatchedRoutes: (
-    pathname: string
-  ) => readonly [unknown, unknown, { readonly id: string } | undefined];
+  readonly getMatchedRoutes: (pathname: string) => MatchedRoutes;
 }
 
 export interface NavigationHandlers {
-  readonly start: (routeTemplate: string) => void;
+  readonly start: (routeTemplate: RouteTemplate) => void;
   readonly settle: () => void;
 }
 
-const unmatchedRouteTemplate = "/{unmatched}";
+const routeTemplateOf = (matchedRoutes: MatchedRoutes): RouteTemplate => {
+  const foundRoute: MatchedRoute | undefined = matchedRoutes[2];
+
+  return foundRoute === undefined
+    ? unmatchedRouteTemplate
+    : routeTemplateOfRouteId(foundRoute.id);
+};
 
 export const watchNavigation = (
   router: NavigationRouter,
@@ -24,12 +42,8 @@ export const watchNavigation = (
       return;
     }
 
-    const { 2: route } = router.getMatchedRoutes(toLocation.pathname);
-
     handlers.start(
-      route === undefined
-        ? unmatchedRouteTemplate
-        : routeTemplateOfRouteId(route.id)
+      routeTemplateOf(router.getMatchedRoutes(toLocation.pathname))
     );
   });
 

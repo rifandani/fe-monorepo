@@ -1,48 +1,7 @@
+import type { QueryClient } from "@tanstack/react-query";
+import type { RouteTemplate } from "@workspace/core/telemetry/route-template";
 import { Clock, Duration, Effect, Exit, Option } from "effect";
 import type { Tracer } from "effect";
-
-const toTemplate = (segments: readonly string[]) => `/${segments.join("/")}`;
-
-const isGroup = (segment: string) => /^\(.*\)$/u.test(segment);
-
-const tanstackSegment = (segment: string): readonly string[] => {
-  if (
-    segment === "" ||
-    segment === "__root__" ||
-    segment.startsWith("_") ||
-    isGroup(segment)
-  ) {
-    return [];
-  }
-
-  if (segment === "$") {
-    return ["{splat}"];
-  }
-
-  const braced = /\{-?\$(?<name>[^}]+)\}/u.exec(segment)?.groups?.name;
-
-  if (braced !== undefined) {
-    return [`{${braced}}`];
-  }
-
-  return [segment.startsWith("$") ? `{${segment.slice(1)}}` : segment];
-};
-
-export const routeTemplateOfRouteId = (routeId: string): string =>
-  toTemplate(routeId.split("/").flatMap(tanstackSegment));
-
-const expoSegment = (segment: string): readonly string[] => {
-  if (segment === "index" || isGroup(segment)) {
-    return [];
-  }
-
-  const param = /^\[(?:\.\.\.)?(?<name>[^\]]+)\]$/u.exec(segment)?.groups?.name;
-
-  return [param === undefined ? segment : `{${param}}`];
-};
-
-export const routeTemplateOfSegments = (segments: readonly string[]): string =>
-  toTemplate(segments.flatMap(expoSegment));
 
 const quietWindow = Duration.millis(100);
 
@@ -52,8 +11,12 @@ export interface NavigationOptions {
   readonly busy: () => boolean;
 }
 
+export const queryClientBusy =
+  (queryClient: Pick<QueryClient, "isFetching" | "isMutating">) => () =>
+    queryClient.isFetching() + queryClient.isMutating() > 0;
+
 export interface Navigation {
-  readonly start: (routeTemplate: string) => Effect.Effect<void>;
+  readonly start: (routeTemplate: RouteTemplate) => Effect.Effect<void>;
   readonly settle: Effect.Effect<void>;
   readonly parent: () => Option.Option<Tracer.AnySpan>;
 }
@@ -71,7 +34,7 @@ export const makeNavigation = (options: NavigationOptions): Navigation => {
       }
     });
 
-  const start = (routeTemplate: string) =>
+  const start = (routeTemplate: RouteTemplate) =>
     Effect.gen(function* () {
       if (open !== undefined) {
         yield* endOpen(open, Exit.interrupt());

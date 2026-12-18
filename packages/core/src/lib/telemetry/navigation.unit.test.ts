@@ -1,82 +1,16 @@
 import { describe, expect, it } from "@effect/vitest";
-import { fc, test } from "@fast-check/vitest";
 import { ioPropertyOptions } from "@test/arbitraries";
 import { recordingTelemetry } from "@test/telemetry";
+import { makeTestQueryClient } from "@workspace/core/utils/test-query-client";
 import { Effect, Exit, Fiber, Layer, Option, Predicate, Schema } from "effect";
 import type { Tracer } from "effect";
 import { TestClock } from "effect/testing";
 
 import { enrichTelemetry } from "./enrichment.ts";
-import {
-  makeNavigation,
-  routeTemplateOfRouteId,
-  routeTemplateOfSegments,
-} from "./navigation.ts";
+import { makeNavigation, queryClientBusy } from "./navigation.ts";
+import { routeTemplateSchema } from "./route-template.ts";
 
-const paramName = fc.stringMatching(/^[a-z][a-zA-Z0-9]{0,8}$/u);
-const staticSegment = fc.stringMatching(/^[a-z][a-z0-9-]{0,8}$/u);
-
-describe("routeTemplateOfRouteId", () => {
-  test.each([
-    ["/", "/"],
-    ["__root__", "/"],
-    ["/login", "/login"],
-    ["/users/$id", "/users/{id}"],
-    ["/users/$id/", "/users/{id}"],
-    ["/files/$", "/files/{splat}"],
-    ["/_auth/dashboard", "/dashboard"],
-    ["/(admin)/settings", "/settings"],
-    ["/posts/{-$page}", "/posts/{page}"],
-    ["/posts/{$slug}.html", "/posts/{slug}"],
-  ])("should map the route id %s to %s", (routeId, template) => {
-    expect(routeTemplateOfRouteId(routeId)).toBe(template);
-  });
-
-  test.prop([
-    fc.array(
-      fc.oneof(
-        staticSegment,
-        paramName.map((name) => `$${name}`)
-      )
-    ),
-  ])(
-    "should give a template with no param marker, query or hash for any route id",
-    (segments) => {
-      expect(routeTemplateOfRouteId(`/${segments.join("/")}`)).toMatch(
-        /^\/[^$?#[\]]*$/u
-      );
-    }
-  );
-});
-
-describe("routeTemplateOfSegments", () => {
-  test.each([
-    [[], "/"],
-    [["index"], "/"],
-    [["(tabs)"], "/"],
-    [["(tabs)", "profile"], "/profile"],
-    [["users", "[id]"], "/users/{id}"],
-    [["[...unmatched]"], "/{unmatched}"],
-    [["login"], "/login"],
-  ])("should map the segments %j to %s", (segments, template) => {
-    expect(routeTemplateOfSegments(segments)).toBe(template);
-  });
-
-  test.prop([
-    fc.array(
-      fc.oneof(
-        staticSegment,
-        paramName.map((name) => `[${name}]`),
-        paramName.map((name) => `(${name})`)
-      )
-    ),
-  ])(
-    "should give a template with no group, param marker, query or hash for any segments",
-    (segments) => {
-      expect(routeTemplateOfSegments(segments)).toMatch(/^\/[^$?#[\]()]*$/u);
-    }
-  );
-});
+const route = (value: string) => routeTemplateSchema.make(value);
 
 const endOf = (span: Tracer.NativeSpan) =>
   Predicate.isTagged(span.status, "Ended")
@@ -124,7 +58,7 @@ describe("makeNavigation", () => {
         const { layer, navigation, spans } = withNavigation();
 
         yield* navigation
-          .start("/users/{id}")
+          .start(route("/users/{id}"))
           .pipe(Effect.withSpan("click"), Effect.provide(layer));
 
         expect(parentOf(spans, "navigate /users/{id}")).toBe("none");
@@ -139,9 +73,9 @@ describe("makeNavigation", () => {
         const { layer, navigation, spans } = withNavigation();
 
         yield* navigation
-          .start("/")
+          .start(route("/"))
           .pipe(
-            Effect.andThen(navigation.start("/login")),
+            Effect.andThen(navigation.start(route("/login"))),
             Effect.provide(layer)
           );
 
@@ -160,7 +94,7 @@ describe("makeNavigation", () => {
         const { layer, navigation, spans } = withNavigation(() => fetching);
 
         yield* Effect.gen(function* () {
-          yield* navigation.start("/users/{id}");
+          yield* navigation.start(route("/users/{id}"));
           const settled = yield* Effect.forkChild(navigation.settle);
           yield* Effect.void.pipe(Effect.withSpan("userApi.getDetail"));
           fetching = false;
@@ -184,7 +118,7 @@ describe("makeNavigation", () => {
         const { layer, navigation, spans } = withNavigation(() => true);
 
         yield* Effect.gen(function* () {
-          yield* navigation.start("/slow");
+          yield* navigation.start(route("/slow"));
           const settled = yield* Effect.forkChild(navigation.settle);
           yield* TestClock.adjust("9 seconds");
           expect(openSpans(spans)).toEqual(["navigate /slow"]);
@@ -216,11 +150,36 @@ describe("makeNavigation", () => {
                   )
                 )
               )
-            : navigation.start(command)
+            : navigation.start(route(command))
         ).pipe(Effect.provide(layer));
 
         expect(openSpans(spans).length).toBeLessThanOrEqual(1);
       }),
     ioPropertyOptions()
+  );
+});
+
+describe("queryClientBusy", () => {
+  it.effect(
+    "should tell that a route is busy only while a query is in flight",
+    () =>
+      Effect.gen(function* () {
+        const queryClient = makeTestQueryClient();
+        const busy = queryClientBusy(queryClient);
+        const response = Promise.withResolvers<string>();
+
+        const before = busy();
+
+        const fetching = queryClient.query({
+          queryFn: async () => await response.promise,
+          queryKey: ["route"],
+        });
+
+        const during = busy();
+        response.resolve("loaded");
+        yield* Effect.promise(async () => await fetching);
+
+        expect([before, during, busy()]).toEqual([false, true, false]);
+      })
   );
 });
