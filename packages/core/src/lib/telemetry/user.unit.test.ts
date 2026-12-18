@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { ioPropertyOptions, signedInSessionArbitrary } from "@test/arbitraries";
 import { recordingTelemetry } from "@test/telemetry";
+import { authLoginResponseSchema } from "@workspace/core/auth/schemas";
 import type { AuthLoginResponseSchema } from "@workspace/core/auth/schemas";
 import { makePersistence } from "@workspace/core/persistence/persistence";
 import {
@@ -9,7 +10,7 @@ import {
   startSession,
 } from "@workspace/core/session/session";
 import { SessionRefresh } from "@workspace/core/session/session-refresh";
-import { Effect, Layer } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { KeyValueStore } from "effect/persistence";
 
 import { recordException } from "./defect.ts";
@@ -43,7 +44,7 @@ const storeWith = (session: AuthLoginResponseSchema | null) => {
   return persistence;
 };
 
-const signedIn = {
+const signedIn = Schema.decodeSync(authLoginResponseSchema)({
   accessToken: "access",
   email: "emily@example.com",
   firstName: "Emily",
@@ -53,7 +54,7 @@ const signedIn = {
   lastName: "Johnson",
   refreshToken: "refresh",
   username: "emilys",
-} as AuthLoginResponseSchema;
+});
 
 const sessionLayer = (
   store: ReturnType<typeof storeWith>,
