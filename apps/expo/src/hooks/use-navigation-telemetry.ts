@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { usePathname, useSegments } from "expo-router";
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 import { navigation } from "@/lib/layers/navigation";
 import { appRuntime } from "@/lib/layers/runtime";
@@ -12,11 +12,13 @@ const routeChanged = watchRouteChanges((routeTemplate) => {
   );
 });
 
+const useEffectBeforeScreenRequests = useLayoutEffect;
+
 export const useNavigationTelemetry = (): void => {
   const pathname = usePathname();
   const segments = useSegments();
 
-  useEffect(() => {
+  useEffectBeforeScreenRequests(() => {
     routeChanged(pathname, segments);
   }, [pathname, segments]);
 };
