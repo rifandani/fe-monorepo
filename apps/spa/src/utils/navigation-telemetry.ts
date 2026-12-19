@@ -37,11 +37,14 @@ export const watchNavigation = (
   router: NavigationRouter,
   handlers: NavigationHandlers
 ): void => {
-  router.subscribe("onBeforeNavigate", ({ pathChanged, toLocation }) => {
-    if (!pathChanged) {
+  let startedPathname: string | undefined;
+
+  router.subscribe("onBeforeNavigate", ({ toLocation }) => {
+    if (toLocation.pathname === startedPathname) {
       return;
     }
 
+    startedPathname = toLocation.pathname;
     handlers.start(
       routeTemplateOf(router.getMatchedRoutes(toLocation.pathname))
     );

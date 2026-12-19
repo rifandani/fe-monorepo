@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import { watchNavigation } from "./navigation-telemetry";
 
-const makeRouter = () => {
+const makeRouter = (slowLoader: Promise<unknown> = Promise.resolve()) => {
   const rootRoute = createRootRoute();
 
   const routeTree = rootRoute.addChildren([
@@ -23,6 +23,13 @@ const makeRouter = () => {
       path: "/private",
     }),
     createRoute({ getParentRoute: () => rootRoute, path: "/users/$id" }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      loader: async () => {
+        await slowLoader;
+      },
+      path: "/reports/$id",
+    }),
   ]);
 
   return createRouter({
@@ -85,6 +92,24 @@ describe("watchNavigation", () => {
 
     expect(calls.filter((call) => call.startsWith("start"))).toEqual([
       "start /",
+    ]);
+  });
+
+  it("should not start a second navigate span when the page changes only the hash before the route resolves", async () => {
+    const loader = Promise.withResolvers<undefined>();
+    const router = makeRouter(loader.promise);
+    const { calls, handlers } = recordingHandlers();
+    watchNavigation(router, handlers);
+
+    await router.load();
+    const firstLoad = router.navigate({ href: "/reports/1" });
+    const hashChange = router.navigate({ href: "/reports/1#section" });
+    loader.resolve(undefined);
+    await Promise.all([firstLoad, hashChange]);
+
+    expect(calls.filter((call) => call.startsWith("start"))).toEqual([
+      "start /",
+      "start /reports/{id}",
     ]);
   });
 
