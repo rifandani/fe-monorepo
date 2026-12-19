@@ -6,11 +6,18 @@ import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { BatchLogRecordProcessor } from "@opentelemetry/sdk-logs";
 import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-web";
+import { deploymentEnvironmentAttributes } from "@workspace/core/telemetry/deployment-environment";
+import { enrichTelemetry } from "@workspace/core/telemetry/enrichment";
 import { toHeaderRecord } from "@workspace/core/telemetry/otlp-headers";
-import { Effect, Option } from "effect";
+import { userAttributes } from "@workspace/core/telemetry/user";
+import { visitAttributes } from "@workspace/core/telemetry/visit";
+import { Effect, Layer, Option } from "effect";
 
 import { env, EnvConfig } from "@/lib/layers/env";
 import type { otelLogLevels } from "@/lib/layers/env";
+import { navigation } from "@/lib/layers/navigation";
+import { persistence } from "@/lib/layers/persistence";
+import { visit } from "@/lib/layers/visit";
 import { SERVICE_NAME, SERVICE_VERSION } from "@/shared/constants/global";
 
 const { otelEndpoint } = env;
@@ -57,7 +64,7 @@ const browserAttributes = () => ({
   "user_agent.original": globalThis.navigator?.userAgent ?? "unknown",
 });
 
-export const TelemetryLive = WebSdk.layer(
+const WebSdkLive = WebSdk.layer(
   Effect.gen(function* () {
     const logLevel = yield* EnvConfig.otelLogLevel;
 
@@ -67,7 +74,12 @@ export const TelemetryLive = WebSdk.layer(
       resource: {
         serviceName: SERVICE_NAME,
         serviceVersion: SERVICE_VERSION,
-        attributes: browserAttributes(),
+        attributes: {
+          ...browserAttributes(),
+          ...deploymentEnvironmentAttributes({
+            development: import.meta.env.DEV,
+          }),
+        },
       },
       spanProcessor,
       metricReader,
@@ -75,3 +87,8 @@ export const TelemetryLive = WebSdk.layer(
     };
   })
 );
+
+export const TelemetryLive = enrichTelemetry({
+  attributes: [visitAttributes(visit), userAttributes(persistence)],
+  parent: navigation.parent,
+}).pipe(Layer.provideMerge(WebSdkLive));

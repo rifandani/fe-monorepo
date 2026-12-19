@@ -13,6 +13,7 @@
 - **Expo delivers telemetry when the app goes to the background,** with a 5 s timeout. As in the spa ([ADR-0011](./0011-browser-telemetry-delivery.md)), the flush never rejects and is best effort.
 - **In development, Expo finds the local backend** when no endpoint is set (`127.0.0.1` on iOS, `10.0.2.2` on the Android emulator). A build that is not a dev build and has no endpoint exports nothing.
 - **Agents query Maple with its CLI,** which prints JSON. The self-hosted binary has no MCP server.
+- **Visits, people and route changes go out as plain OpenTelemetry attributes and spans,** not through Maple's SDK or ingest endpoints ([ADR-0019](./0019-product-telemetry-without-the-maple-sdk.md)).
 
 ## Considered Options
 

@@ -207,6 +207,16 @@ const withGoldenSignals = <R>(
     })
   );
 
+const spanNameOf = (request: HttpClientRequest.HttpClientRequest) =>
+  `${request.method} ${urlTemplateOf(request.url)}`;
+
+const withEndpointSpanNames = <E, R>(
+  client: HttpClient.HttpClient.With<E, R>
+) =>
+  HttpClient.transform(client, (effect) =>
+    Effect.provideService(effect, HttpClient.SpanNameGenerator, spanNameOf)
+  );
+
 const makeHttpClient = (
   client: HttpClient.HttpClient,
   session: Session["Service"] | undefined,
@@ -228,7 +238,8 @@ const makeHttpClient = (
     HttpClient.transformResponse((response) =>
       response.pipe(Effect.flatMap(failOnErrorStatus), Effect.timeout(timeout))
     ),
-    withGoldenSignals
+    withGoldenSignals,
+    withEndpointSpanNames
   );
 };
 
