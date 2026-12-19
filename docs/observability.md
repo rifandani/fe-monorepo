@@ -51,22 +51,22 @@ Each span and log carries `session.id`: the id of its Visit ([ADR-0019](adr/0019
 1. Find the Defect and its Visit id. A severity number of 17 or more is an error:
 
    ```bash
-   maple query "SELECT Timestamp, ServiceName, Body, TraceId, LogAttributes['session.id'] AS Visit FROM logs WHERE SeverityNumber >= 17 AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 1h
+   maple query "SELECT Timestamp, ServiceName, Body, TraceId, LogAttributes['session.id'] AS Visit FROM logs WHERE \$__orgFilter AND SeverityNumber >= 17 AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 1h
    ```
 
 2. Get all spans of that Visit, in time order:
 
    ```bash
-   maple query "SELECT Timestamp, ServiceName, SpanName, TraceId, Duration, StatusCode FROM traces WHERE SpanAttributes['session.id'] = '<visit id>' AND \$__timeFilter(Timestamp) ORDER BY Timestamp" --since 1d
+   maple query "SELECT Timestamp, ServiceName, SpanName, TraceId, Duration, StatusCode FROM traces WHERE \$__orgFilter AND SpanAttributes['session.id'] = '<visit id>' AND \$__timeFilter(Timestamp) ORDER BY Timestamp" --since 1d
    ```
 
 3. Get all logs of that Visit:
 
    ```bash
-   maple query "SELECT Timestamp, ServiceName, SeverityText, Body, TraceId FROM logs WHERE LogAttributes['session.id'] = '<visit id>' AND \$__timeFilter(Timestamp) ORDER BY Timestamp" --since 1d
+   maple query "SELECT Timestamp, ServiceName, SeverityText, Body, TraceId FROM logs WHERE \$__orgFilter AND LogAttributes['session.id'] = '<visit id>' AND \$__timeFilter(Timestamp) ORDER BY Timestamp" --since 1d
    ```
 
-Then run `maple trace <trace-id>` for one trace of the Visit. Keep the `\` before `$__timeFilter`, so that the shell does not expand it.
+Then run `maple trace <trace-id>` for one trace of the Visit. Each query must have `$__orgFilter`: if a query has `$__timeFilter` and no `$__orgFilter`, Maple refuses it. Keep the `\` before `$__orgFilter` and `$__timeFilter`, so that the shell does not expand them.
 
 The Maple sessions page stays empty. It reads only the replay data of the Maple browser SDK, which the apps do not use.
 
@@ -84,13 +84,13 @@ For example, person 42 says "the profile page broke":
 1. Find the error logs of the person, with their Visit:
 
    ```bash
-   maple query "SELECT Timestamp, ServiceName, Body, TraceId, LogAttributes['session.id'] AS Visit FROM logs WHERE LogAttributes['user.id'] = '42' AND SeverityNumber >= 17 AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 7d
+   maple query "SELECT Timestamp, ServiceName, Body, TraceId, LogAttributes['session.id'] AS Visit FROM logs WHERE \$__orgFilter AND LogAttributes['user.id'] = '42' AND SeverityNumber >= 17 AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 7d
    ```
 
 2. Find the failed spans of the person:
 
    ```bash
-   maple query "SELECT Timestamp, ServiceName, SpanName, TraceId, StatusMessage FROM traces WHERE SpanAttributes['user.id'] = '42' AND StatusCode = 'Error' AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 7d
+   maple query "SELECT Timestamp, ServiceName, SpanName, TraceId, StatusMessage FROM traces WHERE \$__orgFilter AND SpanAttributes['user.id'] = '42' AND StatusCode = 'Error' AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 7d
    ```
 
 Then run `maple trace <trace-id>` for one Defect, or get all telemetry of its Visit with the recipe above. The value of `user.id` is a string, so put it in quotes.
@@ -110,7 +110,7 @@ Know these limits:
 
 Each route change makes one span named `navigate <Route Template>`, for example `navigate /users/{id}` ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). The spa takes the template from the TanStack Router route, and expo takes it from the expo-router screen. A path that matches no route gives `navigate /{unmatched}`. The name never has the concrete path or the query. A change of the query or the hash only is not a route change.
 
-The `navigate` span is a root span. A span that starts with no parent while the route loads becomes its child. Thus the requests of the route (for example `userApi.getDetail` and its `GET /users/{id}`) are in the trace of the route. This rule does not look at the cause of a span. A span that the route did not cause also becomes a child if it starts with no parent while the route loads, for example the `endSession` span of a sign-out, or the span of a Defect. Each query starts its program in a new root fiber, so at the start of a span the app cannot tell a request of the route from other work. The span ends at one of these events:
+The `navigate` span is a root span. A span that starts with no parent while the route loads becomes its child. Thus the requests of the route (for example `userApi.getDetail` and its `GET /users/{id}`) are in the trace of the route. This rule does not look at the cause of a span. A span that the route did not cause also becomes a child if it starts with no parent while the route loads, for example the span of a Defect. The `endSession` span of a sign-out starts before the route change, so it is not a child. Each query starts its program in a new root fiber, so at the start of a span the app cannot tell a request of the route from other work. The span ends at one of these events:
 
 - No query and no mutation is in flight for 100 ms. The spa starts this check when the route resolves. Expo starts it when the screen changes.
 - 10 s go by after the start of the check.
@@ -127,10 +127,10 @@ In the `top-ops` list, the routes are the names that start with `navigate`. Then
 To rank only the route changes that finished:
 
 ```bash
-maple query "SELECT SpanName, count() AS Changes, quantile(0.95)(Duration) / 1000000 AS P95Ms FROM traces WHERE SpanName LIKE 'navigate %' AND SpanAttributes['effect.fiber.interrupted'] != 'true' AND \$__timeFilter(Timestamp) GROUP BY SpanName ORDER BY P95Ms DESC" --since 1d
+maple query "SELECT SpanName, count() AS Changes, quantile(0.95)(Duration) / 1000000 AS P95Ms FROM traces WHERE \$__orgFilter AND SpanName LIKE 'navigate %' AND SpanAttributes['effect.fiber.interrupted'] != 'true' AND \$__timeFilter(Timestamp) GROUP BY SpanName ORDER BY P95Ms DESC" --since 1d
 ```
 
-This query expects `Duration` in nanoseconds, as in the OpenTelemetry ClickHouse schema. Before you trust the numbers, compare one row with the duration that `maple trace <trace-id>` shows.
+`Duration` is in nanoseconds, so the query divides it by 1000000 to get milliseconds.
 
 A request that starts after the `navigate` span ends (for example a background refetch) has no `navigate` parent.
 
