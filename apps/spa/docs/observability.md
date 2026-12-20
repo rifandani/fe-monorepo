@@ -1,6 +1,6 @@
 # Observability
 
-The spa sends traces, metrics, logs, Maple sessions and session replays through the Maple Effect SDK. Setup, queries and production: [docs/observability.md](../../../docs/observability.md).
+The spa sends traces, metrics, logs, Maple sessions and session replays through the Maple Effect SDK ([ADR-0020](../../../docs/adr/0020-the-spa-uses-the-maple-effect-sdk.md)). Setup, queries and production: [docs/observability.md](../../../docs/observability.md).
 
 - `@/lib/layers/telemetry` gives the config of `Maple.layer` from the Composition Root, and connects `identify` and `clearIdentity` to the Session. `@/lib/layers/maple-telemetry` puts the `navigate` parent and the log attributes (`session.id`, `user.id`) over `Maple.layer`.
 - The SDK sends on an interval and when the page hides. `@/utils/telemetry-delivery` runs the Flush Hooks before that send, and `flushTelemetry` sends at once ([ADR-0011](../../../docs/adr/0011-browser-telemetry-delivery.md)).

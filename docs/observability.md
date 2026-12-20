@@ -2,7 +2,7 @@
 
 Both apps send traces, metrics and logs over OTLP to Maple, the Telemetry Backend ([ADR-0016](adr/0016-maple-is-the-telemetry-backend.md)).
 
-- **spa**: sends through the Maple Effect SDK (`Maple.layer` from `@maple-dev/effect-sdk/client`). The SDK also sends Maple sessions and session replays. It is the only tracer of the spa.
+- **spa**: sends through the Maple Effect SDK (`Maple.layer` from `@maple-dev/effect-sdk/client`, [ADR-0020](adr/0020-the-spa-uses-the-maple-effect-sdk.md)). The SDK also sends Maple sessions and session replays. It is the only tracer of the spa. `Maple.layer` does not record Web Vitals and does not add global error handlers. The spa records Web Vitals itself as the `webVitals.*` histograms, and React and the router report each Defect with `reportDefect`.
 - **expo**: sends plain OTLP with the OpenTelemetry SDK ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)).
 
 ## Development
@@ -51,7 +51,7 @@ The service map shows an edge to the API host only when the app calls that host 
 
 Each span and log carries `session.id`. Metrics do not carry it. The source is different in each app:
 
-- **spa**: the id of the Maple session. The SDK puts it on each span. The spa reads the same id from the `maple.session` record in `sessionStorage` and puts it on each log. Each tab has its own Maple session, and a reload keeps it. A new session starts after 30 min with no input, and after 24 h. End Session does not start a new Maple session. It removes `user.id`, so the telemetry of two people in one session stays apart.
+- **spa**: the id of the Maple session ([ADR-0020](adr/0020-the-spa-uses-the-maple-effect-sdk.md)). The SDK puts it on each span. The spa reads the same id from the `maple.session` record in `sessionStorage` and puts it on each log. Each tab has its own Maple session, and a reload keeps it. A new session starts after 30 min with no input, and after 24 h. End Session does not start a new Maple session. It removes `user.id`, so the telemetry of two people in one session stays apart.
 - **expo**: the id of its Visit ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). A new Visit starts at each cold start, after 30 min or more in the background, and at End Session.
 
 1. Find the Defect and its session id. A severity number of 17 or more is an error:
@@ -76,6 +76,8 @@ Then run `maple trace <trace-id>` for one trace of the session. Each query must 
 
 Know these limits:
 
+- The spa and expo send different session ids: the Maple session and the Visit. Do not compare `session.id` across the two apps.
+- A duplicated spa tab can share the Maple session of the first tab, because the browser copies `sessionStorage` to it.
 - A spa log reads the stored Maple session and does not renew it. A log in the first seconds after 30 min with no input can carry the old session id. The next span starts the new session.
 - The spa reads the `maple.session` record of the SDK (`@/lib/layers/maple-session`). If a new SDK version changes this record, logs lose `session.id`, and spans keep it.
 - Expo keeps the Visit only in memory. If the device stops the app in the background, the next start is a cold start, and a new Visit starts, also within 30 min.
