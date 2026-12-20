@@ -2,13 +2,16 @@
 
 Both apps send traces, metrics and logs over OTLP to Maple, the Telemetry Backend ([ADR-0016](adr/0016-maple-is-the-telemetry-backend.md)).
 
+- **spa**: sends through the Maple Effect SDK (`Maple.layer` from `@maple-dev/effect-sdk/client`). The SDK also sends Maple sessions and session replays. It is the only tracer of the spa.
+- **expo**: sends plain OTLP with the OpenTelemetry SDK ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)).
+
 ## Development
 
 1. Install Maple one time: `brew install Makisuo/tap/maple`.
 2. Start it: `bun maple:start`. Stop it: `bun maple:stop`. Logs: `~/.maple/maple.log`.
 3. Open the dashboard at `http://127.0.0.1:4318`.
 
-The spa dev server sends OTLP to its own origin, and Vite forwards `/v1/traces`, `/v1/metrics` and `/v1/logs` to `http://127.0.0.1:4318`. Expo in `__DEV__` sends to `http://127.0.0.1:4318` (iOS simulator) or `http://10.0.2.2:4318` (Android emulator). You do not set an env value for development.
+The spa dev server sends to its own origin, and Vite forwards `/v1/traces`, `/v1/metrics`, `/v1/logs`, `/v1/sessionEvents` and `/v1/sessionReplays/*` to `http://127.0.0.1:4318`. Expo in `__DEV__` sends to `http://127.0.0.1:4318` (iOS simulator) or `http://10.0.2.2:4318` (Android emulator). You do not set an env value for development.
 
 ## Query from a terminal or an agent
 
@@ -44,47 +47,51 @@ Both apps send the resource attribute `deployment.environment.name`: `developmen
 
 The service map shows an edge to the API host only when the app calls that host directly. If the spa sends its API requests to its own origin (for example through portless), the edge goes to that origin.
 
-### Get all telemetry of the Visit of one Defect
+### Get all telemetry of the session of one Defect
 
-Each span and log carries `session.id`: the id of its Visit ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). Metrics do not carry it. A new Visit starts when the app opens, after 30 min idle, and at End Session. In the spa, the app opens when a tab opens. A new tab and a duplicated tab each get a new Visit. A reload of a tab does not open the app, so the tab keeps its Visit. In expo, each cold start opens the app.
+Each span and log carries `session.id`. Metrics do not carry it. The source is different in each app:
 
-1. Find the Defect and its Visit id. A severity number of 17 or more is an error:
+- **spa**: the id of the Maple session. The SDK puts it on each span. The spa reads the same id from the `maple.session` record in `sessionStorage` and puts it on each log. Each tab has its own Maple session, and a reload keeps it. A new session starts after 30 min with no input, and after 24 h. End Session does not start a new Maple session. It removes `user.id`, so the telemetry of two people in one session stays apart.
+- **expo**: the id of its Visit ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). A new Visit starts at each cold start, after 30 min or more in the background, and at End Session.
 
-   ```bash
-   maple query "SELECT Timestamp, ServiceName, Body, TraceId, LogAttributes['session.id'] AS Visit FROM logs WHERE \$__orgFilter AND SeverityNumber >= 17 AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 1h
-   ```
-
-2. Get all spans of that Visit, in time order:
+1. Find the Defect and its session id. A severity number of 17 or more is an error:
 
    ```bash
-   maple query "SELECT Timestamp, ServiceName, SpanName, TraceId, Duration, StatusCode FROM traces WHERE \$__orgFilter AND SpanAttributes['session.id'] = '<visit id>' AND \$__timeFilter(Timestamp) ORDER BY Timestamp" --since 1d
+   maple query "SELECT Timestamp, ServiceName, Body, TraceId, LogAttributes['session.id'] AS Session FROM logs WHERE \$__orgFilter AND SeverityNumber >= 17 AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 1h
    ```
 
-3. Get all logs of that Visit:
+2. Get all spans of that session, in time order:
 
    ```bash
-   maple query "SELECT Timestamp, ServiceName, SeverityText, Body, TraceId FROM logs WHERE \$__orgFilter AND LogAttributes['session.id'] = '<visit id>' AND \$__timeFilter(Timestamp) ORDER BY Timestamp" --since 1d
+   maple query "SELECT Timestamp, ServiceName, SpanName, TraceId, Duration, StatusCode FROM traces WHERE \$__orgFilter AND SpanAttributes['session.id'] = '<session id>' AND \$__timeFilter(Timestamp) ORDER BY Timestamp" --since 1d
    ```
 
-Then run `maple trace <trace-id>` for one trace of the Visit. Each query must have `$__orgFilter`: if a query has `$__timeFilter` and no `$__orgFilter`, Maple refuses it. Keep the `\` before `$__orgFilter` and `$__timeFilter`, so that the shell does not expand them.
+3. Get all logs of that session:
 
-The Maple sessions page stays empty. It reads only the replay data of the Maple browser SDK, which the apps do not use.
+   ```bash
+   maple query "SELECT Timestamp, ServiceName, SeverityText, Body, TraceId FROM logs WHERE \$__orgFilter AND LogAttributes['session.id'] = '<session id>' AND \$__timeFilter(Timestamp) ORDER BY Timestamp" --since 1d
+   ```
+
+Then run `maple trace <trace-id>` for one trace of the session. Each query must have `$__orgFilter`: if a query has `$__timeFilter` and no `$__orgFilter`, Maple refuses it. Keep the `\` before `$__orgFilter` and `$__timeFilter`, so that the shell does not expand them.
 
 Know these limits:
 
-- The spa keeps the Visit of a tab in `sessionStorage`, and each tab holds a Web Lock for its Visit. A duplicated tab copies `sessionStorage`, but it cannot get the Web Lock of the first tab, so it starts a new Visit. A browser with no Web Locks API cannot tell a duplicated tab from a reload. There, a duplicated tab keeps the Visit of the first tab.
+- A spa log reads the stored Maple session and does not renew it. A log in the first seconds after 30 min with no input can carry the old session id. The next span starts the new session.
+- The spa reads the `maple.session` record of the SDK (`@/lib/layers/maple-session`). If a new SDK version changes this record, logs lose `session.id`, and spans keep it.
 - Expo keeps the Visit only in memory. If the device stops the app in the background, the next start is a cold start, and a new Visit starts, also within 30 min.
 
 ### Find the Defects of one person
 
-When a Session exists, each span and log carries `user.id`: the opaque id of the Session, and nothing more ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). Metrics do not carry it. After End Session, the next span has no `user.id`, and it is in a new Visit.
+When a Session exists, each span and log carries `user.id`: the opaque id of the Session, and nothing more ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). Metrics do not carry it. After End Session, the next span has no `user.id`.
+
+In the spa, `followSessionUser` (`packages/core/src/lib/telemetry/user.ts`) calls `identify(<opaque id>)` of the SDK when a Session starts or the app opens with a stored Session, and `clearIdentity` when the Session ends. The SDK puts `user.id` on each span and on the Maple session row. `userAttributes` puts the same id on each log. End Session also calls `clearIdentity` in its `onEnd` step.
 
 For example, person 42 says "the profile page broke":
 
-1. Find the error logs of the person, with their Visit:
+1. Find the error logs of the person, with their session:
 
    ```bash
-   maple query "SELECT Timestamp, ServiceName, Body, TraceId, LogAttributes['session.id'] AS Visit FROM logs WHERE \$__orgFilter AND LogAttributes['user.id'] = '42' AND SeverityNumber >= 17 AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 7d
+   maple query "SELECT Timestamp, ServiceName, Body, TraceId, LogAttributes['session.id'] AS Session FROM logs WHERE \$__orgFilter AND LogAttributes['user.id'] = '42' AND SeverityNumber >= 17 AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 7d
    ```
 
 2. Find the failed spans of the person:
@@ -93,7 +100,7 @@ For example, person 42 says "the profile page broke":
    maple query "SELECT Timestamp, ServiceName, SpanName, TraceId, StatusMessage FROM traces WHERE \$__orgFilter AND SpanAttributes['user.id'] = '42' AND StatusCode = 'Error' AND \$__timeFilter(Timestamp) ORDER BY Timestamp DESC LIMIT 20" --since 7d
    ```
 
-Then run `maple trace <trace-id>` for one Defect, or get all telemetry of its Visit with the recipe above. The value of `user.id` is a string, so put it in quotes.
+Then run `maple trace <trace-id>` for one Defect, or get all telemetry of its session with the recipe above. The value of `user.id` is a string, so put it in quotes.
 
 In Maple v0.6.4, `maple users` and `maple user` work only with Maple Cloud. With the self-hosted binary, use `maple query`.
 
@@ -104,7 +111,21 @@ Know these limits:
 
 #### Privacy
 
-`user.id` is personal data under laws such as GDPR and UU PDP. A fork that keeps it must state it in its privacy notice. The name, email and username of the Session never go to telemetry. The return type of `userAttributes` (`packages/core/src/lib/telemetry/user.ts`) allows only `user.id`, and a Property Test fails if a span or log carries the name, email or username.
+`user.id` is personal data under laws such as GDPR and UU PDP. A fork that keeps it must state it in its privacy notice. The name, email and username of the Session never go to telemetry. The return type of `userAttributes` (`packages/core/src/lib/telemetry/user.ts`) allows only `user.id`, and `followSessionUser` gives the SDK only the id. Property Tests fail if a span or log carries the name, email or username, or if `identify` gets more than the id.
+
+The session replay of the spa records the page. It masks the value of each input (`maskAllInputs`), but it records the text of the page. An element that shows data of the Session (a name, an email, initials) must have the class `rr-mask`, so the replay shows `*` in place of the text. The avatar of the profile menu has it. A fork that adds a profile page must add `rr-mask` to it. No automatic check finds a missing `rr-mask`.
+
+### Sessions and replay (spa)
+
+The SDK records each spa session with rrweb, with `maskAllInputs` on, and sends session rows to `/v1/sessionReplays/meta`, replay chunks to `/v1/sessionReplays/blob`, and clicks and page views to `/v1/sessionEvents`. The local Maple stores them in the tables `session_replays`, `session_replay_events` and `session_events`, but it has no sessions page and no replay player. Read the rows with `maple query`:
+
+```bash
+maple query "SELECT SessionId, Status, UserId, StartTime, DurationMs, PageViews, ErrorCount FROM session_replays ORDER BY StartTime DESC LIMIT 20" --format table
+```
+
+The SDK does not record a replay for a browser that it thinks is a bot. A headless Chrome sends `HeadlessChrome` in its user agent, so it gets session rows but no replay. To check replay with a headless browser, give it a normal user agent.
+
+The template sends no product events. The SDK has `track()`, but the template does not call it. A fork owns its product events (`product.md`, non-goal 5).
 
 ### Find slow routes
 
@@ -140,7 +161,7 @@ Run the same binary on a server that you control. Maple Cloud is not used.
 
 1. Install Maple on the server (macOS or Linux): `curl -fsSL https://maple.dev/cli/install | sh`, or Homebrew.
 2. Make two values of 16 or more characters, for example with `openssl rand -hex 24` (hex needs no `%` encoding in a header):
-   - `MAPLE_LOCAL_INGEST_KEY`: the apps send it to write telemetry.
+   - `MAPLE_LOCAL_INGEST_KEY`: the apps send it to write telemetry. Start it with `maple_pk_` (for example `maple_pk_<hex>`), because the spa accepts only a key in this form.
    - `MAPLE_LOCAL_ACCESS_TOKEN`: people and agents use it to read telemetry. It also runs raw SQL.
 3. Keep both values only on the server and in your password manager. Put them in an env file that only root can read:
 
@@ -171,14 +192,14 @@ Run the same binary on a server that you control. Maple Cloud is not used.
 5. Put a TLS reverse proxy (for example Caddy) in front of port 4318. A page on `https` cannot send to `http`.
 6. Set the env values of each app:
 
-   | App  | Endpoint                                                           | Headers                                                                              |
+   | App  | Endpoint                                                           | Ingest key                                                                           |
    | ---- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-   | spa  | `VITE_OTEL_EXPORTER_OTLP_ENDPOINT=https://telemetry.example.com`    | `VITE_OTEL_EXPORTER_OTLP_HEADERS=Authorization=Bearer%20<MAPLE_LOCAL_INGEST_KEY>`    |
+   | spa  | `VITE_OTEL_EXPORTER_OTLP_ENDPOINT=https://telemetry.example.com`    | `VITE_MAPLE_INGEST_KEY=<MAPLE_LOCAL_INGEST_KEY>`                                     |
    | expo | `EXPO_PUBLIC_OTEL_EXPORTER_OTLP_ENDPOINT=https://telemetry.example.com` | `EXPO_PUBLIC_OTEL_EXPORTER_OTLP_HEADERS=Authorization=Bearer%20<MAPLE_LOCAL_INGEST_KEY>` |
 
-   Write `%20` for the space. Set the Expo values in the EAS project env.
+   The spa sends the key as `Authorization: Bearer <key>`, and it refuses a value that does not start with `maple_pk_`. In the expo value, write `%20` for the space. Set the Expo values in the EAS project env.
 
-> **Warning:** The client headers carry only the ingest key. Never put `MAPLE_LOCAL_ACCESS_TOKEN` in a `VITE_` or `EXPO_PUBLIC_` value. These values go into the client bundle, and the access token reads all telemetry.
+> **Warning:** The client values carry only the ingest key. Never put `MAPLE_LOCAL_ACCESS_TOKEN` in a `VITE_` or `EXPO_PUBLIC_` value. These values go into the client bundle, and the access token reads all telemetry.
 
 ### Agent access to production
 
@@ -194,12 +215,18 @@ The self-hosted binary has no MCP server and no alerting. Only Maple Cloud has t
 
 ## Maple Cloud
 
-This template does not use Maple Cloud. A fork can move from the self-hosted binary to Maple Cloud with no code change, because the apps send plain OTLP. The fork changes only the endpoint and the ingest key in the env values of each app (step 6 above). The client headers still carry only the ingest key. Never put the access token in a `VITE_` or `EXPO_PUBLIC_` value.
+This template does not use Maple Cloud. A fork can move from the self-hosted binary to Maple Cloud with no code change. The fork changes only the endpoint and the ingest key in the env values of each app (step 6 above):
+
+- **spa**: set `VITE_OTEL_EXPORTER_OTLP_ENDPOINT` to the ingest endpoint of the organization (for example `https://ingest.maple.dev`), and `VITE_MAPLE_INGEST_KEY` to its public ingest key (`maple_pk_…`).
+- **expo**: set the endpoint and the `Authorization` header as in step 6.
+
+The client values carry only the public ingest key. Never put an access token in a `VITE_` or `EXPO_PUBLIC_` value.
 
 With Maple Cloud, the fork gets these features:
 
 - **Alerting, uptime checks, anomaly detection and cost monitoring.** This template does not have them ([out-of-scope record](../.out-of-scope/maple-cloud-features.md)).
 - **The `maple users` and `maple user` commands.** They read `user.id`. With the self-hosted binary, they stay empty, and `maple query` reads `user.id` from the store ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)).
+- **The Sessions UI and replay playback for the spa.** The self-hosted binary stores the session rows and the replay chunks, but it has no page that shows them.
 - **The MCP server and multi-user access.** The self-hosted binary has neither ([ADR-0016](adr/0016-maple-is-the-telemetry-backend.md)).
 
-The Maple sessions page and the `maple events` command stay empty also with Maple Cloud. The sessions page needs the replay data of the Maple browser SDK, and `maple events` needs product events. The apps send neither ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)).
+The `maple events` command stays empty also with Maple Cloud, because the apps send no product events. Expo sends no sessions and no replay, so the Sessions UI shows only the spa.
