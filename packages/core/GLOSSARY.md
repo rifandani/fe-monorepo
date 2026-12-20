@@ -52,7 +52,7 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 **Route Template**: The path of a request without origin, query and hash, with each id segment replaced by `{id}` (`/users/{id}`). The `url.template` attribute of the Golden Signals. A route of an app has a Route Template too: its path with each param as `{name}`, and with no layout or group segment. The `navigate` span of a route change has it in its name (`navigate /users/{id}`). _Avoid_: route, full URL
 
-**Visit**: One continuous use of one app instance, from when it opens until it closes, stays idle too long, or End Session discards its Session. In the spa, each tab is one app instance, and a reload of a tab does not end its Visit. All telemetry of a Visit carries its id, so people can follow what one person did. It is not a **Session**: one Visit can have no Session, and one Session can last over many Visits. _Avoid_: session, browser session, user session
+**Visit**: In expo, one continuous use of the app, from when it opens until it closes, stays idle too long, or End Session discards its Session. All telemetry of a Visit carries its id, so people can follow what one person did. It is not a **Session**: one Visit can have no Session, and one Session can last over many Visits. The spa has no Visit: there, the session of the Maple Effect SDK gives `session.id` ([ADR-0020](../../docs/adr/0020-the-spa-uses-the-maple-effect-sdk.md)). _Avoid_: session, browser session, user session
 
 ### Session
 
