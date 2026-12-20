@@ -51,6 +51,7 @@ const defaultHandlers = [
   http.post("/v1/traces", () => new HttpResponse(null, { status: 200 })),
   http.post("/v1/metrics", () => new HttpResponse(null, { status: 200 })),
   http.post("/v1/logs", () => new HttpResponse(null, { status: 200 })),
+  http.post("/v1/sessionEvents", () => new HttpResponse(null, { status: 200 })),
   http.post(
     "/v1/sessionReplays/*",
     () => new HttpResponse(null, { status: 200 })
