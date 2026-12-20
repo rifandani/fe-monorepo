@@ -230,6 +230,18 @@ describe("followSessionUser", () => {
       })
   );
 
+  it.prop(
+    "should give the user port only the opaque id of the Session, never its name, email or username",
+    [signedInSessionArbitrary],
+    ([session]) => {
+      const { calls, user } = recordingUser();
+
+      followSessionUser(storeWith(session), user);
+
+      expect(calls).toEqual([`identify ${String(session.id)}`]);
+    }
+  );
+
   it("should stop when it is released", () => {
     const store = storeWith(null);
     const { calls, user } = recordingUser();
