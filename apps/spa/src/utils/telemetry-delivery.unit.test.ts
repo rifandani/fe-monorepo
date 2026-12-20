@@ -5,25 +5,16 @@ import "./telemetry-delivery";
 
 const exporters = vi.hoisted(() => ({
   flushed: new Array<string>(),
-  metricReader: { forceFlush: async () => {} },
-  spanProcessor: { forceFlush: async () => {} },
+  flush: async () => {},
 }));
 
-vi.mock("@/lib/layers/telemetry", () => ({
-  bufferedExporters: [
-    {
-      forceFlush: async () => {
-        exporters.flushed.push("spans");
-        await exporters.spanProcessor.forceFlush();
-      },
+vi.mock("@/lib/layers/runtime", () => ({
+  appRuntime: {
+    runPromise: async () => {
+      exporters.flushed.push("telemetry");
+      await exporters.flush();
     },
-    {
-      forceFlush: async () => {
-        exporters.flushed.push("metrics");
-        await exporters.metricReader.forceFlush();
-      },
-    },
-  ],
+  },
 }));
 
 type HideEvent = "pagehide" | "visibilitychange";
@@ -74,17 +65,9 @@ const show = () => {
   fire("visibilitychange");
 };
 
-const failWhen = (fails: boolean) => async () => {
-  if (fails) {
-    await Promise.reject(new Error("offline"));
-  }
-};
-
 beforeEach(() => {
   exporters.flushed = [];
-  exporters.metricReader.forceFlush = async () => {};
-
-  exporters.spanProcessor.forceFlush = async () => {};
+  exporters.flush = async () => {};
 
   listeners.pagehide.length = 0;
   listeners.visibilitychange.length = 0;
@@ -94,28 +77,35 @@ beforeEach(() => {
   vi.resetModules();
 });
 
+const loadWithHook = async () => {
+  const delivery = await import("./telemetry-delivery");
+  delivery.onBeforeTelemetryFlush(() => {
+    exporters.flushed.push("hook");
+  });
+  delivery.deliverTelemetryOnHide();
+
+  return delivery;
+};
+
 describe("deliverTelemetryOnHide", () => {
-  it("should flush the spans and the metrics when the page becomes hidden", async () => {
-    const { deliverTelemetryOnHide } = await import("./telemetry-delivery");
-    deliverTelemetryOnHide();
+  it("should run the flush hooks when the page becomes hidden, and leave the send to the Maple layer", async () => {
+    await loadWithHook();
 
     hide();
 
-    expect(exporters.flushed.toSorted()).toEqual(["metrics", "spans"]);
+    expect(exporters.flushed).toEqual(["hook"]);
   });
 
-  it("should flush the spans and the metrics on pagehide", async () => {
-    const { deliverTelemetryOnHide } = await import("./telemetry-delivery");
-    deliverTelemetryOnHide();
+  it("should run the flush hooks on pagehide", async () => {
+    await loadWithHook();
 
     fire("pagehide");
 
-    expect(exporters.flushed.toSorted()).toEqual(["metrics", "spans"]);
+    expect(exporters.flushed).toEqual(["hook"]);
   });
 
-  it("should not flush while the page stays visible", async () => {
-    const { deliverTelemetryOnHide } = await import("./telemetry-delivery");
-    deliverTelemetryOnHide();
+  it("should not run the flush hooks while the page stays visible", async () => {
+    await loadWithHook();
 
     show();
 
@@ -131,24 +121,17 @@ describe("deliverTelemetryOnHide", () => {
     expect(listeners.visibilitychange).toHaveLength(1);
     expect(listeners.pagehide).toHaveLength(1);
   });
-
-  it("should run the flush hooks before it flushes the exporters", async () => {
-    const { deliverTelemetryOnHide, onBeforeTelemetryFlush } =
-      await import("./telemetry-delivery");
-
-    deliverTelemetryOnHide();
-    onBeforeTelemetryFlush(() => {
-      exporters.flushed.push("hook");
-    });
-
-    hide();
-
-    expect(exporters.flushed[0]).toBe("hook");
-  });
 });
 
 describe("flushTelemetry", () => {
-  it("should still flush both exporters when a flush hook throws", async () => {
+  it("should run the flush hooks before it sends the telemetry", async () => {
+    const { flushTelemetry } = await loadWithHook();
+
+    await expect(flushTelemetry()).resolves.toBeUndefined();
+    expect(exporters.flushed).toEqual(["hook", "telemetry"]);
+  });
+
+  it("should still send the telemetry when a flush hook throws", async () => {
     const { flushTelemetry, onBeforeTelemetryFlush } =
       await import("./telemetry-delivery");
 
@@ -156,32 +139,21 @@ describe("flushTelemetry", () => {
       throw new Error("config missing");
     });
 
-    const flushed = flushTelemetry();
-
-    await expect(flushed).resolves.toBeUndefined();
-    expect(exporters.flushed.toSorted()).toEqual(["metrics", "spans"]);
+    await expect(flushTelemetry()).resolves.toBeUndefined();
+    expect(exporters.flushed).toEqual(["telemetry"]);
   });
 
-  it("should still flush the metrics when the span export fails", async () => {
-    const { flushTelemetry } = await import("./telemetry-delivery");
-    exporters.spanProcessor.forceFlush = failWhen(true);
-
-    const flushed = flushTelemetry();
-
-    await expect(flushed).resolves.toBeUndefined();
-    expect(exporters.flushed.toSorted()).toEqual(["metrics", "spans"]);
-  });
-
-  test.prop([fc.boolean(), fc.boolean()])(
-    "should never reject, whichever exporter fails",
-    async (spans, metrics) => {
+  test.prop([fc.boolean()])(
+    "should never reject, whether the send fails or not",
+    async (fails) => {
       const { flushTelemetry } = await import("./telemetry-delivery");
-      exporters.spanProcessor.forceFlush = failWhen(spans);
-      exporters.metricReader.forceFlush = failWhen(metrics);
+      exporters.flush = async () => {
+        if (fails) {
+          await Promise.reject(new Error("offline"));
+        }
+      };
 
-      const flushed = flushTelemetry();
-
-      await expect(flushed).resolves.toBeUndefined();
+      await expect(flushTelemetry()).resolves.toBeUndefined();
     }
   );
 });

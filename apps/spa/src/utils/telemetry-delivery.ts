@@ -1,6 +1,8 @@
+import { Effect } from "effect";
+import { OtlpExporter } from "effect/observability";
 import { once } from "radashi";
 
-import { bufferedExporters } from "@/lib/layers/telemetry";
+import { appRuntime } from "@/lib/layers/runtime";
 
 type FlushHook = () => void;
 
@@ -16,35 +18,37 @@ const runHook = (hook: FlushHook): void => {
   }
 };
 
+const runFlushHooks = (): void => {
+  for (const hook of flushHooks) {
+    runHook(hook);
+  }
+};
+
 export const onBeforeTelemetryFlush = (hook: FlushHook): void => {
   flushHooks.add(hook);
 };
 
+const sendPending = Effect.gen(function* () {
+  const flusher = yield* OtlpExporter.Flusher;
+
+  yield* flusher.flush;
+});
+
 export const flushTelemetry = async (): Promise<void> => {
-  for (const hook of flushHooks) {
-    runHook(hook);
-  }
+  runFlushHooks();
 
-  await Promise.all(
-    bufferedExporters.map(async (exporter) => {
-      await exporter.forceFlush().catch(ignoreFailure);
-    })
-  );
+  await appRuntime.runPromise(sendPending).catch(ignoreFailure);
 };
 
-const flushOnHide = (): void => {
-  void flushTelemetry();
-};
-
-const flushIfHidden = (): void => {
+const runHooksIfHidden = (): void => {
   if (document.visibilityState === "hidden") {
-    flushOnHide();
+    runFlushHooks();
   }
 };
 
 export const deliverTelemetryOnHide = once((): void => {
-  document.addEventListener("visibilitychange", flushIfHidden, {
+  document.addEventListener("visibilitychange", runHooksIfHidden, {
     capture: true,
   });
-  globalThis.addEventListener("pagehide", flushOnHide, { capture: true });
+  globalThis.addEventListener("pagehide", runFlushHooks, { capture: true });
 });
