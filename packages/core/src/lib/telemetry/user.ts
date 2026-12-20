@@ -10,3 +10,26 @@ export const userAttributes =
 
     return session === null ? {} : { "user.id": String(session.id) };
   };
+
+export interface TelemetryUser {
+  readonly identify: (id: string) => void;
+  readonly clear: () => void;
+}
+
+export const followSessionUser = (
+  { registry, sessionAtom }: SessionStore,
+  user: TelemetryUser
+): (() => void) =>
+  registry.subscribe(
+    sessionAtom,
+    (session) => {
+      if (session === null) {
+        user.clear();
+
+        return;
+      }
+
+      user.identify(String(session.id));
+    },
+    { immediate: true }
+  );
