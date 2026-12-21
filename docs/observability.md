@@ -120,7 +120,7 @@ The session replay of the spa records the page. It masks the value of each input
 
 ### Sessions and replay (spa)
 
-The SDK records each spa session with rrweb, with `maskAllInputs` on, and sends session rows to `/v1/sessionReplays/meta`, replay chunks to `/v1/sessionReplays/blob`, and clicks and page views to `/v1/sessionEvents`. The local Maple stores them in the tables `session_replays`, `session_replay_events` and `session_events`, but it has no sessions page and no replay player. Read the rows with `maple query`:
+The SDK records each spa session with rrweb, with `maskAllInputs` on, and sends session rows to `/v1/sessionReplays/meta`, replay chunks to `/v1/sessionReplays/blob`, and clicks and page views to `/v1/sessionEvents`. The local Maple stores them in the tables `session_replays`, `session_replay_events` and `session_events`, and shows them on the **Sessions** page of the dashboard (`http://127.0.0.1:4318`): the user id, clicks, page views, errors, traces and an event transcript. It has no replay player. You can also read the rows with `maple query`:
 
 ```bash
 maple query "SELECT SessionId, Status, UserId, StartTime, DurationMs, PageViews, ErrorCount FROM session_replays ORDER BY StartTime DESC LIMIT 20" --format table
@@ -239,7 +239,7 @@ With Maple Cloud, the fork gets these features:
 
 - **Alerting, uptime checks, anomaly detection and cost monitoring.** This template does not have them ([out-of-scope record](../.out-of-scope/maple-cloud-features.md)).
 - **The `maple users` and `maple user` commands.** They read `user.id`. With the self-hosted binary, they stay empty, and `maple query` reads `user.id` from the store ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)).
-- **The Sessions UI and replay playback for the spa.** The self-hosted binary stores the session rows and the replay chunks, but it has no page that shows them.
+- **Replay playback for the spa.** The self-hosted binary stores the replay chunks and shows each session, but it has no replay player.
 - **The MCP server and multi-user access.** The self-hosted binary has neither ([ADR-0016](adr/0016-maple-is-the-telemetry-backend.md)).
 
-The `maple events` command stays empty also with Maple Cloud, because the apps send no product events. Expo sends no sessions and no replay, so the Sessions UI shows only the spa.
+The `maple events` command stays empty also with Maple Cloud, because the apps send no product events. Expo sends no sessions and no replay, so the Sessions page shows only the spa.

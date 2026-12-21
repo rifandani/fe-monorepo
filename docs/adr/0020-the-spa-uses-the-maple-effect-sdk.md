@@ -25,7 +25,7 @@
 
 ## Consequences
 
-- **The Maple sessions UI, replay playback, `maple users` and `maple events` need Maple Cloud.** The local Maple binary accepts and stores the session rows and replay chunks (`/v1/sessionReplays/meta`, `/v1/sessionReplays/blob`, `/v1/sessionEvents`), but it has no sessions page. Locally, `maple query` reads `session.id` and `user.id` from the store.
+- **Replay playback, `maple users` and `maple events` need Maple Cloud.** The local Maple binary accepts and stores the session rows and replay chunks (`/v1/sessionReplays/meta`, `/v1/sessionReplays/blob`, `/v1/sessionEvents`), and shows the sessions with their event transcript, but it has no replay player. Locally, `maple query` reads `session.id` and `user.id` from the store.
 - **The spa changes a private record of the SDK.** `renewMapleSession` reads and writes `maple.session` in `sessionStorage`. If a new SDK version changes this record, End Session no longer starts a new Maple session. A Route Test then fails.
 - **A duplicated tab gets its own Maple session.** The SDK keeps a lease for the session of each tab in `localStorage`. If the browser blocks `localStorage`, the duplicated tab shares the session of the first tab.
 - **The spa and expo send different session ids.** The spa `session.id` is the Maple session. The expo `session.id` is the Visit. A query that groups by `session.id` must not compare the two apps.
