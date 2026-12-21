@@ -39,11 +39,20 @@ maple top-ops @workspace/expo --metric error_rate --since 1h    # endpoints by e
 maple slow-traces -s @workspace/expo --since 1h                 # the slowest traces
 maple service-map -s @workspace/spa --since 1h                  # edges to external hosts
 maple service-map -s @workspace/expo -e production --since 1d   # production data only
+maple slow-traces -s @workspace/spa -e preview --since 1d       # preview data only
 ```
 
 `top-ops` takes the service name as an argument, not as `-s`. Its list also has the code-named spans; the endpoints are the names that start with a method.
 
-Both apps send the resource attribute `deployment.environment.name`: `development` from a dev server or a `__DEV__` build, else `production`. The `-e` flag of `slow-traces` and `service-map` reads it, so production data and development data stay apart on one Maple server.
+Both apps send the resource attribute `deployment.environment.name`. The `-e` flag of `slow-traces` and `service-map` reads it, so the data of each environment stays apart on one Maple server:
+
+| Value         | spa                                                         | expo                                   |
+| ------------- | ----------------------------------------------------------- | -------------------------------------- |
+| `development` | a dev server                                                | a `__DEV__` build                      |
+| `preview`     | a Vercel preview deployment (`VITE_VERCEL_ENV` is `preview`) | a build on the `preview` EAS channel   |
+| `production`  | each other build                                            | each other build                       |
+
+You do not set these values. Vercel sets `VITE_VERCEL_ENV` at build time when the Framework Preset of the project is Vite. On a different host, set `VITE_VERCEL_ENV=preview` in the preview build, or its data gets the label `production`.
 
 The service map shows an edge to the API host only when the app calls that host directly. If the spa sends its API requests to its own origin (for example through portless), the edge goes to that origin.
 
@@ -211,6 +220,8 @@ Run the same binary on a server that you control. Maple Cloud is not used.
    | expo | `EXPO_PUBLIC_OTEL_EXPORTER_OTLP_ENDPOINT=https://telemetry.example.com` | `EXPO_PUBLIC_OTEL_EXPORTER_OTLP_HEADERS=Authorization=Bearer%20<MAPLE_LOCAL_INGEST_KEY>` |
 
    The spa sends the key as `Authorization: Bearer <key>`, and it refuses a value that does not start with `maple_pk_`. In the expo value, write `%20` for the space. Set the Expo values in the EAS project env.
+
+   Preview builds can use the same server and the same key, because their data has the label `preview`. To send no preview telemetry from expo, leave the endpoint unset in the `preview` EAS environment. The spa needs an endpoint in each build.
 
 > **Warning:** The client values carry only the ingest key. Never put `MAPLE_LOCAL_ACCESS_TOKEN` in a `VITE_` or `EXPO_PUBLIC_` value. These values go into the client bundle, and the access token reads all telemetry.
 

@@ -42,6 +42,7 @@ export const TelemetryLive = makeMapleTelemetry({
     serviceVersion: SERVICE_VERSION,
     environment: deploymentEnvironmentAttributes({
       development: import.meta.env.DEV,
+      target: import.meta.env.VITE_VERCEL_ENV,
     })["deployment.environment.name"],
     endpoint: env.otelEndpoint,
     ingestKey: Option.getOrUndefined(env.mapleIngestKey),

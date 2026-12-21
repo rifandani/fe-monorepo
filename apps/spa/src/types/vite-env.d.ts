@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   readonly VITE_MAPLE_INGEST_KEY: string | undefined;
   readonly VITE_APP_URL: string | undefined;
   readonly VITE_API_BASE_URL: string | undefined;
+  readonly VITE_VERCEL_ENV: string | undefined;
   readonly VITE_E2E: "true" | "false" | undefined;
   readonly PORTLESS_URL: string | undefined;
 }

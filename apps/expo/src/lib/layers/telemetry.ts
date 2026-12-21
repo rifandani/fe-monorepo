@@ -6,6 +6,7 @@ import { visitAttributes } from "@workspace/core/telemetry/visit";
 import { Effect, Layer, Option } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { Otlp, OtlpExporter, OtlpSerialization } from "effect/observability";
+import { channel } from "expo-updates";
 import { Platform } from "react-native";
 
 import { EnvConfig } from "@/lib/layers/env";
@@ -45,7 +46,10 @@ const OtlpLive = Layer.unwrap(
       resource: {
         attributes: {
           "os.name": Platform.OS,
-          ...deploymentEnvironmentAttributes({ development: __DEV__ }),
+          ...deploymentEnvironmentAttributes({
+            development: __DEV__,
+            target: channel,
+          }),
         },
         serviceName: SERVICE_NAME,
         serviceVersion: SERVICE_VERSION,
