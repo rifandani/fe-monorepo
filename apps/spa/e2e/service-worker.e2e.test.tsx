@@ -1,10 +1,9 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, test, vi } from "vitest";
 
-import { flushTelemetry } from "@/utils/telemetry-delivery";
-
 import { worker } from "./support/network";
 import { renderRoute } from "./support/render-route";
+import { flushTelemetry } from "./support/telemetry";
 
 const registrationFailure = "seeded registration failure";
 

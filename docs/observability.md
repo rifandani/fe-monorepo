@@ -2,8 +2,8 @@
 
 Both apps send traces, metrics and logs over OTLP to Maple, the Telemetry Backend ([ADR-0016](adr/0016-maple-is-the-telemetry-backend.md)).
 
-- **spa**: sends through the Maple Effect SDK (`Maple.layer` from `@maple-dev/effect-sdk/client`, [ADR-0020](adr/0020-the-spa-uses-the-maple-effect-sdk.md)). The SDK also sends Maple sessions and session replays. It is the only tracer of the spa. `Maple.layer` does not record Web Vitals and does not add global error handlers. The spa records Web Vitals itself as the `webVitals.*` histograms, and React and the router report each Defect with `reportDefect`.
-- **expo**: sends plain OTLP with the OpenTelemetry SDK ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)).
+- **spa**: sends through the Maple Effect SDK (`MapleFlush.make` from `@maple-dev/effect-sdk/client`, [ADR-0020](adr/0020-the-spa-uses-the-maple-effect-sdk.md)). It is the only tracer of the spa. It also sends Maple sessions, session replays, Web Vitals and uncaught errors.
+- **expo**: sends plain OTLP with the `Otlp.layer` of Effect ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)).
 
 ## Development
 
@@ -51,7 +51,7 @@ The service map shows an edge to the API host only when the app calls that host 
 
 Each span and log carries `session.id`. Metrics do not carry it. The source is different in each app:
 
-- **spa**: the id of the Maple session ([ADR-0020](adr/0020-the-spa-uses-the-maple-effect-sdk.md)). The SDK puts it on each span. The spa reads the same id from the `maple.session` record in `sessionStorage` and puts it on each log. Each tab has its own Maple session, and a reload keeps it. A new session starts after 30 min with no input, and after 24 h. End Session does not start a new Maple session. It removes `user.id`, so the telemetry of two people in one session stays apart.
+- **spa**: the id of the Maple session ([ADR-0020](adr/0020-the-spa-uses-the-maple-effect-sdk.md)). The SDK puts it on each span. The spa reads the same id from the `maple.session` record in `sessionStorage` and puts it on each log. Each tab has its own Maple session, and a reload keeps it. A new session starts after 30 min with no input, and after 24 h. End Session does not start a new Maple session. It removes `user.id` from the next spans and logs.
 - **expo**: the id of its Visit ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). A new Visit starts at each cold start, after 30 min or more in the background, and at End Session.
 
 1. Find the Defect and its session id. A severity number of 17 or more is an error:
@@ -77,8 +77,9 @@ Then run `maple trace <trace-id>` for one trace of the session. Each query must 
 Know these limits:
 
 - The spa and expo send different session ids: the Maple session and the Visit. Do not compare `session.id` across the two apps.
-- A duplicated spa tab can share the Maple session of the first tab, because the browser copies `sessionStorage` to it.
+- If the browser blocks `localStorage`, a duplicated spa tab shares the Maple session of the first tab.
 - A spa log reads the stored Maple session and does not renew it. A log in the first seconds after 30 min with no input can carry the old session id. The next span starts the new session.
+- The spa spans `browser.uncaught_error` and `browser.unhandled_rejection` carry `session.id`, but the SDK does not put `user.id` on them. To find the person, read `user.id` from the other spans of the same session.
 - The spa reads the `maple.session` record of the SDK (`@/lib/layers/maple-session`). If a new SDK version changes this record, logs lose `session.id`, and spans keep it.
 - Expo keeps the Visit only in memory. If the device stops the app in the background, the next start is a cold start, and a new Visit starts, also within 30 min.
 
@@ -86,7 +87,7 @@ Know these limits:
 
 When a Session exists, each span and log carries `user.id`: the opaque id of the Session, and nothing more ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). Metrics do not carry it. After End Session, the next span has no `user.id`.
 
-In the spa, `followSessionUser` (`packages/core/src/lib/telemetry/user.ts`) calls `identify(<opaque id>)` of the SDK when a Session starts or the app opens with a stored Session, and `clearIdentity` when the Session ends. The SDK puts `user.id` on each span and on the Maple session row. `userAttributes` puts the same id on each log. End Session also calls `clearIdentity` in its `onEnd` step.
+In the spa, `followSessionUser` (`packages/core/src/lib/telemetry/user.ts`) calls `identify(<opaque id>)` of the SDK when a Session starts or the app opens with a stored Session, and `clearIdentity` when the Session ends. The SDK puts `user.id` on each span. It also puts the user of the moment on the Maple session row, so after End Session the row has no user. If a second person logs in in the same tab within 30 min, the row and the whole replay show the second person. To find what one person did, use `user.id` on spans and logs, not the session row. `userAttributes` puts the same id on each log.
 
 For example, person 42 says "the profile page broke":
 
@@ -115,7 +116,7 @@ Know these limits:
 
 `user.id` is personal data under laws such as GDPR and UU PDP. A fork that keeps it must state it in its privacy notice. The name, email and username of the Session never go to telemetry. The return type of `userAttributes` (`packages/core/src/lib/telemetry/user.ts`) allows only `user.id`, and `followSessionUser` gives the SDK only the id. Property Tests fail if a span or log carries the name, email or username, or if `identify` gets more than the id.
 
-The session replay of the spa records the page. It masks the value of each input (`maskAllInputs`), but it records the text of the page. An element that shows data of the Session (a name, an email, initials) must have the class `rr-mask`, so the replay shows `*` in place of the text. The avatar of the profile menu has it. A fork that adds a profile page must add `rr-mask` to it. No automatic check finds a missing `rr-mask`.
+The session replay of the spa records the page. It masks the value of each input (`maskAllInputs`), but it records the text of the page. An element that shows data of the Session (a name, an email, initials) must have the class `rr-mask`, so the replay shows `*` in place of the text. The avatar of the profile menu has it. A fork that adds a profile page must add `rr-mask` to it. No automatic check finds a missing `rr-mask`. While a replay records, the SDK also sends the console messages of the page with their arguments, and `rr-mask` does not mask them. Do not write personal data to the console. `maskAllText: true` masks both the page text and the console messages.
 
 ### Sessions and replay (spa)
 
@@ -128,6 +129,16 @@ maple query "SELECT SessionId, Status, UserId, StartTime, DurationMs, PageViews,
 The SDK does not record a replay for a browser that it thinks is a bot. A headless Chrome sends `HeadlessChrome` in its user agent, so it gets session rows but no replay. To check replay with a headless browser, give it a normal user agent.
 
 The template sends no product events. The SDK has `track()`, but the template does not call it. A fork owns its product events (`product.md`, non-goal 5).
+
+### Read the Web Vitals (spa)
+
+The SDK sends LCP, CLS, INP, FCP and TTFB as `browser.web_vital` log events, with the value, the rating and the path of the page that loaded. CLS and INP go out when the page hides. Get the p75 of each one:
+
+```bash
+maple query "SELECT LogAttributes['browser.web_vital.name'] AS Name, quantile(0.75)(toFloat64OrZero(LogAttributes['browser.web_vital.value'])) AS P75, count() AS N FROM logs WHERE \$__orgFilter AND LogAttributes['browser.web_vital.name'] != '' AND \$__timeFilter(Timestamp) GROUP BY Name" --since 7d --format table
+```
+
+These events do not carry `session.id` or `user.id`.
 
 ### Find slow routes
 

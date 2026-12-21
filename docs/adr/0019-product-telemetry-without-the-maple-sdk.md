@@ -1,6 +1,6 @@
 # Product telemetry without the Maple SDK
 
-> Superseded in part by [ADR-0020](./0020-the-spa-uses-the-maple-effect-sdk.md). The spa now uses the Maple Effect SDK, and its Maple session replaces the Visit. The Visit, `user.id` and `navigate` rules stay for expo. The `user.id` and `navigate` rules stay for the spa too.
+> Superseded in part by [ADR-0020](./0020-the-spa-uses-the-maple-effect-sdk.md). The spa now uses the Maple Effect SDK, and its Maple session replaces the Visit. The Visit, `user.id` and `navigate` rules stay for expo, but `core` has no storage port and no lock port for the Visit, because only the spa used them. The `user.id` and `navigate` rules stay for the spa too.
 
 Production apps send more than errors and request timings. They also send who used the app, in which visit, and on which screen. Maple gets this data from its own browser SDK and its own ingest endpoints, and its self-hosted binary shows it only for a hosted workspace. We send the same facts as plain OpenTelemetry attributes and spans, so they stay vendor-neutral ([ADR-0016](./0016-maple-is-the-telemetry-backend.md)) and an agent can read them with `maple query`.
 

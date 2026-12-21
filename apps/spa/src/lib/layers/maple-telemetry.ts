@@ -1,14 +1,38 @@
-import { Maple } from "@maple-dev/effect-sdk/client";
-import type { MapleClientConfig } from "@maple-dev/effect-sdk/client";
+import { MapleFlush } from "@maple-dev/effect-sdk/client";
+import type { MapleClientFlushableConfig } from "@maple-dev/effect-sdk/client";
 import { enrichTelemetry } from "@workspace/core/telemetry/enrichment";
 import type { TelemetryEnrichment } from "@workspace/core/telemetry/enrichment";
-import { Layer } from "effect";
+import { Effect, Layer } from "effect";
+import { OtlpExporter } from "effect/observability";
 
 export interface MapleTelemetryOptions {
-  readonly maple: MapleClientConfig;
+  readonly maple: MapleClientFlushableConfig;
   readonly logAttributes: TelemetryEnrichment["attributes"];
   readonly parent: NonNullable<TelemetryEnrichment["parent"]>;
 }
+
+const mapleLayer = (config: MapleClientFlushableConfig) =>
+  Layer.unwrap(
+    Effect.acquireRelease(
+      Effect.sync(() => MapleFlush.make(config)),
+      (telemetry) =>
+        Effect.promise(async () => {
+          await telemetry.dispose();
+        })
+    ).pipe(
+      Effect.map((telemetry) =>
+        Layer.merge(
+          telemetry.layer,
+          Layer.succeed(OtlpExporter.Flusher, {
+            flush: Effect.promise(async () => {
+              await telemetry.flush();
+            }),
+            register: () => Effect.void,
+          })
+        )
+      )
+    )
+  );
 
 export const makeMapleTelemetry = ({
   maple,
@@ -16,5 +40,5 @@ export const makeMapleTelemetry = ({
   parent,
 }: MapleTelemetryOptions) =>
   enrichTelemetry({ attributes: [], logAttributes, parent }).pipe(
-    Layer.provideMerge(Maple.layer(maple))
+    Layer.provideMerge(mapleLayer(maple))
   );

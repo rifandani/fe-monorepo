@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { mapleSessionAttributes } from "./maple-session";
 
-const storageWith = (value: string | null) => ({
+const storageWith = (value: string | null) => () => ({
   getItem: (key: string) => (key === "maple.session" ? value : null),
 });
 
@@ -22,11 +22,9 @@ describe("mapleSessionAttributes", () => {
     }
   );
 
-  it("should give no session.id when the storage throws", () => {
-    const read = mapleSessionAttributes({
-      getItem: () => {
-        throw new Error("blocked");
-      },
+  it("should give no session.id when the browser blocks the storage", () => {
+    const read = mapleSessionAttributes(() => {
+      throw new Error("blocked");
     });
 
     expect(read()).toEqual({});

@@ -32,9 +32,11 @@ export const TelemetryLive = makeMapleTelemetry({
     attributes: browserAttributes(),
     emitSessionMeta: true,
     replay: { enabled: true, maskAllInputs: true },
+    webVitals: true,
+    captureGlobalErrors: true,
   },
   logAttributes: [
-    mapleSessionAttributes(globalThis.sessionStorage),
+    mapleSessionAttributes(() => globalThis.sessionStorage),
     userAttributes(persistence),
   ],
   parent: navigation.parent,

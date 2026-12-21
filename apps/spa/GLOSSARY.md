@@ -20,10 +20,6 @@ React SPA.
 
 **Feature Flag**: A named boolean that gates a product surface for local development. Defaults ON in development and OFF otherwise; a developer may override the default via the Feature Flags Devtools panel, and that override persists across reloads until reset. Production builds never honor an ON override for gated surfaces. _Avoid_: kill switch, remote config, experiment, A/B test
 
-### Telemetry
-
-**Flush Hook**: A function that a module registers with `onBeforeTelemetryFlush`. It records the last values of the module before the exporters send them during a Telemetry Delivery (see `core`). _Avoid_: flush listener, hide handler
-
 ### Testing
 
 **Route Test**: A test that opens the whole app at one URL, the way a person arrives at it, and checks what that person sees and can do there. Every route, guard, provider and translation is the real one; only the network is faked. _Avoid_: E2E spec, component test, page test, integration test

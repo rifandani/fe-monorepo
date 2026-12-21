@@ -1,8 +1,10 @@
 # Browser telemetry delivery
 
+> Superseded in part by [ADR-0020](./0020-the-spa-uses-the-maple-effect-sdk.md). The Maple Effect SDK now does the Telemetry Delivery of the spa and records its Web Vitals. The spa has no page-hide listeners, no Flush Hooks and no `bufferedExporters`. The "Request metrics" section stays.
+
 The spa keeps spans, metrics and logs in memory and sends them in batches. A span for an error just before the page closed stayed in memory and was lost. A created span is not a delivered span. Thus the spa flushes all buffered exporters when the page hides.
 
-**Telemetry Delivery** is defined in [`packages/core/GLOSSARY.md`](../../packages/core/GLOSSARY.md), and **Flush Hook** in [`apps/spa/GLOSSARY.md`](../../apps/spa/GLOSSARY.md).
+**Telemetry Delivery** is defined in [`packages/core/GLOSSARY.md`](../../packages/core/GLOSSARY.md). A **Flush Hook** was a function that recorded the last values of a module before the exporters sent them.
 
 ## Decisions
 

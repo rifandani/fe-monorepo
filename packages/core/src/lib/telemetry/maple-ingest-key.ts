@@ -5,3 +5,5 @@ export const mapleIngestKeySchema = Schema.String.check(
     expected: "a public Maple ingest key (maple_pk_…)",
   })
 ).pipe(Schema.brand("MapleIngestKey"));
+
+export type MapleIngestKey = typeof mapleIngestKeySchema.Type;

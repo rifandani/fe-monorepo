@@ -46,7 +46,7 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 **Telemetry Backend**: The service that receives the OTLP telemetry of the apps, and that people and agents query. _Avoid_: collector, LGTM, sink
 
-**Telemetry Delivery**: Sending the spans, metrics and logs that the exporters keep in memory, before the platform stops or suspends the app (the browser hides the page, or the device moves the app to the background). In each app, one module owns it ([ADR-0011](../../docs/adr/0011-browser-telemetry-delivery.md)). _Avoid_: telemetry flush (a flush is one step of the delivery)
+**Telemetry Delivery**: Sending the spans, metrics and logs that the exporters keep in memory, before the platform stops or suspends the app (the browser hides the page, or the device moves the app to the background). In expo, one module owns it. In the spa, the Maple Effect SDK does it ([ADR-0020](../../docs/adr/0020-the-spa-uses-the-maple-effect-sdk.md)). _Avoid_: telemetry flush (a flush is one step of the delivery)
 
 **Golden Signals**: The latency, traffic and errors of the requests that `Http` sends, recorded as `http.client.requests` and `http.client.request.duration` ([ADR-0011](../../docs/adr/0011-browser-telemetry-delivery.md)). _Avoid_: request stats
 
