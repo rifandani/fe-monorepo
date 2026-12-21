@@ -108,6 +108,13 @@ const effectHookImportBan = {
   message: effectHookBanMessage,
 };
 
+const passiveEffectImportBan = {
+  name: "react",
+  importNames: ["useEffect"],
+  message:
+    "Use useLayoutEffect in this hook. The passive effects of a screen run before those of the root layout, so with useEffect the first requests of the screen start before its navigate span and are not its children.",
+};
+
 const filesAllowedToUseEffectHooks = [
   "apps/*/src/components/ui/**",
   "apps/*/src/hooks/*",
@@ -135,16 +142,20 @@ const appWorkspaces = [
     app: "spa",
     otherApp: "expo",
     message: "SPA code must not import the Expo app.",
+    layoutEffectOnlyFiles: [],
   },
   {
     app: "expo",
     otherApp: "spa",
     message: "Expo code must not import the SPA app.",
+    layoutEffectOnlyFiles: ["apps/expo/src/hooks/use-navigation-telemetry.ts"],
   },
 ];
 
-const appImportOverrides: NonNullable<OxlintConfig["overrides"]> =
-  appWorkspaces.flatMap(({ app, otherApp, message }) => {
+type LintOverride = NonNullable<OxlintConfig["overrides"]>[number];
+
+const appImportOverrides: LintOverride[] = appWorkspaces.flatMap(
+  ({ app, otherApp, message, layoutEffectOnlyFiles }) => {
     const otherAppImport = {
       regex: `^@workspace/${otherApp}(?:/|$)|^\\..*/${otherApp}(?:/|$)`,
       message,
@@ -177,8 +188,21 @@ const appImportOverrides: NonNullable<OxlintConfig["overrides"]> =
           ],
         },
       },
+      ...layoutEffectOnlyFiles.map((file): LintOverride => ({
+        files: [file],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [otherAppImport, vendoredRepoImport],
+              paths: [passiveEffectImportBan],
+            },
+          ],
+        },
+      })),
     ];
-  });
+  }
+);
 
 const allRuleNames = new Set([
   ...presets.flatMap((preset) => [
