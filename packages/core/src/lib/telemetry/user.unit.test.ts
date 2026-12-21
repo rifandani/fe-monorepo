@@ -15,7 +15,7 @@ import { KeyValueStore } from "effect/persistence";
 
 import { recordException } from "./defect.ts";
 import { enrichTelemetry } from "./enrichment.ts";
-import { userAttributes } from "./user.ts";
+import { followSessionUser, userAttributes } from "./user.ts";
 import { makeVisit, visitAttributes } from "./visit.ts";
 
 const storeWith = (session: AuthLoginResponseSchema | null) => {
@@ -186,4 +186,69 @@ describe("userAttributes", () => {
       }),
     ioPropertyOptions()
   );
+});
+
+const recordingUser = () => {
+  const calls: string[] = [];
+
+  return {
+    calls,
+    user: {
+      clear: () => {
+        calls.push("clear");
+      },
+      identify: (id: string) => {
+        calls.push(`identify ${id}`);
+      },
+    },
+  };
+};
+
+describe("followSessionUser", () => {
+  it("should identify the opaque id of a restored Session at once", () => {
+    const { calls, user } = recordingUser();
+
+    followSessionUser(storeWith(signedIn), user);
+
+    expect(calls).toEqual(["identify 42"]);
+  });
+
+  it.effect(
+    "should identify the Session at Session start and clear it at End Session",
+    () =>
+      Effect.gen(function* () {
+        const store = storeWith(null);
+        const { calls, user } = recordingUser();
+        followSessionUser(store, user);
+
+        yield* startSession(signedIn).pipe(
+          Effect.andThen(endSession),
+          Effect.provide(sessionLayer(store))
+        );
+
+        expect(calls).toEqual(["clear", "identify 42", "clear"]);
+      })
+  );
+
+  it.prop(
+    "should give the user port only the opaque id of the Session, never its name, email or username",
+    [signedInSessionArbitrary],
+    ([session]) => {
+      const { calls, user } = recordingUser();
+
+      followSessionUser(storeWith(session), user);
+
+      expect(calls).toEqual([`identify ${String(session.id)}`]);
+    }
+  );
+
+  it("should stop when it is released", () => {
+    const store = storeWith(null);
+    const { calls, user } = recordingUser();
+
+    followSessionUser(store, user)();
+    store.registry.set(store.sessionAtom, signedIn);
+
+    expect(calls).toEqual(["clear"]);
+  });
 });

@@ -237,6 +237,14 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           target: otlpTarget,
         },
+        "/v1/sessionEvents": {
+          changeOrigin: true,
+          target: otlpTarget,
+        },
+        "/v1/sessionReplays": {
+          changeOrigin: true,
+          target: otlpTarget,
+        },
       },
     },
   };

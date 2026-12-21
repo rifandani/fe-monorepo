@@ -23,13 +23,10 @@ const harness = vi.hoisted(() => ({
   onCLS: vi.fn<OnMetric>(),
   onFCP: vi.fn<OnMetric>(),
   onTTFB: vi.fn<OnMetric>(),
-  forceFlush: vi.fn(async () => {
-    await Promise.resolve();
-  }),
   registry: { current: new Map() } satisfies { current: Metric.MetricRegistry },
 }));
 
-const { onLCP, onINP, onCLS, onFCP, onTTFB, forceFlush } = harness;
+const { onLCP, onINP, onCLS, onFCP, onTTFB } = harness;
 
 vi.mock("web-vitals", () => ({
   onLCP: harness.onLCP,
@@ -55,10 +52,6 @@ vi.mock("@/lib/layers/runtime", async () => {
     },
   };
 });
-
-vi.mock("@/lib/layers/telemetry", () => ({
-  bufferedExporters: [{ forceFlush: harness.forceFlush }],
-}));
 
 type HideEvent = "pagehide" | "visibilitychange";
 
@@ -107,7 +100,6 @@ const resetHarness = () => {
   onCLS.mockClear();
   onFCP.mockClear();
   onTTFB.mockClear();
-  forceFlush.mockClear();
 
   vi.stubGlobal("document", documentStub);
   vi.stubGlobal("addEventListener", capture);
@@ -306,7 +298,6 @@ describe("reportWebVitals", () => {
 
     expect(samplesOf(module, "cls")).toEqual([]);
     expect(samplesOf(module, "inp")).toEqual([]);
-    expect(forceFlush).not.toHaveBeenCalled();
   });
 
   it("should record the latest CLS and INP values once when the page hides", async () => {
@@ -330,7 +321,6 @@ describe("reportWebVitals", () => {
     expect(samplesOf(module, "inp")).toEqual([
       { attributes: goodNavigation, count: 1, sum: 80 },
     ]);
-    expect(forceFlush).toHaveBeenCalledOnce();
   });
 
   it("should keep the first hidden-time CLS value when CLS reports again later", async () => {
@@ -344,16 +334,6 @@ describe("reportWebVitals", () => {
     expect(samplesOf(module, "cls")).toEqual([
       { attributes: goodNavigation, count: 1, sum: 0.12 },
     ]);
-  });
-
-  it("should flush the reader on hide even when nothing is pending", async () => {
-    const module = await startReporting();
-
-    hide();
-
-    expect(samplesOf(module, "cls")).toEqual([]);
-    expect(samplesOf(module, "inp")).toEqual([]);
-    expect(forceFlush).toHaveBeenCalledOnce();
   });
 
   it("should still flush on pagehide as a backup", async () => {
@@ -377,19 +357,6 @@ describe("reportWebVitals", () => {
     fire("pagehide");
 
     expect(samplesOf(module, "inp")).toEqual(expected);
-  });
-
-  it("should swallow a failed export, since the page is going away", async () => {
-    await startReporting();
-    forceFlush.mockImplementationOnce(async () => {
-      await Promise.reject(new Error("offline"));
-    });
-
-    hide();
-    await Promise.resolve();
-    await Promise.resolve();
-
-    expect(forceFlush).toHaveBeenCalledOnce();
   });
 
   it("should always record the first value of an LCP id and nothing after it", async () => {

@@ -164,6 +164,30 @@ describe("enrichTelemetry", () => {
       })
   );
 
+  it.effect("should add the log attributes to each log and not to spans", () =>
+    Effect.gen(function* () {
+      const base = recordingTelemetry();
+
+      const enriched = enrichTelemetry({
+        attributes: [() => ({ "test.both": "yes" })],
+        logAttributes: [() => ({ "test.log": "only" })],
+      }).pipe(Layer.provideMerge(base.layer));
+
+      yield* Effect.logInfo("inside").pipe(
+        Effect.withSpan("work"),
+        Effect.provide(enriched)
+      );
+
+      expect({
+        log: base.logs.map((log) => log.annotations),
+        span: base.spans.map((span) => Object.fromEntries(span.attributes)),
+      }).toEqual({
+        log: [{ "test.both": "yes", "test.log": "only" }],
+        span: [{ "test.both": "yes" }],
+      });
+    })
+  );
+
   it.effect("should not add the attributes to metrics", () =>
     Effect.gen(function* () {
       const base = recordingTelemetry();

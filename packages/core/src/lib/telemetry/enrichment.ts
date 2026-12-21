@@ -14,13 +14,14 @@ export type TelemetryAttributeSource = () => TelemetryAttributes;
 
 export interface TelemetryEnrichment {
   readonly attributes: readonly TelemetryAttributeSource[];
+  readonly logAttributes?: readonly TelemetryAttributeSource[];
   readonly parent?: () => Option.Option<Tracer.AnySpan>;
 }
 
-const readAttributes = (enrichment: TelemetryEnrichment): TelemetryAttributes =>
-  Object.fromEntries(
-    enrichment.attributes.flatMap((source) => Object.entries(source()))
-  );
+const readAttributes = (
+  sources: readonly TelemetryAttributeSource[]
+): TelemetryAttributes =>
+  Object.fromEntries(sources.flatMap((source) => Object.entries(source())));
 
 const enrichTracer = (
   base: Tracer.Tracer,
@@ -34,7 +35,9 @@ const enrichTracer = (
           : { ...options, parent: enrichment.parent() }
       );
 
-      for (const [key, value] of Object.entries(readAttributes(enrichment))) {
+      for (const [key, value] of Object.entries(
+        readAttributes(enrichment.attributes)
+      )) {
         span.attribute(key, value);
       }
 
@@ -53,7 +56,10 @@ const enrichLogger = <Message, Output>(
 
     fiber.setContext(
       Context.add(previous, References.CurrentLogAnnotations, {
-        ...readAttributes(enrichment),
+        ...readAttributes([
+          ...enrichment.attributes,
+          ...(enrichment.logAttributes ?? []),
+        ]),
         ...fiber.getRef(References.CurrentLogAnnotations),
       })
     );

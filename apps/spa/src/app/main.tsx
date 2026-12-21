@@ -1,7 +1,6 @@
 import { createRoot } from "react-dom/client";
 
 import { Entry } from "@/app/entry";
-import { visit } from "@/lib/layers/visit";
 import {
   TRACER_REACT_ENTRY_ON_CAUGHT_ERROR,
   TRACER_REACT_ENTRY_ON_RECOVERABLE_ERROR,
@@ -9,14 +8,11 @@ import {
 } from "@/shared/constants/global";
 import { reportDefect } from "@/utils/report-defect";
 import { deliverTelemetryOnHide } from "@/utils/telemetry-delivery";
-import { watchVisitInput } from "@/utils/visit-activity";
 import { reportWebVitals } from "@/utils/web-vitals";
 
 import "@/styles/globals.css";
 
 deliverTelemetryOnHide();
-
-watchVisitInput(globalThis, visit);
 
 reportWebVitals();
 

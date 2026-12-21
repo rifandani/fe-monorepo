@@ -4,8 +4,8 @@ import {
   makeOptionalEnvVar,
 } from "@workspace/core/config/env-var";
 import { urlStringSchema } from "@workspace/core/http/schemas";
-import { otlpHeadersSchema } from "@workspace/core/telemetry/otlp-headers";
-import { ConfigProvider, Effect, Schema } from "effect";
+import { mapleIngestKeySchema } from "@workspace/core/telemetry/maple-ingest-key";
+import { ConfigProvider, Effect } from "effect";
 import type { Config } from "effect";
 
 const portlessUrlEnv = import.meta.env.PORTLESS_URL;
@@ -19,25 +19,13 @@ const resolvedApiBaseUrl =
     ? `${portlessUrl}/api`
     : apiBaseUrl;
 
-export const otelLogLevels = [
-  "ALL",
-  "ERROR",
-  "WARN",
-  "INFO",
-  "DEBUG",
-  "VERBOSE",
-  "NONE",
-] as const;
-
 const envValues = {
   VITE_API_BASE_URL: resolvedApiBaseUrl,
   VITE_APP_URL: portlessUrl ?? import.meta.env.VITE_APP_URL,
   VITE_OTEL_EXPORTER_OTLP_ENDPOINT: import.meta.env.DEV
     ? globalThis.location?.origin
     : import.meta.env.VITE_OTEL_EXPORTER_OTLP_ENDPOINT,
-  VITE_OTEL_EXPORTER_OTLP_HEADERS: import.meta.env
-    .VITE_OTEL_EXPORTER_OTLP_HEADERS,
-  VITE_OTEL_LOG_LEVEL: import.meta.env.VITE_OTEL_LOG_LEVEL,
+  VITE_MAPLE_INGEST_KEY: import.meta.env.VITE_MAPLE_INGEST_KEY,
 };
 
 export const envConfigProvider = ConfigProvider.fromUnknown(envValues);
@@ -55,11 +43,7 @@ export const EnvConfig = {
   apiBaseUrl: envVar(urlStringSchema, "VITE_API_BASE_URL"),
   appUrl: envVar(urlStringSchema, "VITE_APP_URL"),
   otelEndpoint: envVar(urlStringSchema, "VITE_OTEL_EXPORTER_OTLP_ENDPOINT"),
-  otelHeaders: optionalEnvVar(
-    otlpHeadersSchema,
-    "VITE_OTEL_EXPORTER_OTLP_HEADERS"
-  ),
-  otelLogLevel: envVar(Schema.Literals(otelLogLevels), "VITE_OTEL_LOG_LEVEL"),
+  mapleIngestKey: optionalEnvVar(mapleIngestKeySchema, "VITE_MAPLE_INGEST_KEY"),
 } as const;
 
 const readEnv = <A>(config: Config.Config<A>): A =>
