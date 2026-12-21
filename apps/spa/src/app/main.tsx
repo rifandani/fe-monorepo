@@ -7,14 +7,8 @@ import {
   TRACER_REACT_ENTRY_ON_UNCAUGHT_ERROR,
 } from "@/shared/constants/global";
 import { reportDefect } from "@/utils/report-defect";
-import { deliverTelemetryOnHide } from "@/utils/telemetry-delivery";
-import { reportWebVitals } from "@/utils/web-vitals";
 
 import "@/styles/globals.css";
-
-deliverTelemetryOnHide();
-
-reportWebVitals();
 
 const root = document.querySelector("#root");
 

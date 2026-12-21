@@ -14,6 +14,7 @@ export default defineProject({
     alias: {
       "@": path.join(root, "src"),
       "@test/arbitraries": path.join(root, "../../vitest.arbitraries.ts"),
+      "@test/telemetry": path.join(root, "../../vitest.telemetry.ts"),
       ...coreAliases,
     },
   },

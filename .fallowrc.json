@@ -19,6 +19,10 @@
       "exports": ["*"]
     },
     {
+      "file": "vitest.telemetry.ts",
+      "exports": ["*"]
+    },
+    {
       "file": "apps/spa/src/features/master-design/**",
       "exports": ["*"]
     }
@@ -84,7 +88,6 @@
   "ignoreDependencies": [
     "@stryker-mutator/core",
     "@stryker-mutator/vitest-runner",
-    "@opentelemetry/semantic-conventions",
     "msw",
     "@fast-check/vitest",
     "effect",

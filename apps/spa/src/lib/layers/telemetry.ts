@@ -1,77 +1,60 @@
-import * as WebSdk from "@effect/opentelemetry/WebSdk";
-import { diag, DiagConsoleLogger, DiagLogLevel } from "@opentelemetry/api";
-import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
-import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
-import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
-import { BatchLogRecordProcessor } from "@opentelemetry/sdk-logs";
-import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
-import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-web";
-import { toHeaderRecord } from "@workspace/core/telemetry/otlp-headers";
-import { Effect, Option } from "effect";
+import { clearIdentity, identify } from "@maple-dev/effect-sdk/client";
+import { deploymentEnvironmentAttributes } from "@workspace/core/telemetry/deployment-environment";
+import {
+  followSessionUser,
+  userAttributes,
+} from "@workspace/core/telemetry/user";
+import { Option } from "effect";
 
-import { env, EnvConfig } from "@/lib/layers/env";
-import type { otelLogLevels } from "@/lib/layers/env";
+import { env } from "@/lib/layers/env";
+import {
+  mapleSessionAttributes,
+  renewMapleSession,
+} from "@/lib/layers/maple-session";
+import { makeMapleTelemetry } from "@/lib/layers/maple-telemetry";
+import { navigation } from "@/lib/layers/navigation";
+import { persistence } from "@/lib/layers/persistence";
 import { SERVICE_NAME, SERVICE_VERSION } from "@/shared/constants/global";
-
-const { otelEndpoint } = env;
-
-const headers = Option.match(env.otelHeaders, {
-  onNone: () => ({}),
-  onSome: toHeaderRecord,
-});
-
-const logLevelMap = {
-  ALL: DiagLogLevel.ALL,
-  DEBUG: DiagLogLevel.DEBUG,
-  ERROR: DiagLogLevel.ERROR,
-  INFO: DiagLogLevel.INFO,
-  NONE: DiagLogLevel.NONE,
-  VERBOSE: DiagLogLevel.VERBOSE,
-  WARN: DiagLogLevel.WARN,
-} satisfies Record<(typeof otelLogLevels)[number], DiagLogLevel>;
-
-const metricReader = new PeriodicExportingMetricReader({
-  exportIntervalMillis: 10_000,
-  exporter: new OTLPMetricExporter({
-    headers,
-    url: `${otelEndpoint}/v1/metrics`,
-  }),
-});
-
-const spanProcessor = new BatchSpanProcessor(
-  new OTLPTraceExporter({ headers, url: `${otelEndpoint}/v1/traces` })
-);
-
-const logRecordProcessor = new BatchLogRecordProcessor({
-  exporter: new OTLPLogExporter({ headers, url: `${otelEndpoint}/v1/logs` }),
-});
-
-export const bufferedExporters = [
-  spanProcessor,
-  metricReader,
-  logRecordProcessor,
-] as const;
 
 const browserAttributes = () => ({
   "browser.language": globalThis.navigator?.language ?? "unknown",
   "user_agent.original": globalThis.navigator?.userAgent ?? "unknown",
 });
 
-export const TelemetryLive = WebSdk.layer(
-  Effect.gen(function* () {
-    const logLevel = yield* EnvConfig.otelLogLevel;
+const sessionStorageOfTab = () => globalThis.sessionStorage;
 
-    diag.setLogger(new DiagConsoleLogger(), logLevelMap[logLevel]);
-
-    return {
-      resource: {
-        serviceName: SERVICE_NAME,
-        serviceVersion: SERVICE_VERSION,
-        attributes: browserAttributes(),
+followSessionUser(persistence, {
+  identify,
+  clear: () => {
+    renewMapleSession({
+      storage: sessionStorageOfTab,
+      signalInput: () => {
+        document.documentElement.dispatchEvent(new Event("input"));
       },
-      spanProcessor,
-      metricReader,
-      logRecordProcessor,
-    };
-  })
-);
+    });
+    clearIdentity();
+  },
+});
+
+export const TelemetryLive = makeMapleTelemetry({
+  maple: {
+    serviceName: SERVICE_NAME,
+    serviceVersion: SERVICE_VERSION,
+    environment: deploymentEnvironmentAttributes({
+      development: import.meta.env.DEV,
+      target: import.meta.env.VITE_VERCEL_ENV,
+    })["deployment.environment.name"],
+    endpoint: env.otelEndpoint,
+    ingestKey: Option.getOrUndefined(env.mapleIngestKey),
+    attributes: browserAttributes(),
+    emitSessionMeta: true,
+    replay: { enabled: true, maskAllInputs: true },
+    webVitals: true,
+    captureGlobalErrors: true,
+  },
+  logAttributes: [
+    mapleSessionAttributes(sessionStorageOfTab),
+    userAttributes(persistence),
+  ],
+  parent: navigation.parent,
+});
