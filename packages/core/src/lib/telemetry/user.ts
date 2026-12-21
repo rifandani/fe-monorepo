@@ -19,17 +19,24 @@ export interface TelemetryUser {
 export const followSessionUser = (
   { registry, sessionAtom }: SessionStore,
   user: TelemetryUser
-): (() => void) =>
-  registry.subscribe(
+): (() => void) => {
+  let identified = false;
+
+  return registry.subscribe(
     sessionAtom,
     (session) => {
-      if (session === null) {
-        user.clear();
+      if (session !== null) {
+        identified = true;
+        user.identify(String(session.id));
 
         return;
       }
 
-      user.identify(String(session.id));
+      if (identified) {
+        identified = false;
+        user.clear();
+      }
     },
     { immediate: true }
   );
+};

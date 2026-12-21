@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { mapleSessionAttributes } from "./maple-session";
+import { mapleSessionAttributes, renewMapleSession } from "./maple-session";
 
 const storageWith = (value: string | null) => () => ({
   getItem: (key: string) => (key === "maple.session" ? value : null),
@@ -28,5 +28,58 @@ describe("mapleSessionAttributes", () => {
     });
 
     expect(read()).toEqual({});
+  });
+});
+
+const renewing = (value: string | null) => {
+  const stored = new Map(value === null ? [] : [["maple.session", value]]);
+  const signalInput = vi.fn<() => void>();
+
+  renewMapleSession({
+    storage: () => ({
+      getItem: (key) => stored.get(key) ?? null,
+      setItem: (key, next) => {
+        stored.set(key, next);
+      },
+    }),
+    signalInput,
+  });
+
+  return { signalInput, stored: stored.get("maple.session") };
+};
+
+describe("renewMapleSession", () => {
+  it("should expire the stored Maple session, keep its other fields, and then signal input", () => {
+    const { signalInput, stored } = renewing(
+      JSON.stringify({ id: "maple-1", lastActivityAt: 5, chunkSeq: 3 })
+    );
+
+    expect(stored).toBe(
+      JSON.stringify({ id: "maple-1", lastActivityAt: 0, chunkSeq: 3 })
+    );
+    expect(signalInput).toHaveBeenCalledOnce();
+  });
+
+  it.each([null, "not json"])(
+    "should change nothing when the stored value is %j",
+    (value) => {
+      const { signalInput, stored } = renewing(value);
+
+      expect(stored ?? null).toBe(value);
+      expect(signalInput).not.toHaveBeenCalled();
+    }
+  );
+
+  it("should not fail when the browser blocks the storage", () => {
+    const signalInput = vi.fn<() => void>();
+
+    renewMapleSession({
+      storage: () => {
+        throw new Error("blocked");
+      },
+      signalInput,
+    });
+
+    expect(signalInput).not.toHaveBeenCalled();
   });
 });

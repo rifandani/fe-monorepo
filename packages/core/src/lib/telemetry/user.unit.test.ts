@@ -213,8 +213,16 @@ describe("followSessionUser", () => {
     expect(calls).toEqual(["identify 42"]);
   });
 
+  it("should clear nothing when the app opens with no Session", () => {
+    const { calls, user } = recordingUser();
+
+    followSessionUser(storeWith(null), user);
+
+    expect(calls).toEqual([]);
+  });
+
   it.effect(
-    "should identify the Session at Session start and clear it at End Session",
+    "should identify the Session at Session start and clear it one time at End Session",
     () =>
       Effect.gen(function* () {
         const store = storeWith(null);
@@ -226,7 +234,7 @@ describe("followSessionUser", () => {
           Effect.provide(sessionLayer(store))
         );
 
-        expect(calls).toEqual(["clear", "identify 42", "clear"]);
+        expect(calls).toEqual(["identify 42", "clear"]);
       })
   );
 
@@ -249,6 +257,6 @@ describe("followSessionUser", () => {
     followSessionUser(store, user)();
     store.registry.set(store.sessionAtom, signedIn);
 
-    expect(calls).toEqual(["clear"]);
+    expect(calls).toEqual([]);
   });
 });

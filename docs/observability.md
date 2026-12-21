@@ -51,7 +51,7 @@ The service map shows an edge to the API host only when the app calls that host 
 
 Each span and log carries `session.id`. Metrics do not carry it. The source is different in each app:
 
-- **spa**: the id of the Maple session ([ADR-0020](adr/0020-the-spa-uses-the-maple-effect-sdk.md)). The SDK puts it on each span. The spa reads the same id from the `maple.session` record in `sessionStorage` and puts it on each log. Each tab has its own Maple session, and a reload keeps it. A new session starts after 30 min with no input, and after 24 h. End Session does not start a new Maple session. It removes `user.id` from the next spans and logs.
+- **spa**: the id of the Maple session ([ADR-0020](adr/0020-the-spa-uses-the-maple-effect-sdk.md)). The SDK puts it on each span. The spa reads the same id from the `maple.session` record in `sessionStorage` and puts it on each log. Each tab has its own Maple session, and a reload keeps it. A new session starts after 30 min with no input, after 24 h, and at End Session.
 - **expo**: the id of its Visit ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). A new Visit starts at each cold start, after 30 min or more in the background, and at End Session.
 
 1. Find the Defect and its session id. A severity number of 17 or more is an error:
@@ -85,9 +85,9 @@ Know these limits:
 
 ### Find the Defects of one person
 
-When a Session exists, each span and log carries `user.id`: the opaque id of the Session, and nothing more ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). Metrics do not carry it. After End Session, the next span has no `user.id`.
+When a Session exists, each span and log carries `user.id`: the opaque id of the Session, and nothing more ([ADR-0019](adr/0019-product-telemetry-without-the-maple-sdk.md)). Metrics do not carry it. After End Session, the next span has no `user.id` and a new `session.id`.
 
-In the spa, `followSessionUser` (`packages/core/src/lib/telemetry/user.ts`) calls `identify(<opaque id>)` of the SDK when a Session starts or the app opens with a stored Session, and `clearIdentity` when the Session ends. The SDK puts `user.id` on each span. It also puts the user of the moment on the Maple session row, so after End Session the row has no user. If a second person logs in in the same tab within 30 min, the row and the whole replay show the second person. To find what one person did, use `user.id` on spans and logs, not the session row. `userAttributes` puts the same id on each log.
+In the spa, `followSessionUser` (`packages/core/src/lib/telemetry/user.ts`) calls `identify(<opaque id>)` of the SDK when a Session starts or the app opens with a stored Session, and starts a new Maple session and calls `clearIdentity` when the Session ends. The SDK puts `user.id` on each span. It also puts it on the Maple session row, so each session row and its replay show one person. `userAttributes` puts the same id on each log.
 
 For example, person 42 says "the profile page broke":
 

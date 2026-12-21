@@ -27,3 +27,35 @@ export const mapleSessionAttributes =
         }),
     });
   };
+
+const storedRecordSchema = Schema.fromJsonString(
+  Schema.Record(Schema.String, Schema.Unknown)
+);
+
+const decodeStoredRecord = Schema.decodeUnknownOption(storedRecordSchema);
+
+export interface MapleSessionRenewal {
+  readonly storage: () => Pick<Storage, "getItem" | "setItem">;
+  readonly signalInput: () => void;
+}
+
+export const renewMapleSession = ({
+  storage,
+  signalInput,
+}: MapleSessionRenewal): void => {
+  const expired = Result.try(() =>
+    Option.map(
+      decodeStoredRecord(storage().getItem(mapleSessionKey)),
+      (record) => {
+        storage().setItem(
+          mapleSessionKey,
+          JSON.stringify({ ...record, lastActivityAt: 0 })
+        );
+      }
+    )
+  );
+
+  if (Result.isSuccess(expired) && Option.isSome(expired.success)) {
+    signalInput();
+  }
+};

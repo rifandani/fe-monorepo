@@ -2,7 +2,7 @@ import { MapleFlush } from "@maple-dev/effect-sdk/client";
 import type { MapleClientFlushableConfig } from "@maple-dev/effect-sdk/client";
 import { enrichTelemetry } from "@workspace/core/telemetry/enrichment";
 import type { TelemetryEnrichment } from "@workspace/core/telemetry/enrichment";
-import { Effect, Layer } from "effect";
+import { Effect, Function, Layer } from "effect";
 import { OtlpExporter } from "effect/observability";
 
 export interface MapleTelemetryOptions {
@@ -27,7 +27,7 @@ const mapleLayer = (config: MapleClientFlushableConfig) =>
             flush: Effect.promise(async () => {
               await telemetry.flush();
             }),
-            register: () => Effect.void,
+            register: Function.constant(Effect.void),
           })
         )
       )
