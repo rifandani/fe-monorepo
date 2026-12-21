@@ -46,13 +46,13 @@ Shared libraries and cross-app vocabulary used by spa and expo.
 
 **Telemetry Backend**: The service that receives the OTLP telemetry of the apps, and that people and agents query. _Avoid_: collector, LGTM, sink
 
-**Telemetry Delivery**: Sending the spans, metrics and logs that the exporters keep in memory, before the platform stops or suspends the app (the browser hides the page, or the device moves the app to the background). In expo, one module owns it. In the spa, the Maple Effect SDK does it ([ADR-0020](../../docs/adr/0020-the-spa-uses-the-maple-effect-sdk.md)). _Avoid_: telemetry flush (a flush is one step of the delivery)
+**Telemetry Delivery**: Sending the spans, metrics and logs that the exporters keep in memory, before the platform stops or suspends the app (the browser hides the page, or the device moves the app to the background). In expo, one module owns it. In the spa, the Maple Effect SDK does it ([ADR-0011](../../docs/adr/0011-the-spa-uses-the-maple-effect-sdk.md)). _Avoid_: telemetry flush (a flush is one step of the delivery)
 
-**Golden Signals**: The latency, traffic and errors of the requests that `Http` sends, recorded as `http.client.requests` and `http.client.request.duration` ([ADR-0011](../../docs/adr/0011-browser-telemetry-delivery.md)). _Avoid_: request stats
+**Golden Signals**: The latency, traffic and errors of the requests that `Http` sends, recorded as `http.client.requests` and `http.client.request.duration` ([ADR-0016](../../docs/adr/0016-maple-is-the-telemetry-backend.md)). _Avoid_: request stats
 
 **Route Template**: The path of a request without origin, query and hash, with each id segment replaced by `{id}` (`/users/{id}`). The `url.template` attribute of the Golden Signals. A route of an app has a Route Template too: its path with each param as `{name}`, and with no layout or group segment. The `navigate` span of a route change has it in its name (`navigate /users/{id}`). _Avoid_: route, full URL
 
-**Visit**: In expo, one continuous use of the app, from when it opens until it closes, stays idle too long, or End Session discards its Session. All telemetry of a Visit carries its id, so people can follow what one person did. It is not a **Session**: one Visit can have no Session, and one Session can last over many Visits. The spa has no Visit: there, the session of the Maple Effect SDK gives `session.id` ([ADR-0020](../../docs/adr/0020-the-spa-uses-the-maple-effect-sdk.md)). _Avoid_: session, browser session, user session
+**Visit**: In expo, one continuous use of the app, from when it opens until it closes, stays idle too long, or End Session discards its Session. All telemetry of a Visit carries its id, so people can follow what one person did. It is not a **Session**: one Visit can have no Session, and one Session can last over many Visits. The spa has no Visit: there, the session of the Maple Effect SDK gives `session.id` ([ADR-0011](../../docs/adr/0011-the-spa-uses-the-maple-effect-sdk.md)). _Avoid_: session, browser session, user session
 
 ### Session
 
