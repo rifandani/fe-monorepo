@@ -8,7 +8,7 @@ Both apps send traces, metrics and logs over OTLP to Maple, the Telemetry Backen
 ## Development
 
 1. Install Maple one time: `brew install Makisuo/tap/maple`.
-2. Start it: `bun maple:start`. Stop it: `bun maple:stop`. Logs: `~/.maple/maple.log`.
+2. Start it: `bun maple:start`. Stop it: `bun maple:stop`. Logs: `~/.maple/maple.log`. If a new Maple version refuses the old store, stop Maple and copy `~/.maple/data`. Then read `maple schema plan` and run `maple schema migrate --yes`.
 3. Open the dashboard at `http://127.0.0.1:4318`.
 
 The spa dev server sends to its own origin, and Vite forwards `/v1/traces`, `/v1/metrics`, `/v1/logs`, `/v1/sessionEvents` and `/v1/sessionReplays/*` to `http://127.0.0.1:4318`. Expo in `__DEV__` sends to `http://127.0.0.1:4318` (iOS simulator) or `http://10.0.2.2:4318` (Android emulator). You do not set an env value for development.
@@ -105,7 +105,7 @@ For example, person 42 says "the profile page broke":
 
 Then run `maple trace <trace-id>` for one Defect, or get all telemetry of its session with the recipe above. The value of `user.id` is a string, so put it in quotes.
 
-In Maple v0.6.4, `maple users` and `maple user` work only with Maple Cloud. With the self-hosted binary, use `maple query`.
+In Maple v0.7.1, `maple users` and `maple user` work only with Maple Cloud. With the self-hosted binary, use `maple query`.
 
 Know these limits:
 
