@@ -8,7 +8,7 @@ This project does not have alerting, uptime monitoring, anomaly detection, or cl
 
 **The template has nothing to monitor for uptime or cost.** It is frontend only, and DummyJSON is a placeholder API (`product.md`, non-goal 1). The fork owns its servers and its provider accounts.
 
-**A fork can get all four with no code change.** Expo sends plain OTLP, and the spa sends OTLP through the Maple Effect SDK ([ADR-0020](../docs/adr/0020-the-spa-uses-the-maple-effect-sdk.md)). A fork that moves to Maple Cloud changes only the endpoint and the ingest key (`docs/observability.md`). Maple Cloud also shows the sessions and replays that the spa sends. The local binary stores them, but it has no sessions page.
+**A fork can get all four with no code change.** Expo sends plain OTLP, and the spa sends OTLP through the Maple Effect SDK ([ADR-0020](../docs/adr/0020-the-spa-uses-the-maple-effect-sdk.md)). A fork that moves to Maple Cloud changes only the endpoint and the ingest key (`docs/observability.md`). Maple Cloud also plays the session replays that the spa sends. The local binary shows the sessions, but it has no replay player.
 
 ## What this decision does not cover
 
