@@ -26,7 +26,7 @@ export const ThemeToggle = () => {
 
   return (
     <MenuTrigger>
-      <Button intent="outline">
+      <Button aria-label={t("theme")} intent="plain">
         {Match.value(theme).pipe(
           Match.when("light", () => <HiSun className="size-6" />),
           Match.when("dark", () => <HiMoon className="size-6" />),

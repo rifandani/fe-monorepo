@@ -171,13 +171,13 @@ const SwatchTile = ({ name, bg }: Swatch) => {
     <div
       aria-label={name}
       className={cn(
-        "border-border flex h-16 min-w-24 items-center justify-center rounded-lg border px-1.5 font-mono text-[10px]",
+        "border-border flex h-16 min-w-24 items-center justify-center rounded-lg border px-1.5",
         bg
       )}
       ref={setEl}
       style={{ color: ink }}
     >
-      {hex || "…"}
+      <code className="font-mono text-xs">{hex || "…"}</code>
     </div>
   );
 };

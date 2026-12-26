@@ -30,7 +30,6 @@ export const LoginForm = () => {
           <LoginTextField
             field={field}
             label={t("username")}
-            placeholder={t("usernamePlaceholder")}
             autoComplete="username"
           />
         )}
@@ -41,7 +40,6 @@ export const LoginForm = () => {
           <LoginTextField
             field={field}
             label={t("password")}
-            placeholder={t("passwordPlaceholder")}
             autoComplete="current-password"
             secureTextEntry
           />

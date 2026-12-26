@@ -21,17 +21,13 @@ const ErrorLineReservedWhenValid = ({ children }: { children: ReactNode }) => (
 
 export const LoginTextField = ({
   field,
-  id,
   label,
-  placeholder,
   autoComplete,
   type = "text",
   className,
 }: {
   field: LoginFieldApi;
-  id: string;
   label: string;
-  placeholder: string;
   autoComplete: "current-password" | "username";
   type?: "password" | "text";
   className: string;
@@ -46,8 +42,8 @@ export const LoginTextField = ({
     onChange={field.handleChange}
     isInvalid={!field.state.meta.isValid}
   >
-    <Label htmlFor={id}>{label}</Label>
-    <Input id={id} aria-label={label} placeholder={placeholder} type={type} />
+    <Label>{label}</Label>
+    <Input type={type} />
     <ErrorLineReservedWhenValid>
       <FieldError>
         {field.state.meta.errorMap.onChange?.[0]?.message}
