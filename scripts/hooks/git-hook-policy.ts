@@ -1,6 +1,14 @@
 export const HOOK_BYPASS_REASON =
   "Blocked hook bypass: this command skips or disables the Git hooks. The husky pre-commit hook runs `bun lint:fix` and `bun check:fix`, and every commit must pass it. Fix: remove the bypass (`--no-verify`, `git commit -n`, `HUSKY=0`, a `core.hooksPath` change, or a write under `.git/hooks` or `.husky/_`), read the hook output, and fix the failure. Ask the owner before you change `.husky/`.";
 
+export const MISSING_INSTALL_REASON =
+  "Blocked commit: this checkout has no installed dependencies, so the husky pre-commit hook does not exist and Git skips it silently. Fix: run `bun install` as its own command, then commit again.";
+
+const COMMIT_IN_PAYLOAD = /git\b[^;&|]*?\scommit\b/u;
+
+export const mentionsCommit = (rawPayload: string) =>
+  COMMIT_IN_PAYLOAD.test(rawPayload);
+
 interface Token {
   readonly text: string;
   readonly assignable: boolean;
@@ -16,16 +24,7 @@ const ASSIGNMENT = /^[A-Za-z_]\w*=/u;
 
 const SHELLS = new Set(["bash", "dash", "ksh", "sh", "zsh"]);
 
-const WRAPPERS = new Set([
-  "command",
-  "env",
-  "exec",
-  "nohup",
-  "proxy",
-  "rtk",
-  "sudo",
-  "time",
-]);
+const WRAPPERS = new Set(["command", "env", "exec", "nohup", "sudo", "time"]);
 
 const HOOK_READERS = new Set([
   "[",

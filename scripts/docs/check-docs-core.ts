@@ -111,6 +111,24 @@ const checkLine = (
   ];
 };
 
+const mapleQueryPattern = /\bmaple query\s+["']/u;
+
+const checkMapleQuery = (
+  file: string,
+  text: string,
+  lineNumber: number
+): DocProblem[] =>
+  mapleQueryPattern.test(text) && !text.includes("$__orgFilter")
+    ? [
+        {
+          file,
+          line: lineNumber,
+          message:
+            "`maple query` without `$__orgFilter`: Maple refuses the query. Add `WHERE \\$__orgFilter`",
+        },
+      ]
+    : [];
+
 export const checkMarkdown = (
   file: string,
   content: string,
@@ -125,7 +143,9 @@ export const checkMarkdown = (
       return [];
     }
 
-    return inFence ? [] : checkLine(file, line, index + 1, exists);
+    return inFence
+      ? checkMapleQuery(file, line, index + 1)
+      : checkLine(file, line, index + 1, exists);
   });
 };
 

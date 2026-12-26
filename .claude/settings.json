@@ -74,7 +74,14 @@
     ],
     "deny": [
       "Read(.env)",
-      "Read(.env.*)",
+      "Read(.env.local)",
+      "Read(.env.*.local)",
+      "Read(.env.dev*)",
+      "Read(.env.preview*)",
+      "Read(.env.prod*)",
+      "Read(.env.qa*)",
+      "Read(.env.staging*)",
+      "Read(.env.test*)",
       "Read(**/secrets/*)",
       "Read(**/*credential*)",
       "Read(**/*.pem)",
@@ -126,7 +133,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Write|Edit",
+        "matcher": "Write|Edit|Bash",
         "hooks": [
           {
             "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/hooks/lint-edited-files.ts\"",
@@ -174,7 +181,7 @@
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": true,
-    "excludedCommands": ["gh", "gh *", "rtk gh", "rtk gh *", "git worktree *", "rtk git worktree *"],
+    "excludedCommands": ["gh", "gh *", "git worktree *"],
     "filesystem": {
       "allowWrite": ["~/.bun/install/cache"]
     },

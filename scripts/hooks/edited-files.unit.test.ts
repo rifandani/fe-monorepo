@@ -1,9 +1,28 @@
 import { fc, test } from "@fast-check/vitest";
 import { describe, expect, it } from "vitest";
 
-import { editedFiles } from "./edited-files.ts";
+import { editedFiles as editedFilesIn } from "./edited-files.ts";
+import type { WorkingTree } from "./edited-files.ts";
 
 const ROOT = "/repo";
+
+const NOW = 100_000;
+
+const treeOf = (changes: Record<string, number>): WorkingTree => ({
+  now: NOW,
+  dirtyFiles: () => Object.keys(changes),
+  changedAt: (file) => changes[file.slice(`${ROOT}/`.length)],
+});
+
+const editedFiles = (raw: string, root: string) =>
+  editedFilesIn(raw, root, treeOf({ "dirty.ts": NOW }));
+
+const bashCall = (fields: { readonly duration_ms?: number }) =>
+  JSON.stringify({
+    tool_name: "Bash",
+    tool_input: { command: "sed -i '' s/a/b/ new.ts" },
+    ...fields,
+  });
 
 const codexPatch = (...lines: string[]) =>
   JSON.stringify({
@@ -101,6 +120,20 @@ describe("editedFiles", () => {
       expect(files).toStrictEqual([]);
     }
   );
+
+  it("should give only the dirty files that changed while a Bash command ran", () => {
+    const tree = treeOf({ "new.ts": NOW - 1000, "old.ts": NOW - 60_000 });
+
+    const files = editedFilesIn(bashCall({ duration_ms: 5000 }), ROOT, tree);
+
+    expect(files).toStrictEqual(["/repo/new.ts"]);
+  });
+
+  it("should give no file for a Bash command without a duration", () => {
+    const files = editedFilesIn(bashCall({}), ROOT, treeOf({ "new.ts": NOW }));
+
+    expect(files).toStrictEqual([]);
+  });
 
   test.prop([fc.oneof(fc.string(), fc.json())])(
     "should never throw on an unreadable payload",

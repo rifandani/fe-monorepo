@@ -11,7 +11,9 @@ Issues and PRDs for this repo live as GitHub issues. Use the `gh` CLI for all op
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --comment "..."`
 
-Infer the repo from `git remote -v` — `gh` does this automatically when run inside a clone.
+Add `-R rifandani/fe-monorepo` to each `gh` command. The owner's `origin` uses an SSH host alias, so `gh` cannot find the repo by itself.
+
+Run `gh` as a command of its own, with no pipe, `;` or `&&`. The Claude Code sandbox excludes only a plain `gh` command. In a longer command, `gh` fails with `x509: OSStatus -26276`. Use `--jq` to filter the output.
 
 ## Pull requests as a triage surface
 

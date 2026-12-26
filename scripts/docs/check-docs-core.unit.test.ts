@@ -72,6 +72,19 @@ describe("checkMarkdown", () => {
     expect(problems).toStrictEqual([]);
   });
 
+  it("should report a maple query recipe that has no org filter", () => {
+    const content = [
+      "```bash",
+      'maple query "SELECT count() FROM traces"',
+      'maple query "SELECT count() FROM traces WHERE \\$__orgFilter"',
+      "```",
+    ].join("\n");
+
+    const problems = checkMarkdown("docs/x.md", content, existsOnly());
+
+    expect(problems.map((problem) => problem.line)).toStrictEqual([2]);
+  });
+
   test.prop([fc.webUrl()])(
     "should never check the target of an external link",
     (url) => {

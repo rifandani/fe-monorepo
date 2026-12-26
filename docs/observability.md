@@ -24,7 +24,7 @@ maple trace <trace-id>                                # one trace with its spans
 maple logs --severity ERROR --since 1h
 maple metrics show http.client.request.duration --since 1h
 maple diagnose @workspace/expo --since 15m
-maple query "SELECT ServiceName, count() FROM traces GROUP BY ServiceName"
+maple query "SELECT ServiceName, count() FROM traces WHERE \$__orgFilter GROUP BY ServiceName"
 ```
 
 Add `--format table` for a table that people can read.
