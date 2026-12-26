@@ -29,9 +29,7 @@ const LoginForm = () => {
           <LoginTextField
             className="group/username pt-4"
             field={field}
-            id="username"
             label={t("username")}
-            placeholder={t("usernamePlaceholder")}
             autoComplete="username"
           />
         )}
@@ -42,9 +40,7 @@ const LoginForm = () => {
           <LoginTextField
             className="group/password pt-4"
             field={field}
-            id="password"
             label={t("password")}
-            placeholder={t("passwordPlaceholder")}
             autoComplete="current-password"
             type="password"
           />
@@ -60,7 +56,7 @@ const LoginForm = () => {
             className="mt-4"
             isDisabled={!canSubmit || isSubmitting}
           >
-            {t(isSubmitting ? "loginLoading" : "login")} (emilyspass)
+            {t(isSubmitting ? "loginLoading" : "login")}
           </Button>
         )}
       </form.Subscribe>
@@ -70,43 +66,26 @@ const LoginForm = () => {
 
 const LoginRoute = () => {
   useSeo({
-    description:
-      "Sign in to your account to access personalized features, manage your profile, and enjoy a seamless experience across our platform.",
+    description: "Log in with your username and password.",
     title: "Login",
   });
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-screen w-full">
-      <section className="flex min-h-screen w-full flex-col px-10 pt-[max(--spacing(12),calc(50svh-15.5rem))] md:w-1/2 xl:px-20">
-        <h1 className="text-primary text-center text-3xl">{t("welcome")}</h1>
+    <main className="mx-auto flex min-h-svh w-full max-w-md flex-col px-4 pt-[max(--spacing(12),calc(50svh-15.5rem))]">
+      <h1 className="text-center text-2xl font-semibold tracking-tight">
+        {t("welcome")}
+      </h1>
 
-        <LoginForm />
+      <LoginForm />
 
-        <p className="py-12 text-center">
-          {t("noAccount")}{" "}
-          <Link
-            aria-label={t("registerHere")}
-            className="hover:underline"
-            href="/"
-          >
-            {t("registerHere")}
-          </Link>
-        </p>
-      </section>
-
-      <section className="hidden w-1/2 shadow-2xl md:block">
-        <span className="relative h-screen w-full md:flex md:items-center md:justify-center">
-          <svg
-            viewBox="0 0 256 228"
-            className="size-60"
-            aria-label="Cool React logo"
-          >
-            <use href="#icon-reactjs" width="100%" height="100%" />
-          </svg>
-        </span>
-      </section>
-    </div>
+      <p className="py-12 text-center">
+        {t("noAccount")}{" "}
+        <Link className="text-primary-subtle-foreground underline" href="/">
+          {t("registerHere")}
+        </Link>
+      </p>
+    </main>
   );
 };
 

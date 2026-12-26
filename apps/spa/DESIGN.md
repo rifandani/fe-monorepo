@@ -211,7 +211,7 @@ No tertiary role. `accent` equals `secondary` in light; do not invent a third br
 
 ### Hierarchy
 
-- **Display** (600, 1.5rem / 2, tracking-tight): Heading level 1 from `sm` up. Page titles on the bench, not marketing heroes. Login's `text-3xl` welcome is a one-off; do not promote it to the scale.
+- **Display** (600, 1.5rem / 2, tracking-tight): Heading level 1 from `sm` up. Page titles on the bench, not marketing heroes.
 - **Headline** (600, 1.25rem / 2, tracking-tight): Heading level 2. Section titles in catalog and settings.
 - **Title** (600, 1rem / 1.5): Card titles, Heading 4, compact chrome.
 - **Body** (400, 0.875rem / 1.5 from `sm`; 1rem / 1.5 on mobile): Default copy and field text. Muted Ink for supporting paragraphs.
@@ -236,7 +236,7 @@ Cards use a 24px internal gutter. Fields stack label → control at 8px, control
 
 Density is compact-from-`sm`: buttons, inputs, and nav items lose 4–8px of height above the mobile floor, then keep a 44px invisible hit area via `touch-target` on square icon controls.
 
-Login splits 50/50 from `md`: form column `px-10` (`xl:px-20`), decorative column `shadow-2xl`. That split is a sample auth layout, not a global grid.
+Login is one centered column, `max-w-md` with 16px side padding. It has no decorative pane.
 
 Breakpoints (Tailwind defaults): `sm` 640px, `md` 768px, `lg` 1024px, `xl` 1280px, `2xl` 1536px.
 
@@ -250,11 +250,10 @@ Overlays (popover, modal, sheet, command menu) are the only places structural li
 
 - **Resting edge** (`box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05)`): Cards, float navbar, float sidebar, inputs-adjacent chrome.
 - **Overlay lift** (`box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` plus `filter: drop-shadow(0 9px 7px rgb(0 0 0 / 0.1))`): Popovers, modals, sheets, command menu.
-- **Auth sample only** (`shadow-2xl` on the login decorative pane): Do not reuse on app chrome.
 
 ### Named Rules
 
-**The Flat-By-Default Rule.** Surfaces are flat at rest. Shadows appear only as a response to floating (overlay) or to the login sample pane.
+**The Flat-By-Default Rule.** Surfaces are flat at rest. Shadows appear only as a response to floating (overlay).
 
 **The Ring-Over-Glow Rule.** Focus and hover never use colored drop-shadows. Use a 2–3px ring at 20% Instrument Blue (or the intent color).
 
@@ -336,6 +335,6 @@ Status callout: 8px, 16px padding, 15% current-color border, `backdrop-blur-2xl`
 
 - **Don't** introduce a second brand hue, a display serif, or a 3rem+ hero type scale.
 - **Don't** lift cards or buttons on hover (`translateY`, colored drop-shadows, skeuomorphic bevels).
-- **Don't** use `shadow-2xl` outside the login sample pane.
+- **Don't** use `shadow-2xl`.
 - **Don't** paint marketing-landing spectacle, neon, or illustration into app chrome.
 - **Don't** fabricate end-user brand claims, testimonials, or a WCAG certification level.

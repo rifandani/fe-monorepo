@@ -17,6 +17,11 @@ const masterDesignSearchSchema = Schema.Struct({
       Schema.catchDecoding(() => Effect.succeedSome(undefined))
     )
   ),
+  filter: Schema.optionalKey(
+    Schema.UndefinedOr(Schema.String).pipe(
+      Schema.catchDecoding(() => Effect.succeedSome(undefined))
+    )
+  ),
 });
 
 export const Route = createFileRoute("/master-design")({

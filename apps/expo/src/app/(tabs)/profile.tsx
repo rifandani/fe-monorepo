@@ -211,11 +211,10 @@ const TabsProfileScreen = () => {
                     color={colors.primary}
                   />
                 }
-                supportingText={t("downloadAndInstallUpdate")}
                 trailing={chevron}
                 onPress={handleDownloadUpdate}
               >
-                {t("newUpdateAvailable")}
+                {t("downloadAndInstallUpdate")}
               </ListItem>
             ) : null}
             <ListItem

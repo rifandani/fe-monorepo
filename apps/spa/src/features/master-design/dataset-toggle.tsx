@@ -9,7 +9,7 @@ export const DatasetToggle = () => {
       <legend className="sr-only">Catalog data</legend>
       {datasetModes.map((item) => (
         <label
-          className="cursor-pointer rounded-full px-3 py-1 whitespace-nowrap hover:text-neutral-900 has-checked:bg-white has-checked:font-medium has-checked:text-neutral-900 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-neutral-400"
+          className="cursor-pointer rounded-full px-3 py-1 whitespace-nowrap hover:text-neutral-900 has-checked:bg-white has-checked:text-neutral-900 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-neutral-400"
           key={item}
         >
           <input
