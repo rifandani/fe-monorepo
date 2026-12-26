@@ -101,6 +101,8 @@
   },
   "overrides": {
     "cross-spawn": "7.1.2",
+    "css-select": "7.0.0",
+    "es-toolkit": "1.53.1",
     "expo-atlas": "0.5.0",
     "postcss": "8.5.32"
   },
