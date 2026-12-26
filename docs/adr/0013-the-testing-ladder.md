@@ -36,6 +36,8 @@ A failure that only Rungs 8 and 9 can catch is found after the merge. The releas
 | A known bad code shape: a fixed sleep, a mutation with no Retry Safety, a form `onSubmit` that does not wait for its mutation, a stored key with no version, `Effect.runPromise` in a test | 1 oxlint (local rule) | — | — |
 | A direct `console` call in app or core code, which skips the logger | 1 oxlint (`no-console`) | — | — |
 | A decorative or unclear UI shape: a gradient, all caps, a colored side stripe, a separator character in copy, two primary buttons in one view, a filter that is not in the URL | 1 oxlint (`ui` local rules and the `react-doctor` design rules) | — | — |
+| A known bad React Native shape: text outside a `Text`, an Expo variable that Expo cannot inline, a removed or old API, a mapped list in a `ScrollView` | 1 oxlint (`react-doctor` rules, `expoRules`) | — | — |
+| A Tailwind class or form shape that fails in the browser: a class name built at runtime, `sticky` with no inset, a form submit that reloads the page | 1 oxlint (`react-doctor` rules, `uiRules`) | — | — |
 | The Expo hook that starts the `navigate` span uses `useEffect`, so the first requests of a screen are not children of the span | 1 oxlint (`no-restricted-imports`) | — | [0001](./0001-unit-tests-are-pure-module-logic.md) |
 | An import across workspaces: an app imports another app, or core imports an app | 1 oxlint (`no-restricted-imports`) | — | — |
 | A wrong import in a workspace: a feature imports another feature | 2 fallow boundaries | The types are correct; only the import graph is wrong | — |
