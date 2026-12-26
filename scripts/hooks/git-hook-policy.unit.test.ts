@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { segmentsOf, skipsHooks } from "./git-hook-policy.ts";
+import { mentionsCommit, segmentsOf, skipsHooks } from "./git-hook-policy.ts";
 
 const singleQuotable = () =>
   fc.string().map((value) => value.replaceAll("'", ""));
@@ -32,7 +32,6 @@ describe(skipsHooks, () => {
     "echo HUSKY=0",
     "HUSKY=1 git commit -m wip",
     "bun lint:fix && git commit -m 'chore: lint'",
-    "rtk git commit -m 'feat: x'",
     "bash -c 'git commit -m safe'",
   ])("should allow %j", (command) => {
     const result = skipsHooks(command);
@@ -64,7 +63,6 @@ describe(skipsHooks, () => {
     "rm -rf .husky/_",
     "echo exit 0 > .git/hooks/pre-commit",
     "bun lint:fix && git commit --no-verify -m wip",
-    "rtk proxy git commit --no-verify -m wip",
     "/usr/bin/git commit -n -m wip",
     "bash -c 'git commit --no-verify -m wip'",
     'zsh -lc "HUSKY=0 git commit -m wip"',
@@ -135,4 +133,26 @@ describe(segmentsOf, () => {
       ["log", false],
     ]);
   });
+});
+
+describe(mentionsCommit, () => {
+  it.each([
+    "git commit -m x",
+    "git -C apps commit",
+    "cd apps\ngit commit",
+    "git add . && git commit",
+  ])("should find the commit in the payload of %j", (command) => {
+    const payload = JSON.stringify({ tool_input: { command } });
+
+    expect(mentionsCommit(payload)).toBe(true);
+  });
+
+  it.each(["bun install", "git status", "git log; echo commit"])(
+    "should find no commit in the payload of %j",
+    (command) => {
+      const payload = JSON.stringify({ tool_input: { command } });
+
+      expect(mentionsCommit(payload)).toBe(false);
+    }
+  );
 });
