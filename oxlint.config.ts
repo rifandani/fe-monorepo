@@ -110,12 +110,18 @@ const uiRules: OxlintConfig["rules"] = {
   "ui/one-primary-button": "error",
   "ui/plain-copy": "error",
   "ui/single-input-label": "error",
+  "react-doctor/anchor-target-exists": "error",
+  "react-doctor/design-no-space-on-flex-children": "error",
   "react-doctor/design-no-vague-button-label": "error",
+  "react-doctor/no-arbitrary-px-font-size": "error",
+  "react-doctor/no-aria-invalid-without-description": "error",
   "react-doctor/no-auto-scrolling-content": "error",
   "react-doctor/no-dark-mode-glow": "error",
   "react-doctor/no-decorative-blur-orb": "error",
   "react-doctor/no-decorative-grid-background": "error",
   "react-doctor/no-decorative-pulse": "error",
+  "react-doctor/no-deprecated-tailwind-class": "error",
+  "react-doctor/no-dynamic-tailwind-class-fragment": "error",
   "react-doctor/no-empty-card-shell": "error",
   "react-doctor/no-excessive-card-surfaces": "error",
   "react-doctor/no-fake-browser-chrome": "error",
@@ -123,17 +129,46 @@ const uiRules: OxlintConfig["rules"] = {
   "react-doctor/no-generic-marketing-copy": "error",
   "react-doctor/no-hover-only-reveal": "error",
   "react-doctor/no-img-without-dimensions": "error",
+  "react-doctor/no-inert-pointer-affordance": "error",
+  "react-doctor/no-inert-sticky-position": "error",
   "react-doctor/no-layout-shifting-interaction-state": "error",
   "react-doctor/no-manufactured-contrast-copy": "error",
   "react-doctor/no-mixed-icon-libraries": "error",
   "react-doctor/no-nested-card-surface": "error",
   "react-doctor/no-pill-navigation-count": "error",
   "react-doctor/no-placeholder-persona-copy": "error",
+  "react-doctor/no-pointer-disabled-enabled-control": "error",
   "react-doctor/no-pulsing-status-dot": "error",
   "react-doctor/no-redundant-title-tooltip": "error",
   "react-doctor/no-repeated-container-text": "error",
   "react-doctor/no-shape-assembled-illustration": "error",
   "react-doctor/no-side-tab-border": "error",
+  "react-doctor/no-skipped-heading-level": "error",
+  "react-doctor/no-small-form-control-text": "error",
+  "react-doctor/no-smooth-scroll-without-reduced-motion": "error",
+  "react-doctor/prefer-dvh-over-vh": "error",
+  "react-doctor/tanstack-form-on-submit-requires-prevent-default": "error",
+};
+
+const expoRules: OxlintConfig["rules"] = {
+  "react-doctor/expo-no-non-inlined-env": "error",
+  "react-doctor/rn-list-data-mapped": "error",
+  "react-doctor/rn-no-deep-imports": "error",
+  "react-doctor/rn-no-deprecated-modules": "error",
+  "react-doctor/rn-no-image-children": "error",
+  "react-doctor/rn-no-legacy-expo-packages": "error",
+  "react-doctor/rn-no-legacy-shadow-styles": "error",
+  "react-doctor/rn-no-non-native-navigator": "error",
+  "react-doctor/rn-no-panresponder": "error",
+  "react-doctor/rn-no-raw-text": "error",
+  "react-doctor/rn-no-scroll-state": "error",
+  "react-doctor/rn-no-scrollview-mapped-list": "error",
+  "react-doctor/rn-prefer-expo-image": "error",
+  "react-doctor/rn-prefer-pressable": "error",
+  "react-doctor/rn-pressable-shared-value-mutation": "error",
+  "react-doctor/rn-reanimated-4-use-worklets-scheduler": "error",
+  "react-doctor/rn-scrollview-dynamic-padding": "error",
+  "react-doctor/rn-scrollview-flex-in-content-container": "error",
 };
 
 const effectHookBanMessage =
@@ -250,6 +285,7 @@ const allRuleNames = new Set([
   ]),
   ...Object.keys(rules ?? {}),
   ...Object.keys(uiRules ?? {}),
+  ...Object.keys(expoRules ?? {}),
 ]);
 
 const allRulesOff = Object.fromEntries(
@@ -337,6 +373,10 @@ export default defineConfig({
     {
       files: ["apps/*/src/**", "packages/*/src/**"],
       rules: uiRules,
+    },
+    {
+      files: ["apps/expo/src/**"],
+      rules: expoRules,
     },
     {
       files: [
