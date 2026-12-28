@@ -8,10 +8,13 @@ const unknownPath = "/hahahahaha";
 
 const expectNotFoundPage = async () => {
   await expect
-    .element(page.getByRole("heading", { level: 1, name: "404" }))
+    .element(
+      page.getByRole("heading", {
+        level: 1,
+        name: /not found|tidak ditemukan/iu,
+      })
+    )
     .toBeVisible();
-  await expect.element(page.getByRole("heading", { level: 2 })).toBeVisible();
-  await expect.element(page.getByRole("paragraph")).toBeVisible();
 };
 
 describe("not found route", () => {

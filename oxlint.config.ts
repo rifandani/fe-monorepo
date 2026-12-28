@@ -99,6 +99,43 @@ const rules: OxlintConfig["rules"] = {
   ],
 };
 
+const uiRules: OxlintConfig["rules"] = {
+  "ui/mono-for-code-only": "error",
+  "ui/no-colored-side-border": "error",
+  "ui/no-decorative-style": "error",
+  "ui/no-nested-modal": "error",
+  "ui/no-sparkle-icon": "error",
+  "ui/no-state-font-weight": "error",
+  "ui/no-text-max-width": "error",
+  "ui/one-primary-button": "error",
+  "ui/plain-copy": "error",
+  "ui/single-input-label": "error",
+  "react-doctor/design-no-vague-button-label": "error",
+  "react-doctor/no-auto-scrolling-content": "error",
+  "react-doctor/no-dark-mode-glow": "error",
+  "react-doctor/no-decorative-blur-orb": "error",
+  "react-doctor/no-decorative-grid-background": "error",
+  "react-doctor/no-decorative-pulse": "error",
+  "react-doctor/no-empty-card-shell": "error",
+  "react-doctor/no-excessive-card-surfaces": "error",
+  "react-doctor/no-fake-browser-chrome": "error",
+  "react-doctor/no-full-viewport-width": "error",
+  "react-doctor/no-generic-marketing-copy": "error",
+  "react-doctor/no-hover-only-reveal": "error",
+  "react-doctor/no-img-without-dimensions": "error",
+  "react-doctor/no-layout-shifting-interaction-state": "error",
+  "react-doctor/no-manufactured-contrast-copy": "error",
+  "react-doctor/no-mixed-icon-libraries": "error",
+  "react-doctor/no-nested-card-surface": "error",
+  "react-doctor/no-pill-navigation-count": "error",
+  "react-doctor/no-placeholder-persona-copy": "error",
+  "react-doctor/no-pulsing-status-dot": "error",
+  "react-doctor/no-redundant-title-tooltip": "error",
+  "react-doctor/no-repeated-container-text": "error",
+  "react-doctor/no-shape-assembled-illustration": "error",
+  "react-doctor/no-side-tab-border": "error",
+};
+
 const effectHookBanMessage =
   "Do not call useEffect or useLayoutEffect outside the allowed hook and UI files. You might not need an Effect: https://react.dev/learn/you-might-not-need-an-effect. If you must sync with an external system, use or add a shared hook in @workspace/core/hooks.";
 
@@ -212,6 +249,7 @@ const allRuleNames = new Set([
     ),
   ]),
   ...Object.keys(rules ?? {}),
+  ...Object.keys(uiRules ?? {}),
 ]);
 
 const allRulesOff = Object.fromEntries(
@@ -240,6 +278,7 @@ export default defineConfig({
       specifier: "./tools/lint/anti-slop-effect/index.ts",
     },
     { name: "landmines", specifier: "./tools/lint/landmines/index.ts" },
+    { name: "ui", specifier: "./tools/lint/ui/index.ts" },
     { name: "landmines-upstream", specifier: "@interfere/landmines" },
   ],
   rules,
@@ -296,12 +335,29 @@ export default defineConfig({
       },
     },
     {
+      files: ["apps/*/src/**", "packages/*/src/**"],
+      rules: uiRules,
+    },
+    {
       files: [
         "packages/core/src/i18n/locales/en-US.ts",
         "packages/core/src/i18n/locales/id-ID.ts",
       ],
       rules: {
+        "ui/plain-copy": ["error", { everyString: true }],
         "unicorn/filename-case": "off",
+      },
+    },
+    {
+      files: ["apps/spa/src/app/routes/**", "apps/spa/src/features/**"],
+      rules: {
+        "ui/filter-state-in-url": "error",
+      },
+    },
+    {
+      files: ["apps/spa/src/features/master-design/showcases/**"],
+      rules: {
+        "ui/one-primary-button": "off",
       },
     },
     {

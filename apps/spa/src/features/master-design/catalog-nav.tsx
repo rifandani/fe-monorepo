@@ -71,11 +71,11 @@ const CatalogNavLink = ({
       aria-current={isActive ? "location" : undefined}
       ref={isActive ? followActiveLink : undefined}
       className={cn(
-        "-ml-px block truncate rounded-r-md border-l border-transparent py-1.5 pr-3 pl-4 text-sm transition-colors duration-150",
-        "text-muted-foreground hover:border-muted-foreground/50 hover:text-foreground",
+        "block truncate rounded-lg px-3 py-1.5 text-sm transition-colors duration-150",
+        "text-muted-foreground hover:text-foreground",
         "focus-visible:inset-ring-ring/70 outline-hidden focus-visible:inset-ring-2 forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-[Highlight]",
         isActive &&
-          "border-primary bg-primary-subtle text-primary-subtle-foreground hover:border-primary hover:text-primary-subtle-foreground font-medium"
+          "bg-primary-subtle text-primary-subtle-foreground hover:text-primary-subtle-foreground"
       )}
       href={`#${entry.id}`}
       onClick={(event) => {
@@ -108,20 +108,14 @@ const CatalogNavGroup = ({
     <div>
       <div
         className={cn(
-          "bg-sidebar sticky top-0 z-10 flex items-baseline justify-between gap-2 px-3 pt-5 pb-2 text-xs font-semibold tracking-wide uppercase transition-colors duration-150",
+          "bg-sidebar sticky top-0 z-10 truncate px-3 pt-5 pb-2 text-sm font-semibold transition-colors duration-150",
           isCurrent ? "text-foreground" : "text-muted-foreground"
         )}
         id={labelId}
       >
-        <span className="truncate">{category.name}</span>
-        <span
-          aria-hidden
-          className="text-muted-foreground font-mono font-medium tabular-nums"
-        >
-          {category.entries.length}
-        </span>
+        {category.name}
       </div>
-      <ul aria-labelledby={labelId} className="border-border ml-3 border-l">
+      <ul aria-labelledby={labelId}>
         {category.entries.map((entry) => (
           <CatalogNavLink
             entry={entry}

@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { createRouter } from "@tanstack/react-router";
+import { failureMessage, toFailure } from "@workspace/core/http/failure";
 import { logger } from "@workspace/core/utils/logger";
 
 import { Button } from "@/components/ui/button";
@@ -37,30 +38,17 @@ const PendingRoute = () => (
 );
 
 const ErrorRoute = ({ reset, error, info }: ErrorComponentProps) => {
+  const { t } = useTranslation();
+
   logger.error("[ErrorRoute]: Error", { error, info });
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-4">
-      <div className="max-w-md space-y-8 text-center">
-        <div className="space-y-4">
-          <h1 className="text-primary text-8xl font-bold">4xx</h1>
-          <h2 className="text-2xl font-semibold">Oops!</h2>
-          <p className="text-muted-foreground">Something went wrong</p>
-        </div>
-
-        <div className="flex flex-col justify-center gap-4 sm:flex-row">
-          <Button
-            intent="primary"
-            className="flex items-center"
-            onClick={() => {
-              reset();
-            }}
-          >
-            Try again
-          </Button>
-        </div>
-      </div>
-    </div>
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-4 text-center">
+      <h1 className="text-2xl font-semibold tracking-tight">
+        {failureMessage(toFailure(error), t)}
+      </h1>
+      <Button onPress={reset}>{t("tryAgain")}</Button>
+    </main>
   );
 };
 
@@ -69,23 +57,17 @@ const NotFoundRoute = () => {
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-4">
-      <div className="max-w-md space-y-8 text-center">
-        <div className="space-y-4">
-          <h1 className="text-primary text-8xl font-bold">404</h1>
-          <h2 className="text-2xl font-semibold">{t("notFound")}</h2>
-          <p className="text-muted-foreground">{t("gone")}</p>
-        </div>
-
-        <div className="flex flex-col justify-center gap-4 sm:flex-row">
-          <Link href={user ? "/" : "/login"} className="flex items-center">
-            {t("backTo", {
-              target: user ? "Home" : "Login",
-            })}
-          </Link>
-        </div>
-      </div>
-    </div>
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-4 text-center">
+      <h1 className="text-2xl font-semibold tracking-tight">{t("notFound")}</h1>
+      <Link
+        className="text-primary-subtle-foreground underline"
+        href={user ? "/" : "/login"}
+      >
+        {t("backTo", {
+          target: user ? "Home" : "Login",
+        })}
+      </Link>
+    </main>
   );
 };
 

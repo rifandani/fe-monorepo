@@ -623,7 +623,7 @@
       },
       {
         "name": "The Flat-By-Default Rule",
-        "body": "Surfaces are flat at rest. Shadows appear only as a response to floating (overlay) or to the login sample pane.",
+        "body": "Surfaces are flat at rest. Shadows appear only as a response to floating (overlay).",
         "section": "elevation"
       },
       {
@@ -647,7 +647,7 @@
     "donts": [
       "Don't introduce a second brand hue, a display serif, or a 3rem+ hero type scale.",
       "Don't lift cards or buttons on hover (translateY, colored drop-shadows, skeuomorphic bevels).",
-      "Don't use shadow-2xl outside the login sample pane.",
+      "Don't use shadow-2xl.",
       "Don't paint marketing-landing spectacle, neon, or illustration into app chrome.",
       "Don't fabricate end-user brand claims, testimonials, or a WCAG certification level."
     ]

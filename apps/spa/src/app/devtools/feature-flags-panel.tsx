@@ -71,31 +71,6 @@ const groupBySection = (
   return [...groups.entries()];
 };
 
-const statusDotClass = (isOverridden: boolean, enabled: boolean): string => {
-  if (isOverridden) {
-    return "bg-blue-500";
-  }
-
-  if (enabled) {
-    return "bg-muted-foreground";
-  }
-
-  return "bg-muted-foreground/40";
-};
-
-const OverrideRail = ({ visible }: { visible: boolean }) => {
-  if (!visible) {
-    return null;
-  }
-
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute inset-y-0 left-0 w-0.5 bg-blue-500"
-    />
-  );
-};
-
 const OverrideResetButton = ({
   displayId,
   flagId,
@@ -128,14 +103,14 @@ const OverrideResetButton = ({
 
 const rowClassName = (isOverridden: boolean, enabled: boolean): string =>
   twJoin(
-    "group/row relative flex items-center gap-2 py-1.5 pr-2.5 pl-2.5",
+    "flex items-center gap-2 py-1.5 pr-2.5 pl-2.5",
     isOverridden && "bg-muted/50",
     !enabled && "text-muted-foreground"
   );
 
 const idClassName = (enabled: boolean): string =>
   twJoin(
-    "min-w-0 flex-1 truncate",
+    "min-w-0 flex-1 truncate font-mono",
     enabled ? "text-foreground" : "text-muted-foreground"
   );
 
@@ -214,17 +189,7 @@ const FeatureFlagRow = ({ flag }: { flag: FeatureFlagDefinition }) => {
 
   return (
     <li className={rowClassName(isOverridden, enabled)}>
-      <OverrideRail visible={isOverridden} />
-
-      <span
-        aria-hidden="true"
-        className={twJoin(
-          "size-1.5 shrink-0 rounded-full",
-          statusDotClass(isOverridden, enabled)
-        )}
-      />
-
-      <span className={idClassName(enabled)}>{displayId}</span>
+      <code className={idClassName(enabled)}>{displayId}</code>
 
       <OverrideResetButton
         displayId={displayId}
@@ -256,15 +221,12 @@ export const FeatureFlagsPanel = () => {
       data-feature-flag-store={featureFlagStoreName}
       data-feature-flag-count={featureFlagIds.length}
     >
-      <div className="text-foreground flex flex-col overflow-hidden font-mono text-xs">
+      <div className="text-foreground flex flex-col overflow-hidden text-xs">
         <div className="flex shrink-0 items-center justify-between gap-2 px-2.5 py-2">
-          <span className="font-sans text-sm font-semibold lowercase">
-            flags
-          </span>
+          <span className="text-sm font-semibold">Feature flags</span>
           <Button
             intent="outline"
             size="xs"
-            className="font-sans"
             isDisabled={overrideCount === 0}
             onPress={() => {
               applyFlagChange(() => {
@@ -272,42 +234,33 @@ export const FeatureFlagsPanel = () => {
               });
             }}
           >
-            {`reset all (${overrideCount})`}
+            Reset all
           </Button>
         </div>
 
         <label className="border-border/60 text-muted-foreground flex shrink-0 items-center gap-1.5 border-y px-2.5 py-1.5">
-          <span aria-hidden="true" className="text-muted-foreground/70">
-            /
-          </span>
           <input
             type="search"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
             }}
-            placeholder="fuzzy filter"
-            aria-label="Fuzzy filter feature flags"
+            placeholder="Filter flags"
+            aria-label="Filter feature flags"
             className="text-foreground placeholder:text-muted-foreground/70 min-w-0 flex-1 bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden"
           />
-          <span className="text-muted-foreground shrink-0 tabular-nums">
-            {filteredFlags.length}/{featureFlagIds.length}
-          </span>
         </label>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {sections.length === 0 ? (
-            <p className="text-muted-foreground px-2.5 py-4 text-center font-sans">
+            <p className="text-muted-foreground px-2.5 py-4 text-center">
               No flags match.
             </p>
           ) : (
             sections.map(([section, flags]) => (
               <section key={section}>
-                <h3 className="bg-background text-muted-foreground sticky top-0 z-10 px-2.5 py-1 font-sans text-[10px] font-medium tracking-wider uppercase">
+                <h3 className="bg-background text-muted-foreground sticky top-0 z-10 px-2.5 py-1 text-xs font-medium">
                   {section}
-                  <span className="ms-1 tabular-nums opacity-70">
-                    {flags.length}
-                  </span>
                 </h3>
                 <ul className="m-0 list-none p-0">
                   {flags.map((flag) => (

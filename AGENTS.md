@@ -18,6 +18,18 @@ Read [product.md](product.md) before you plan, scope or triage a feature.
 - Decisions: `docs/adr/` and `<workspace>/docs/adr/`. If your change contradicts an ADR, say so.
 - Issues: GitHub Issues through `gh` ([docs/agents/issue-tracker.md](docs/agents/issue-tracker.md)).
 
+## UI
+
+These rules apply to each screen that you build or change, in both apps and in the devtools panels. `bun lint` checks the rules that syntax can show (`uiRules` in [oxlint.config.ts](oxlint.config.ts)). You must check the rules in the files below yourself. Before you build or change a screen, read each file that applies to the change. For a new screen, read all five. When you finish, compare the screen with each rule in those files, then delete more.
+
+When rules disagree, this is the priority: React Aria defaults, then `apps/spa/DESIGN.md`, then these files.
+
+- [Text](docs/ui/text.md): labels, buttons, descriptions, tooltips and other copy.
+- [Content](docs/ui/content.md): which data, badges, color, borders, empty states, upsells and logos to show.
+- [Layout](docs/ui/layout.md): page containers, widths, spacing, alignment and control sizes.
+- [Behavior](docs/ui/behavior.md): clickable rows, long lists and loading states.
+- [Consistency](docs/ui/consistency.md): a pattern that sibling pages share, or UI that you remove.
+
 ## Checks
 
 Before you write a check, find the failure kind in [ADR-0013: The testing ladder](docs/adr/0013-the-testing-ladder.md). Put the check on its Lowest Rung.

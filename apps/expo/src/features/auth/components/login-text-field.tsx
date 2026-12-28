@@ -36,13 +36,11 @@ const LoginFieldError = ({ field }: { field: LoginFieldApi }) => {
 export const LoginTextField = ({
   field,
   label,
-  placeholder,
   autoComplete,
   secureTextEntry = false,
 }: {
   field: LoginFieldApi;
   label: string;
-  placeholder: string;
   autoComplete: "current-password" | "username";
   secureTextEntry?: boolean;
 }) => {
@@ -55,8 +53,6 @@ export const LoginTextField = ({
         testID={`login-form-${field.name}-input`}
         accessibilityLabel={label}
         defaultValue={field.state.value}
-        placeholder={placeholder}
-        placeholderTextColor={colors.mutedText}
         secureTextEntry={secureTextEntry}
         autoComplete={autoComplete}
         autoCapitalize="none"
