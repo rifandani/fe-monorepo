@@ -19,6 +19,7 @@ export default defineProject({
     name: "core",
     include: ["src/**/*.unit.test.ts"],
     environment: "node",
+    isolate: false,
     setupFiles: [
       path.join(root, "../../vitest.setup.ts"),
       path.join(root, "../../vitest.msw-setup.ts"),
