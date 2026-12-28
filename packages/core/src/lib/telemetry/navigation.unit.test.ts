@@ -130,6 +130,21 @@ describe("makeNavigation", () => {
       })
   );
 
+  it.effect("should settle at once when no route change started", () =>
+    Effect.gen(function* () {
+      const { layer, navigation, spans } = withNavigation();
+
+      const settled = yield* Effect.forkChild(
+        navigation.settle.pipe(Effect.provide(layer))
+      );
+
+      yield* TestClock.adjust(0);
+
+      expect(settled.pollUnsafe()).toEqual(Exit.void);
+      expect(spans).toEqual([]);
+    })
+  );
+
   it.effect.prop(
     "should never leave more than one navigate span open, in any order of route changes and settles",
     [
