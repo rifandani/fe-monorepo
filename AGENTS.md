@@ -33,3 +33,6 @@ When rules disagree, this is the priority: React Aria defaults, then `apps/spa/D
 ## Checks
 
 Before you write a check, find the failure kind in [ADR-0013: The testing ladder](docs/adr/0013-the-testing-ladder.md). Put the check on its Lowest Rung.
+
+- After each edit, run `bun run test --since-last-run`. If it finds no changed files, or you changed a file that is not code, run `bun run test`.
+- Use `bun run test --last-failed` only to retry a known failure.
