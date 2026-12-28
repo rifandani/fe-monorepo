@@ -33,3 +33,10 @@ When rules disagree, this is the priority: React Aria defaults, then `apps/spa/D
 ## Checks
 
 Before you write a check, find the failure kind in [ADR-0013: The testing ladder](docs/adr/0013-the-testing-ladder.md). Put the check on its Lowest Rung.
+
+Lint, tests and typerange use most of the CPU and 2 GB of memory. Run each full check one time for a change, not after each edit:
+
+- While you work, test the changed files only: `bunx vitest related --run <files>`. A hook lints each file that you edit.
+- Before you open or update a PR, run `bun lint` and `bun run test` one time.
+- Write the output of a full check to a file and search that file. Do not run the check again to see a different part of its output.
+- Do not run two full checks at the same time.
