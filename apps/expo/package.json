@@ -9,7 +9,7 @@
   "scripts": {
     "typerange": "fr",
     "typerange:audit": "fr --audit",
-    "test:unit": "vitest run --project expo",
+    "test:unit": "vitest run --project expo --project expo-shared",
     "install:check": "expo install --check",
     "install:fix": "expo install --fix",
     "doctor": "bunx expo-doctor@latest",
