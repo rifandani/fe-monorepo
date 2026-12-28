@@ -11,6 +11,8 @@ Coverage is a floor, not a target. The `coverage.include` allowlist in `vitest.c
 - **Coverage runs on the whole suite only** (`bun test:unit:cov`). Vitest reads coverage options only from the root config, so `--project <name> --coverage` shows the other projects at 0%.
 - **To skip unreachable defensive code,** use `/* v8 ignore next -- @preserve */`. Without `@preserve`, the transform removes the comment.
 - **UI behavior is checked before a merge by Route Tests, not by this suite.** Route Tests run on each pull request ([ADR-0007](./0007-route-tests-run-in-vitest-browser-mode.md)). They do not collect coverage, so the coverage report shows only module logic.
+- **Test files share a worker, except in expo.** Set `isolate` in the config of each project: a Vitest project does not read `isolate`, `pool` or `maxWorkers` from the root config. The expo project keeps isolation, because its tests replace native modules with `vi.mock`, and a replaced module stays in the worker for the next file. In the other projects, restore each global that a test changes.
+- **`bun run test` uses half of the CPU cores,** so that other work can continue on the same computer. It is not slower, because fewer workers start. CI uses `test:unit:cov`, which has no limit.
 
 ## Considered Options
 

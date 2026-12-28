@@ -22,6 +22,7 @@ export default defineProject({
     name: "spa",
     include: ["src/**/*.unit.test.ts"],
     environment: "node",
+    isolate: false,
     setupFiles: [path.join(root, "../../vitest.setup.ts")],
   },
 });
