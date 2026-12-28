@@ -1,19 +1,37 @@
 #!/bin/sh
-# Check if there are any staged files
-STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACMR)
-if [ -z "$STAGED_FILES" ]; then
+# Fix the staged files only. CI (`ci.yml`) checks the whole repo.
+set -u
+
+staged() {
+  git diff --cached --name-only --diff-filter=ACMR -z "$@"
+}
+
+if [ -z "$(staged | tr '\0' '\n')" ]; then
   echo "No staged files to format"
   exit 0
 fi
 
+# These files can change the result for each other file, so they need a full run.
+LINT_INPUTS=$(staged -- \
+  'oxlint.config.ts' 'oxfmt.config.ts' 'tools/lint' 'bun.lock' \
+  ':(glob)**/tsconfig*.json' 'packages/typescript-config' | tr '\0' '\n')
+
 # Run ultracite + fallow fix concurrently (both start before either is awaited)
 (
-  bun lint:fix
+  if [ -n "$LINT_INPUTS" ]; then
+    bun lint:fix
+  else
+    staged -- ':!repos' |
+      xargs -0 node_modules/.bin/ultracite fix --disable-nested-config --no-error-on-unmatched-pattern
+  fi
 ) &
 ULTRACITE_PID=$!
 
+# Fallow reads the import graph, which only code and package files change.
 (
-  bun check:fix
+  if [ -n "$(staged -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.css' '*.json' '*.html' ':!repos' | tr '\0' '\n')" ]; then
+    bun check:fix
+  fi
 ) &
 FALLOW_PID=$!
 
@@ -22,12 +40,8 @@ ULTRACITE_EXIT=$?
 wait "$FALLOW_PID"
 FALLOW_EXIT=$?
 
-# Re-stage files that were already staged
-echo "$STAGED_FILES" | while IFS= read -r file; do
-  if [ -f "$file" ]; then
-    git add -- "$file"
-  fi
-done
+# Re-stage files that were already staged. `--no-all` keeps a staged file that is gone from the disk.
+staged | xargs -0 git add --no-all --
 
 EXIT_CODE=0
 if [ $ULTRACITE_EXIT -ne 0 ]; then

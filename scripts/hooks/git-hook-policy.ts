@@ -1,5 +1,5 @@
 export const HOOK_BYPASS_REASON =
-  "Blocked hook bypass: this command skips or disables the Git hooks. The husky pre-commit hook runs `bun lint:fix` and `bun check:fix`, and every commit must pass it. Fix: remove the bypass (`--no-verify`, `git commit -n`, `HUSKY=0`, a `core.hooksPath` change, or a write under `.git/hooks` or `.husky/_`), read the hook output, and fix the failure. Ask the owner before you change `.husky/`.";
+  "Blocked hook bypass: this command skips or disables the Git hooks. The husky pre-commit hook runs ultracite on the staged files and fallow on the import graph, and every commit must pass it. Fix: remove the bypass (`--no-verify`, `git commit -n`, `HUSKY=0`, a `core.hooksPath` change, or a write under `.git/hooks` or `.husky/_`), read the hook output, and fix the failure. Ask the owner before you change `.husky/`.";
 
 export const MISSING_INSTALL_REASON =
   "Blocked commit: this checkout has no installed dependencies, so the husky pre-commit hook does not exist and Git skips it silently. Fix: run `bun install` as its own command, then commit again.";
