@@ -1,23 +1,6 @@
 import path from "node:path";
 
-import { Option, Schema } from "effect";
-
-const Payload = Schema.Struct({
-  cwd: Schema.optional(Schema.String),
-  duration_ms: Schema.optional(Schema.Finite),
-  file_path: Schema.optional(Schema.String),
-  tool_input: Schema.optional(
-    Schema.Struct({
-      command: Schema.optional(Schema.String),
-      file_path: Schema.optional(Schema.String),
-    })
-  ),
-  tool_name: Schema.optional(Schema.String),
-});
-
-const decodePayload = Schema.decodeUnknownOption(
-  Schema.fromJsonString(Payload)
-);
+import { readHookPayload } from "./hook-payload.ts";
 
 const patchedFilePattern =
   /^\*\*\* (?:(?:Add|Update) File|Move to): (?<file>.+?)\r?$/gmu;
@@ -52,7 +35,7 @@ export const editedFiles = (
   root: string,
   tree: WorkingTree
 ): string[] => {
-  const payload = Option.getOrUndefined(decodePayload(raw));
+  const payload = readHookPayload(raw);
   const toolInput = payload?.tool_input;
 
   if (payload?.tool_name === "Bash") {

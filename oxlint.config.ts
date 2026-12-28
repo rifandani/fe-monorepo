@@ -209,6 +209,12 @@ const vendoredRepoImport = {
     "Do not import from repos/. It holds vendored source for reference only. Import the package from node_modules.",
 };
 
+const hookPackageImport = {
+  regex: "^(?:[^.n]|n[^o]|no[^d]|nod[^e]|node[^:])",
+  message:
+    "An agent hook runs on each Bash call. A package import adds its load time to each call (`effect`: 0.4 s of CPU). Use Node built-ins and local files only.",
+};
+
 const appWorkspaces = [
   {
     app: "spa",
@@ -368,6 +374,13 @@ export default defineConfig({
       files: ["**/e2e/**", "**/scripts/**", "scripts/**", "tools/**"],
       rules: {
         "no-restricted-properties": "off",
+      },
+    },
+    {
+      files: ["scripts/hooks/*.ts"],
+      excludeFiles: ["scripts/hooks/*.unit.test.ts"],
+      rules: {
+        "no-restricted-imports": ["error", { patterns: [hookPackageImport] }],
       },
     },
     {
