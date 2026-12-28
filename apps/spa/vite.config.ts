@@ -221,6 +221,9 @@ export default defineConfig(({ mode }) => {
         "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
+    optimizeDeps: {
+      include: ["workbox-precaching", "workbox-routing", "workbox-window"],
+    },
     server: {
       port: 3001,
       forwardConsole: true,
