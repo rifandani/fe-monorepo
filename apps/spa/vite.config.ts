@@ -2,12 +2,14 @@ import { copyFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
+import optimizeLocales from "@react-aria/optimize-locales-plugin";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools as tanstackDevtools } from "@tanstack/devtools-vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { Unhead } from "@unhead/react/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import { locales } from "@workspace/core/i18n/locale";
 import { visualizer } from "rollup-plugin-visualizer";
 import type { Plugin, PluginOption } from "vite";
 import { defineConfig, loadEnv } from "vite";
@@ -71,6 +73,7 @@ export default defineConfig(({ mode }) => {
         generatedRouteTree: "./src/app/routeTree.gen.ts",
       }),
       react(),
+      optimizeLocales.vite({ locales: [...locales] }),
       Unhead(),
       babel({
         presets: [reactCompilerPreset()],
@@ -219,6 +222,22 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         "@": path.resolve(import.meta.dirname, "./src"),
+        cn: "tailwind-variants/merge",
+      },
+    },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: "vendor",
+                tags: ["$initial"],
+                test: /[\\/]node_modules[\\/]/u,
+              },
+            ],
+          },
+        },
       },
     },
     optimizeDeps: {
