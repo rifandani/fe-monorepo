@@ -1,8 +1,11 @@
 import { defaultLocale } from "@workspace/core/i18n/locale";
 import type { Locale } from "@workspace/core/i18n/locale";
-import { format, isValid, parseISO } from "date-fns";
-import { enUS, id } from "date-fns/locale";
-import type { Locale as DateFnsLocale } from "date-fns/locale";
+import type { Locale as DateFnsLocale } from "date-fns";
+import { format } from "date-fns/format";
+import { isValid } from "date-fns/isValid";
+import { enUS } from "date-fns/locale/en-US";
+import { id } from "date-fns/locale/id";
+import { parseISO } from "date-fns/parseISO";
 
 const dateFnsLocales: Record<Locale, DateFnsLocale> = {
   "en-us": enUS,

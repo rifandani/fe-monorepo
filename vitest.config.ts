@@ -10,6 +10,7 @@ export default defineConfig({
       "packages/rozenite-feature-flags-plugin",
       "apps/spa",
       "apps/expo",
+      "apps/expo/vitest.shared.config.ts",
       "tools/lint",
       "scripts",
     ],

@@ -60,9 +60,9 @@
     "test:mutate": "stryker run",
     "test:mutate:inc": "stryker run --incremental",
     "core:test:unit": "vitest run --project core",
-    "spa:test:unit": "vitest run --project spa",
+    "spa:test:unit": "vitest run --project spa --no-file-parallelism",
     "spa:test:e2e": "bun spa test:e2e",
-    "expo:test:unit": "vitest run --project expo"
+    "expo:test:unit": "vitest run --project expo --project expo-shared"
   },
   "devDependencies": {
     "@changesets/cli": "3.1.0",

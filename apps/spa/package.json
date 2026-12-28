@@ -14,7 +14,7 @@
     "test:install": "playwright install --with-deps chromium",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "test:e2e:headed": "vitest --config vitest.e2e.config.ts --browser.headless=false",
-    "test:unit": "vitest run --project spa",
+    "test:unit": "vitest run --project spa --no-file-parallelism",
     "check-site-meta": "bunx check-site-meta 3001 -p 3051",
     "dev": "portless run --name spa.fe-monorepo vite dev",
     "build": "vite build",
