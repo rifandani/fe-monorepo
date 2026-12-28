@@ -70,4 +70,5 @@ A failure that only Rungs 8 and 9 can catch is found after the merge. The releas
 
 ## Consequences
 
+- **A full check runs one time for the same files.** `bun lint`, `bun typerange`, `bun run test` and `bun run test:unit` go through `scripts/checks/run-once.ts`. It makes a key from the content of all files outside `repos/`, the command and the install. When the key did not change, it prints the saved output and gives the saved exit code. Thus a second local test run does not try new random seeds. `FRESH=1` runs the check again. CI never uses a saved result.
 - A new check type gets a row in each table, in the same change as its ADR.
