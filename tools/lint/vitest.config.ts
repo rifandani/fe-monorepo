@@ -9,6 +9,7 @@ export default defineProject({
     name: "tooling",
     include: ["**/*.unit.test.ts"],
     environment: "node",
+    isolate: false,
     setupFiles: [
       path.join(root, "../../vitest.setup.ts"),
       path.join(root, "vitest.rule-tester.ts"),

@@ -3,9 +3,6 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     clearMocks: false,
-    pool: "threads",
-    isolate: false,
-    fileParallelism: true,
     css: false,
     passWithNoTests: false,
     projects: [

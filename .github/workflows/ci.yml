@@ -12,6 +12,13 @@ env:
   # The "FORCE_COLOR" variable, when set to 1
   FORCE_COLOR: "1"
 
+# A new push cancels the old run of the same pull request only. The release gate
+# (docs/adr/0014) needs a result for each commit on main, so a run on main is
+# never cancelled. Same rule as e2e.yml.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.event.pull_request.number) || format('ci-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   zizmor:
     name: zizmor
