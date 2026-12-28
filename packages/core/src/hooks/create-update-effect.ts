@@ -15,10 +15,9 @@ export const createUpdateEffect: (hook: EffectHookType) => EffectHookType =
     );
 
     hook(() => {
-      if (isMountedRef.current) {
-        return effect();
-      }
-
+      const isMounted = isMountedRef.current;
       isMountedRef.current = true;
+
+      return isMounted ? effect() : undefined;
     }, deps);
   };
