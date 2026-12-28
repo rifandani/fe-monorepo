@@ -1,17 +1,5 @@
-import { Option, Schema } from "effect";
-
 import { HOOK_BYPASS_REASON, skipsHooks } from "./git-hook-policy.ts";
-
-const Payload = Schema.Struct({
-  command: Schema.optional(Schema.String),
-  tool_input: Schema.optional(
-    Schema.Struct({ command: Schema.optional(Schema.String) })
-  ),
-});
-
-const decodePayload = Schema.decodeUnknownOption(
-  Schema.fromJsonString(Payload)
-);
+import { readHookPayload } from "./hook-payload.ts";
 
 interface HookAnswer {
   readonly exitCode: number;
@@ -20,7 +8,7 @@ interface HookAnswer {
 }
 
 export const answerHook = (raw: string): HookAnswer => {
-  const payload = Option.getOrUndefined(decodePayload(raw));
+  const payload = readHookPayload(raw);
   const toolCommand = payload?.tool_input?.command;
   const shellCommand = payload?.command;
 
