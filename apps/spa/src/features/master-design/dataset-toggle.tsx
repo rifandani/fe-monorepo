@@ -1,4 +1,5 @@
-import { datasetLabels, datasetModes } from "./datasets";
+import { datasetModes } from "./dataset-modes";
+import { datasetLabels } from "./datasets";
 import { useDatasetMode } from "./use-catalog-data";
 
 export const DatasetToggle = () => {

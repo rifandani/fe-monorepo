@@ -1,6 +1,7 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
-import type { CatalogData, DatasetMode } from "./datasets";
+import type { DatasetMode } from "./dataset-modes";
+import type { CatalogData } from "./datasets";
 import { datasets, isDatasetMode } from "./datasets";
 
 export const useDatasetMode = (): [

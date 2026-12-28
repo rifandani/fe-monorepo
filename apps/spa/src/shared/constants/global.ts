@@ -1,7 +1,8 @@
-import metadata from "../../../package.json" with { type: "json" };
+export {
+  name as SERVICE_NAME,
+  version as SERVICE_VERSION,
+} from "../../../package.json";
 
-export const SERVICE_NAME = metadata.name;
-export const SERVICE_VERSION = metadata.version;
 export const TRACER_REACT_ENTRY = "reactEntry";
 export const TRACER_REACT_ENTRY_ON_CAUGHT_ERROR = `${TRACER_REACT_ENTRY}.onCaughtError`;
 export const TRACER_REACT_ENTRY_ON_UNCAUGHT_ERROR = `${TRACER_REACT_ENTRY}.onUncaughtError`;

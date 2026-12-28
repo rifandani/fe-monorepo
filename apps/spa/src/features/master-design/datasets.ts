@@ -1,5 +1,7 @@
 import type { ChartConfig } from "@/components/ui/chart";
 
+import { datasetModes } from "./dataset-modes";
+import type { DatasetMode } from "./dataset-modes";
 import type { DemoUser } from "./fixtures";
 import {
   demoUsers,
@@ -8,10 +10,6 @@ import {
   shareConfig,
   shareData,
 } from "./fixtures";
-
-export const datasetModes = ["demo", "worst", "empty", "one", "huge"] as const;
-
-export type DatasetMode = (typeof datasetModes)[number];
 
 export const datasetLabels: Record<DatasetMode, string> = {
   demo: "Demo data",
