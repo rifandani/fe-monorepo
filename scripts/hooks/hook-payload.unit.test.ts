@@ -1,64 +1,64 @@
 import { fc, test } from "@fast-check/vitest";
-import { Option, Schema } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { readHookPayload } from "./hook-payload.ts";
 
-const optionalString = Schema.optional(Schema.String);
+const EMPTY = {
+  command: undefined,
+  cwd: undefined,
+  duration_ms: undefined,
+  file_path: undefined,
+  tool_input: { command: undefined, file_path: undefined },
+  tool_name: undefined,
+};
 
-const decodeReference = Schema.decodeUnknownOption(
-  Schema.fromJsonString(
-    Schema.Struct({
-      command: optionalString,
-      cwd: optionalString,
-      duration_ms: Schema.optional(Schema.Finite),
-      file_path: optionalString,
-      tool_input: Schema.optional(
-        Schema.Struct({ command: optionalString, file_path: optionalString })
-      ),
-      tool_name: optionalString,
-    })
-  )
-);
-
-const field = fc.oneof(
-  { weight: 4, arbitrary: fc.string() },
-  { weight: 1, arbitrary: fc.jsonValue() }
-);
-
-const payload = fc.record(
-  {
-    command: field,
-    cwd: field,
-    duration_ms: fc.oneof(fc.nat(), fc.jsonValue()),
-    file_path: field,
-    tool_input: fc.oneof(
-      fc.record({ command: field, file_path: field }, { requiredKeys: [] }),
-      fc.jsonValue()
-    ),
-    tool_name: field,
-  },
-  { requiredKeys: [] }
+const notText = fc.oneof(
+  fc.boolean(),
+  fc.integer(),
+  fc.constant(null),
+  fc.array(fc.jsonValue()),
+  fc.dictionary(fc.string(), fc.jsonValue())
 );
 
 describe("readHookPayload", () => {
-  test.prop([fc.oneof(payload, fc.jsonValue())])(
-    "should accept the same payloads as an Effect Schema",
-    (value) => {
-      const raw = JSON.stringify(value);
+  test.prop([
+    fc.record({
+      command: fc.string(),
+      cwd: fc.string(),
+      duration_ms: fc.nat(),
+      file_path: fc.string(),
+      tool_input: fc.record({ command: fc.string(), file_path: fc.string() }),
+      tool_name: fc.string(),
+    }),
+  ])("should read each field of a correct payload", (payload) => {
+    expect(readHookPayload(JSON.stringify(payload))).toEqual(payload);
+  });
 
-      expect(readHookPayload(raw) !== undefined).toBe(
-        Option.isSome(decodeReference(raw))
-      );
+  test.prop([fc.string(), notText])(
+    "should ignore only the fields that have an incorrect type",
+    (command, wrong) => {
+      const raw = JSON.stringify({
+        command: wrong,
+        cwd: wrong,
+        duration_ms: "1",
+        file_path: wrong,
+        tool_input: { command, file_path: wrong },
+        tool_name: wrong,
+      });
+
+      expect(readHookPayload(raw)).toStrictEqual({
+        ...EMPTY,
+        tool_input: { command, file_path: undefined },
+      });
     }
   );
 
-  it.each(["", "not json", "[]", "null", '{"command":1}'])(
-    "should not read %j",
+  it.each(["", "not json", "[]", "null", '"text"', '{"tool_input":[]}'])(
+    "should read no field from %j",
     (raw) => {
       const result = readHookPayload(raw);
 
-      expect(result).toBeUndefined();
+      expect(result).toStrictEqual(EMPTY);
     }
   );
 });

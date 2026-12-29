@@ -1,13 +1,13 @@
 interface ToolInput {
-  readonly command?: string;
-  readonly file_path?: string;
+  readonly command: string | undefined;
+  readonly file_path: string | undefined;
 }
 
 interface HookPayload extends ToolInput {
-  readonly cwd?: string;
-  readonly duration_ms?: number;
-  readonly tool_input?: ToolInput;
-  readonly tool_name?: string;
+  readonly cwd: string | undefined;
+  readonly duration_ms: number | undefined;
+  readonly tool_input: ToolInput;
+  readonly tool_name: string | undefined;
 }
 
 interface Fields {
@@ -19,32 +19,44 @@ interface Fields {
   readonly tool_name?: unknown;
 }
 
-const isObject = (value: unknown): value is Fields =>
+const NO_FIELDS: Fields = {};
+
+const isFields = (value: unknown): value is Fields =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const isOptionalString = (value: unknown): value is string | undefined =>
-  value === undefined || typeof value === "string";
+const isText = (value: unknown): value is string => typeof value === "string";
 
-const isToolInput = (value: unknown): value is ToolInput =>
-  isObject(value) &&
-  isOptionalString(value.command) &&
-  isOptionalString(value.file_path);
+const isNumber = (value: unknown): value is number => typeof value === "number";
 
-const isHookPayload = (value: unknown): value is HookPayload =>
-  isObject(value) &&
-  isOptionalString(value.command) &&
-  isOptionalString(value.file_path) &&
-  isOptionalString(value.cwd) &&
-  isOptionalString(value.tool_name) &&
-  (value.duration_ms === undefined || Number.isFinite(value.duration_ms)) &&
-  (value.tool_input === undefined || isToolInput(value.tool_input));
+const textOf = (fields: Fields, name: keyof Fields) => {
+  const value = fields[name];
 
-export const readHookPayload = (raw: string): HookPayload | undefined => {
+  return isText(value) ? value : undefined;
+};
+
+const parseFields = (raw: string): Fields => {
   try {
     const payload: unknown = JSON.parse(raw);
 
-    return isHookPayload(payload) ? payload : undefined;
+    return isFields(payload) ? payload : NO_FIELDS;
   } catch {
-    return undefined;
+    return NO_FIELDS;
   }
+};
+
+export const readHookPayload = (raw: string): HookPayload => {
+  const fields = parseFields(raw);
+  const toolInput = isFields(fields.tool_input) ? fields.tool_input : NO_FIELDS;
+
+  return {
+    command: textOf(fields, "command"),
+    cwd: textOf(fields, "cwd"),
+    duration_ms: isNumber(fields.duration_ms) ? fields.duration_ms : undefined,
+    file_path: textOf(fields, "file_path"),
+    tool_input: {
+      command: textOf(toolInput, "command"),
+      file_path: textOf(toolInput, "file_path"),
+    },
+    tool_name: textOf(fields, "tool_name"),
+  };
 };
