@@ -28,7 +28,7 @@ Put each large path in one class. Use evidence: the tool that writes it, the scr
 - **Expensive to rebuild:** disposable, but slow or needs network. Examples: `node_modules` (`bun install`), Expo `android/` and `ios/` (prebuild). Recommend these only when they are large and stale.
 - **State:** gitignored but not disposable. Examples: `.env*` files, hand-written files inside a cache folder such as `.fallow/security-verdicts.json`, incremental reports that a tool reads back, local databases. Keep these.
 - **User work:** worktrees under `.worktrees/` and `.claude/worktrees/`, untracked source files, stashes. Keep these. For a stale worktree, recommend `/delete-wt` and state its branch and its uncommitted changes.
-- **Tracked:** source in git, including the `repos/` subtrees. Keep these. `bun repos:update` refreshes `repos/`.
+- **Tracked:** source in git, including the vendored source in `repos/`. Keep these. `bun repos:update` refreshes `repos/`.
 
 Gitignored is not the same as disposable. When the evidence is not sufficient, put the path in **state**.
 
