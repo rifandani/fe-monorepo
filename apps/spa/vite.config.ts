@@ -3,12 +3,11 @@ import path from "node:path";
 import process from "node:process";
 
 import optimizeLocales from "@react-aria/optimize-locales-plugin";
-import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools as tanstackDevtools } from "@tanstack/devtools-vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { Unhead } from "@unhead/react/vite";
-import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import react from "@vitejs/plugin-react";
 import { locales } from "@workspace/core/i18n/locale";
 import { visualizer } from "rollup-plugin-visualizer";
 import type { Plugin, PluginOption } from "vite";
@@ -45,12 +44,18 @@ const copyIndexHtmlToNotFoundPage = (): Plugin => ({
   },
 });
 
-const sortHeadTags = (): Plugin => ({
+const sortHeadAfterImportMap = (): Plugin => ({
   apply: "build",
   enforce: "post",
   name: "sort-head-tags",
-  transformIndexHtml: {
-    handler: sortHead,
+  generateBundle: {
+    handler(_options, bundle) {
+      const page = bundle["index.html"];
+
+      if (page?.type === "asset") {
+        page.source = sortHead(Buffer.from(page.source).toString());
+      }
+    },
     order: "post",
   },
 });
@@ -72,12 +77,9 @@ export default defineConfig(({ mode }) => {
         routesDirectory: "./src/app/routes",
         generatedRouteTree: "./src/app/routeTree.gen.ts",
       }),
-      react(),
+      react({ compiler: true }),
       optimizeLocales.vite({ locales: [...locales] }),
       Unhead(),
-      babel({
-        presets: [reactCompilerPreset()],
-      }),
       visualizer({
         filename: "html/visualizer-stats.html",
       }) satisfies PluginOption,
@@ -206,6 +208,7 @@ export default defineConfig(({ mode }) => {
           theme_color: "#ffffff",
         },
         injectManifest: {
+          globIgnores: ["importmap.json"],
           globPatterns: [
             "**/*.{html,css,js,json,txt,ico,svg,jpg,png,webp,woff,woff2,ttf,eot,otf,wasm}",
           ],
@@ -217,7 +220,7 @@ export default defineConfig(({ mode }) => {
           type: "module",
         },
       }),
-      sortHeadTags(),
+      sortHeadAfterImportMap(),
     ],
     resolve: {
       alias: {
@@ -226,7 +229,11 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
+      chunkImportMap: true,
       rolldownOptions: {
+        experimental: {
+          lazyBarrel: true,
+        },
         output: {
           codeSplitting: {
             groups: [
