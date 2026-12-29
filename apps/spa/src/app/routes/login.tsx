@@ -93,4 +93,5 @@ export const Route = createFileRoute("/login")({
   validateSearch: Schema.toStandardSchemaV1(loginSearchSchema),
   beforeLoad: sessionGate.requireNoSession,
   component: LoginRoute,
+  codeSplitGroupings: [],
 });
