@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { mentionsCommit, segmentsOf, skipsHooks } from "./git-hook-policy.ts";
+import { makesCommit, segmentsOf, skipsHooks } from "./git-hook-policy.ts";
 
 const singleQuotable = () =>
   fc.string().map((value) => value.replaceAll("'", ""));
@@ -135,24 +135,29 @@ describe(segmentsOf, () => {
   });
 });
 
-describe(mentionsCommit, () => {
+describe(makesCommit, () => {
   it.each([
-    "git commit -m x",
-    "git -C apps commit",
+    "git commit -m wip",
+    "git add -A && git commit -m wip",
     "cd apps\ngit commit",
-    "git add . && git commit",
-  ])("should find the commit in the payload of %j", (command) => {
-    const payload = JSON.stringify({ tool_input: { command } });
+    "git -C apps/spa commit -m wip",
+    "bash -c 'git commit -m wip'",
+    "eval git commit -m wip",
+  ])("should find the commit in %j", (command) => {
+    const result = makesCommit(command);
 
-    expect(mentionsCommit(payload)).toBe(true);
+    expect(result).toBe(true);
   });
 
-  it.each(["bun install", "git status", "git log; echo commit"])(
-    "should find no commit in the payload of %j",
-    (command) => {
-      const payload = JSON.stringify({ tool_input: { command } });
+  it.each([
+    "",
+    "bun install",
+    "git status",
+    "git log --grep commit",
+    "echo git commit",
+  ])("should find no commit in %j", (command) => {
+    const result = makesCommit(command);
 
-      expect(mentionsCommit(payload)).toBe(false);
-    }
-  );
+    expect(result).toBe(false);
+  });
 });

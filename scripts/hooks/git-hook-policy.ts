@@ -1,13 +1,8 @@
 export const HOOK_BYPASS_REASON =
   "Blocked hook bypass: this command skips or disables the Git hooks. The husky pre-commit hook runs ultracite on the staged files and fallow on the import graph, and every commit must pass it. Fix: remove the bypass (`--no-verify`, `git commit -n`, `HUSKY=0`, a `core.hooksPath` change, or a write under `.git/hooks` or `.husky/_`), read the hook output, and fix the failure. Ask the owner before you change `.husky/`.";
 
-export const MISSING_INSTALL_REASON =
-  "Blocked commit: this checkout has no installed dependencies, so the husky pre-commit hook does not exist and Git skips it silently. Fix: run `bun install` as its own command, then commit again.";
-
-const COMMIT_IN_PAYLOAD = /git\b[^;&|]*?\scommit\b/u;
-
-export const mentionsCommit = (rawPayload: string) =>
-  COMMIT_IN_PAYLOAD.test(rawPayload);
+export const MISSING_HOOKS_REASON =
+  "Blocked commit: this checkout has no installed Git hooks, so Git would skip the husky pre-commit hook silently. Fix: run `bun install`, then `bun run prepare`, in a separate command before the commit.";
 
 interface Token {
   readonly text: string;
@@ -239,8 +234,9 @@ const inlineConfig = (option: string, next: string) => {
   return { setting: "", width: GIT_GLOBALS_WITH_VALUE.has(option) ? 2 : 1 };
 };
 
-const gitSkipsHooks = (args: readonly string[]) => {
+const parseGit = (args: readonly string[]) => {
   let index = 0;
+  let movesHooks = false;
 
   while (args[index]?.startsWith("-") === true) {
     const { setting, width } = inlineConfig(
@@ -248,14 +244,21 @@ const gitSkipsHooks = (args: readonly string[]) => {
       args[index + 1] ?? ""
     );
 
-    if (setsHooksPath(setting)) {
-      return true;
-    }
-
+    movesHooks ||= setsHooksPath(setting);
     index += width;
   }
 
   const [subcommand = "", ...rest] = args.slice(index);
+
+  return { movesHooks, rest, subcommand };
+};
+
+const gitSkipsHooks = (args: readonly string[]) => {
+  const { movesHooks, rest, subcommand } = parseGit(args);
+
+  if (movesHooks) {
+    return true;
+  }
 
   if (subcommand === "commit") {
     return commitSkipsHooks(rest);
@@ -317,3 +320,19 @@ const segmentSkipsHooks = (
 
 export const skipsHooks = (command: string): boolean =>
   segmentsOf(command).some((segment) => segmentSkipsHooks(segment, skipsHooks));
+
+export const makesCommit = (command: string): boolean =>
+  segmentsOf(command).some((segment) => {
+    const [program = "", ...args] = programWords(segment);
+    const name = basename(program);
+
+    if (name === "git") {
+      return parseGit(args).subcommand === "commit";
+    }
+
+    if (name === "eval") {
+      return makesCommit(args.join(" "));
+    }
+
+    return SHELLS.has(name) && makesCommit(nestedScript(args));
+  });

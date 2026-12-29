@@ -84,8 +84,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      # CodeQL reads only JavaScript and TypeScript. The job itself always runs
+      # and passes, so it can be a required check. The checkout of a PR is a
+      # merge commit, and `HEAD^1` is the tip of the base branch. A push to main
+      # always scans, because the release gate reads its result.
+      - name: Find changes other than Markdown
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          scan=true
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            if [ -n "$files" ] && ! grep -qv '\.md$' <<< "$files"; then
+              scan=false
+              echo "Only Markdown files changed. CodeQL did not run." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "scan=${scan}" >> "$GITHUB_OUTPUT"
 
       - name: Initialize CodeQL
+        if: steps.changes.outputs.scan == 'true'
         uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
@@ -94,6 +116,7 @@ jobs:
           config-file: .github/codeql/codeql-config.yml
 
       - name: Analyze
+        if: steps.changes.outputs.scan == 'true'
         id: analyze
         uses: github/codeql-action/analyze@v4
         with:
@@ -105,6 +128,7 @@ jobs:
           post-processed-sarif-path: sarif-results
 
       - name: Upload SARIF to code scanning
+        if: steps.changes.outputs.scan == 'true'
         continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
@@ -112,19 +136,23 @@ jobs:
           category: "/language:javascript-typescript"
 
       - name: Setup Node.js
+        if: steps.changes.outputs.scan == 'true'
         uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
 
       - name: Install bun
+        if: steps.changes.outputs.scan == 'true'
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
 
       - name: Install deps
+        if: steps.changes.outputs.scan == 'true'
         run: bun ci
 
       - name: Fail on High/Critical CodeQL findings
+        if: steps.changes.outputs.scan == 'true'
         env:
           SAST_MIN_SECURITY_SEVERITY: "7.0"
         run: bun scripts/security/sarif-severity-gate.ts sarif-results

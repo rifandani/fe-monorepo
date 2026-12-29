@@ -36,21 +36,21 @@ export const editedFiles = (
   tree: WorkingTree
 ): string[] => {
   const payload = readHookPayload(raw);
-  const toolInput = payload?.tool_input;
+  const toolInput = payload.tool_input;
 
-  if (payload?.tool_name === "Bash") {
+  if (payload.tool_name === "Bash") {
     return payload.duration_ms === undefined
       ? []
       : filesOfCommand(payload.duration_ms, root, tree);
   }
 
-  const file = toolInput?.file_path ?? payload?.file_path;
+  const file = toolInput.file_path ?? payload.file_path;
 
   const files =
-    file === undefined ? patchedFiles(toolInput?.command ?? "") : [file];
+    file === undefined ? patchedFiles(toolInput.command ?? "") : [file];
 
   const resolved = files
-    .map((edited) => path.resolve(payload?.cwd ?? root, edited))
+    .map((edited) => path.resolve(payload.cwd ?? root, edited))
     .filter((edited) => isInside(root, edited));
 
   return [...new Set(resolved)];
