@@ -1,31 +1,24 @@
 ---
 name: bump-deps
-description: Update vendored subtrees, JS dependencies, and project agent skills; review breaking changes, pass checks, and hand off to commit + /release.
+description: Update vendored source, JS dependencies, and project agent skills; review breaking changes, pass checks, and hand off to commit + /release.
 disable-model-invocation: true
 ---
 
 # Bump deps
 
-Leading word: **bump**. Scope is the root `bump:deps` script (Expo/RN/Tamagui stay where that script leaves them), the vendored subtrees under `repos/`, and all project agent skills. Keep user-global and plugin-managed skills in their own update workflows.
+Leading word: **bump**. Scope is the root `bump:deps` script (Expo/RN/Tamagui stay where that script leaves them), the vendored source under `repos/`, and all project agent skills. Keep user-global and plugin-managed skills in their own update workflows.
 
 ## 1. Sync
 
-Pull each vendored upstream **first**: `git subtree pull` commits, so it needs the clean tree that step 2 destroys.
-
-| prefix | remote | branch |
-| --- | --- | --- |
-| `repos/effect` | `https://github.com/Effect-TS/effect.git` | `main` |
-| `repos/xstate` | `https://github.com/statelyai/xstate.git` | `next` |
+Update the vendored source **first**: the script makes commits, so it needs the clean tree that step 2 destroys.
 
 ```bash
-git subtree pull --prefix=<prefix> <remote> <branch> --squash
+bun repos:update
 ```
 
-One row for each directory under `repos/`. A directory with no row means the table is stale — find the upstream, pull it, and add the row here.
+The script replaces each folder in its `REPOS` list with the upstream tree, without the package manifests and lockfiles. It also replaces local edits. `repos/maple` is not in the list: `AGENTS.md` tells how to update it with its SDK.
 
-A conflict here is upstream against a local edit of read-only reference files. Take upstream (`git checkout --theirs -- <prefix>`), then say so in the report.
-
-**Done when:** each directory under `repos/` is pulled — every pull either reported already up to date or wrote a squash commit.
+**Done when:** the script reports each folder as `updated` or `already at`.
 
 ## 2. Apply
 
@@ -65,7 +58,7 @@ Then bump the node runtime: set `.node-version` to the newest release on the 26.
 
 Diff old → new versions and skill hashes.
 
-- **Vendored** (each `repos/` prefix) — read the source you just pulled: its changelog, migration guide, and the API this repo calls. It beats GitHub, and it is already on disk.
+- **Vendored** (each `repos/` prefix) — read the source you just updated: its changelog, migration guide, and the API this repo calls. It beats GitHub, and it is already on disk.
 - **Skills** — apply the major/minor/patch rules below when the source publishes versions. For every changed skill, also read the installed diff for changes to triggers, steps, scripts, tools, and permissions. If versions or release notes are absent, read its GitHub commit history or compare view for the changed files. A content hash is a revision, not a semantic version; inspect the diff before classifying it.
 - **Major** — GitHub changelog. If the package ships an upgrade blog (React, Vite/Vitest, Tailwind, TypeScript), read that too. Brief breaking changes that bite *this* repo, then continue.
 - **Minor** — same, but only for the **popular** set, or a package that later fails a gate: React, React DOM, TypeScript, Vitest, Tailwind, Ultracite/oxlint.
@@ -97,8 +90,8 @@ Loop until all green, in parallel/subagent:
 
 ## 6. Hand off
 
-Report: subtrees pulled (and any conflict you resolved toward upstream), majors + popular minors, skills updated (old → new version/hash), current/local/blocked skills, source links, relevant breaking changes, code/config/instruction edits, preserved local skill changes, skill validation, experimental adoptions (and skipped knobs).
+Report: vendored folders updated, majors + popular minors, skills updated (old → new version/hash), current/local/blocked skills, source links, relevant breaking changes, code/config/instruction edits, preserved local skill changes, skill validation, experimental adoptions (and skipped knobs).
 
-The subtree pulls are already committed; leave dependency, skill, and lock-file changes uncommitted. Tell the user the next step is: **check the report → commit → `/bump-ui` or `/release`**.
+The vendored updates are already committed; leave dependency, skill, and lock-file changes uncommitted. Tell the user the next step is: **check the report → commit → `/bump-ui` or `/release`**.
 
 **Done when:** that report is delivered and that next-step line is spoken.

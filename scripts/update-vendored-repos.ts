@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
+
+import { packageManifests } from "./vendored/package-manifests.ts";
 
 interface VendoredRepo {
   url: string;
@@ -15,6 +18,11 @@ const REPOS = {
 
 type RepoName = keyof typeof REPOS;
 
+interface GitOptions {
+  readonly index?: string;
+  readonly input?: string;
+}
+
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 
 const fail: (message: string) => never = (message) => {
@@ -22,31 +30,26 @@ const fail: (message: string) => never = (message) => {
   process.exit(1);
 };
 
-const tryGit = (args: string[]): string | null => {
-  const result = spawnSync("git", args, {
+const git = (
+  args: readonly string[],
+  { index, input }: GitOptions = {}
+): string => {
+  const { status, stderr, stdout } = spawnSync("git", args, {
     cwd: REPO_ROOT,
     encoding: "utf-8",
+    env:
+      index === undefined
+        ? process.env
+        : { ...process.env, GIT_INDEX_FILE: index },
+    input,
     maxBuffer: 64 * 1024 * 1024,
   });
 
-  return result.status === 0 ? result.stdout.trim() : null;
-};
-
-const git = (args: string[]): string =>
-  tryGit(args) ?? fail(`git ${args.join(" ")} failed`);
-
-const gitLoud = (args: string[]): void => {
-  const result = spawnSync("git", args, { cwd: REPO_ROOT, stdio: "inherit" });
-
-  if (result.status !== 0) {
-    fail(`git ${args.join(" ")} failed (exit ${result.status ?? "signal"})`);
+  if (status !== 0) {
+    throw new Error(`git ${args.join(" ")} failed\n${stderr}`);
   }
-};
 
-const assertCleanTree = (): void => {
-  if (git(["status", "--porcelain"]) !== "") {
-    fail("the working tree is not clean. Commit or stash your changes first.");
-  }
+  return stdout.trim();
 };
 
 const resolveUpstream = ({ url, branch }: VendoredRepo): string => {
@@ -54,96 +57,73 @@ const resolveUpstream = ({ url, branch }: VendoredRepo): string => {
   const hash = line.split(/\s+/u)[0] ?? "";
 
   if (!/^[0-9a-f]{40}$/u.test(hash)) {
-    fail(`cannot resolve ${branch} on ${url}`);
+    throw new Error(`cannot resolve ${branch} on ${url}`);
   }
 
   return hash;
 };
 
-const isTracked = (prefix: string): boolean =>
-  git(["ls-files", "--", prefix]) !== "";
+const treeWithUpstream = (prefix: string, target: string): string => {
+  const folder = mkdtempSync(path.join(tmpdir(), "repos-update-"));
+  const index = path.join(folder, "index");
 
-const currentSplit = (prefix: string): string | null => {
-  if (!isTracked(prefix)) {
-    return null;
-  }
+  try {
+    git(["read-tree", "HEAD"], { index });
+    git(["rm", "-r", "-q", "--cached", "--ignore-unmatch", "--", prefix], {
+      index,
+    });
+    git(["read-tree", `--prefix=${prefix}/`, target], { index });
 
-  const body = tryGit([
-    "log",
-    "-1",
-    "--extended-regexp",
-    `--grep=^git-subtree-dir: ${prefix}/*$`,
-    "--format=%B",
-    "HEAD",
-  ]);
+    const files = git(["ls-files", "-z", "--", prefix], { index }).split("\0");
 
-  return (
-    body?.match(/^git-subtree-split: (?<hash>[0-9a-f]{40})$/mu)?.groups?.hash ??
-    null
-  );
-};
+    git(["update-index", "--force-remove", "-z", "--stdin"], {
+      index,
+      input: packageManifests(files).join("\0"),
+    });
 
-const fetchCommit = (repo: VendoredRepo, target: string): void => {
-  gitLoud(["fetch", "--no-tags", repo.url, target]);
-
-  if (tryGit(["cat-file", "-e", `${target}^{commit}`]) === null) {
-    fail(`${target} is not in the object store after the fetch`);
-  }
-};
-
-const removePlainCopy = (prefix: string): void => {
-  if (isTracked(prefix)) {
-    console.log(`${prefix}: not a subtree yet, removing the plain copy`);
-    git(["rm", "-r", "-q", "--", prefix]);
-    git([
-      "commit",
-      "--no-verify",
-      "-q",
-      "-m",
-      `chore(repos): remove ${prefix} before re-adding it as a git subtree`,
-    ]);
-  }
-
-  rmSync(path.join(REPO_ROOT, prefix), { recursive: true, force: true });
-};
-
-const assertMatchesUpstream = (prefix: string, target: string): void => {
-  const vendored = git(["rev-parse", `HEAD:${prefix}`]);
-
-  if (vendored !== git(["rev-parse", `${target}^{tree}`])) {
-    fail(
-      `${prefix} does not match upstream ${target.slice(0, 10)}. ` +
-        "Local edits to the vendored copy were probably merged in."
-    );
+    return git(["write-tree"], { index });
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
   }
 };
 
 const updateRepo = (name: RepoName): void => {
   const repo = REPOS[name];
   const prefix = `repos/${name}`;
-  assertCleanTree();
+
+  if (git(["status", "--porcelain"]) !== "") {
+    throw new Error(
+      "the working tree is not clean. Commit or stash your changes first."
+    );
+  }
 
   const target = resolveUpstream(repo);
-  const split = currentSplit(prefix);
+  const shortHash = target.slice(0, 10);
 
-  if (split === target) {
-    console.log(`${prefix}: already at ${target.slice(0, 10)}`);
+  console.log(`${prefix}: fetching ${repo.branch} (${shortHash})`);
+  git(["fetch", "-q", "--no-tags", repo.url, target]);
+
+  const tree = treeWithUpstream(prefix, target);
+
+  if (tree === git(["rev-parse", "HEAD^{tree}"])) {
+    console.log(`${prefix}: already at ${shortHash}`);
 
     return;
   }
 
-  console.log(`${prefix}: fetching ${repo.branch} (${target.slice(0, 10)})`);
-  fetchCommit(repo, target);
+  const commit = git([
+    "commit-tree",
+    tree,
+    "-p",
+    "HEAD",
+    "-m",
+    `chore(repos): update ${prefix} to ${shortHash}`,
+    "-m",
+    `Upstream: ${repo.url} ${target}`,
+  ]);
 
-  if (split === null) {
-    removePlainCopy(prefix);
-  }
-
-  const mode = split === null ? "add" : "merge";
-  gitLoud(["subtree", mode, `--prefix=${prefix}`, target, "--squash"]);
-
-  assertMatchesUpstream(prefix, target);
-  console.log(`${prefix}: updated to ${target.slice(0, 10)}`);
+  git(["merge", "-q", "--ff-only", commit]);
+  console.log(`${prefix}: updated to ${shortHash}`);
 };
 
 const isRepoName = (value: string): value is RepoName =>
@@ -159,11 +139,12 @@ if (unknown.length > 0) {
   );
 }
 
-const names =
-  args.length > 0
-    ? args.filter(isRepoName)
-    : Object.keys(REPOS).filter(isRepoName);
+const names = args.length > 0 ? args : Object.keys(REPOS);
 
-for (const name of names) {
-  updateRepo(name);
+try {
+  for (const name of names.filter(isRepoName)) {
+    updateRepo(name);
+  }
+} catch (error) {
+  fail(error instanceof Error ? error.message : String(error));
 }

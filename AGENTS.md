@@ -10,7 +10,11 @@ Read [product.md](product.md) before you plan, scope or triage a feature.
 
 `repos/` holds the source of libraries that this repo uses. Before you use a library API, read its source, tests and agent guide (LLMS.md, AGENTS.md) there, not your memory. Do not edit `repos/` unless the user asks.
 
-`repos/maple` holds only the browser SDK source of [Maple](https://github.com/MapleTechLabs/maple): `effect-sdk`, `browser-session` and `sdk-core`, at the tag `@maple-dev/effect-sdk@0.19.1`. The npm package bundles the last two. When you change the SDK version, copy the same paths and `LICENSE` from the new tag.
+- `.ignore` hides `repos/` from a full search. Name the folder to search it: `rg <pattern> repos/effect`.
+- `repos/` has no `package.json` or lockfile, because Dependabot reads them. Read those of the installed package in `node_modules`.
+- `bun repos:update` updates `repos/effect` and `repos/xstate`.
+
+`repos/maple` holds only the browser SDK source of [Maple](https://github.com/MapleTechLabs/maple): `effect-sdk`, `browser-session` and `sdk-core`, at the tag `@maple-dev/effect-sdk@0.19.1`. The npm package bundles the last two. When you change the SDK version, copy the same paths and `LICENSE` from the new tag, without the `package.json` files.
 
 ## Docs
 
