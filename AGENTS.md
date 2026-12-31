@@ -46,4 +46,4 @@ When rules disagree, this is the priority: React Aria defaults, then `apps/spa/D
 
 Before you write a check, find the failure kind in [ADR-0013: The testing ladder](docs/adr/0013-the-testing-ladder.md). Put the check on its Lowest Rung.
 
-Hooks run the affected tests and the docs check when you stop, and `bun run check:pr` when you commit. Use `bun run test --last-failed` only to retry a known failure.
+Use `bun run test --last-failed` only to retry a known failure.
