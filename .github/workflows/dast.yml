@@ -123,4 +123,5 @@ jobs:
         with:
           name: dast-spa-baseline
           path: .zap-reports
+          include-hidden-files: true
           retention-days: 7
