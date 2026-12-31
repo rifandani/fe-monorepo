@@ -78,11 +78,13 @@ jobs:
 
       - name: Checkout
         if: steps.target.outputs.skip == 'false'
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Baseline scan
         if: steps.target.outputs.skip == 'false'
-        uses: zaproxy/action-af@v0.3.0
+        uses: zaproxy/action-af@d186d5d9536d0f1380e5eaa58168432fefc8ed6d # v0.3.0
         env:
           ZAP_TARGET: ${{ steps.target.outputs.url }}
         with:
@@ -107,14 +109,14 @@ jobs:
       - name: Upload SARIF to code scanning
         if: always() && steps.sarif.outputs.file != ''
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: ${{ steps.sarif.outputs.file }}
           category: "/dast:spa-baseline"
 
       - name: Save reports as artifact
         if: always() && steps.target.outputs.skip == 'false'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dast-spa-baseline
           path: .zap-reports
