@@ -21,7 +21,6 @@ Read [product.md](product.md) before you plan, scope or triage a feature.
 - Domain terms: [GLOSSARY-MAP.md](GLOSSARY-MAP.md). Use its terms in names, tests and issues.
 - Decisions: `docs/adr/` and `<workspace>/docs/adr/`. If your change contradicts an ADR, say so.
 - Issues: GitHub Issues through `gh` ([docs/agents/issue-tracker.md](docs/agents/issue-tracker.md)).
-- A new how-to doc has at most 200 words: the command, what each failure means, and what to do. Do not tell how the code works.
 
 ## GitHub CLI
 
@@ -47,6 +46,4 @@ When rules disagree, this is the priority: React Aria defaults, then `apps/spa/D
 
 Before you write a check, find the failure kind in [ADR-0013: The testing ladder](docs/adr/0013-the-testing-ladder.md). Put the check on its Lowest Rung.
 
-- After each edit, run `bun run test --since-last-run`. If it finds no changed files, or you changed a file that is not code, run `bun run test`.
-- Use `bun run test --last-failed` only to retry a known failure.
-- Before each commit for a PR, run `bun run check:pr` and correct each failure. It runs the checks of CI in about 90 seconds, also fallow and the coverage limit (90% for each file), which `bun run test` does not run.
+Hooks run the affected tests when you stop, and `bun run check:pr` when you commit. Use `bun run test --last-failed` only to retry a known failure.

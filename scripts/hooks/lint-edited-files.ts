@@ -3,6 +3,7 @@ import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { text } from "node:stream/consumers";
 
+import { dirtyFiles } from "./dirty-files.ts";
 import { editedFiles } from "./edited-files.ts";
 import { fixFiles } from "./fix-files.ts";
 
@@ -11,30 +12,9 @@ const MAX_LINES = 50;
 
 const root = path.resolve(import.meta.dirname, "../..");
 
-const STATUS_PREFIX_LENGTH = "XY ".length;
-
-const dirtyFiles = () =>
-  spawnSync(
-    "git",
-    [
-      "--no-optional-locks",
-      "status",
-      "--porcelain",
-      "-z",
-      "--no-renames",
-      "--untracked-files=all",
-      "--",
-      ":!repos",
-    ],
-    { cwd: root, encoding: "utf-8" }
-  )
-    .stdout.split("\0")
-    .filter(Boolean)
-    .map((entry) => entry.slice(STATUS_PREFIX_LENGTH));
-
 const files = editedFiles(await text(process.stdin), root, {
   now: Date.now(),
-  dirtyFiles,
+  dirtyFiles: () => dirtyFiles(root),
   changedAt: (file) => statSync(file, { throwIfNoEntry: false })?.ctimeMs,
 }).filter((file) => existsSync(file));
 

@@ -24,6 +24,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/test-before-stop.ts\"",
+            "timeout": 300,
+            "statusMessage": "Running the affected tests"
+          }
+        ]
+      }
     ]
   }
 }
