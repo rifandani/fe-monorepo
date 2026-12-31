@@ -8,6 +8,7 @@ const EMPTY = {
   cwd: undefined,
   duration_ms: undefined,
   file_path: undefined,
+  stop_hook_active: false,
   tool_input: { command: undefined, file_path: undefined },
   tool_name: undefined,
 };
@@ -27,6 +28,7 @@ describe("readHookPayload", () => {
       cwd: fc.string(),
       duration_ms: fc.nat(),
       file_path: fc.string(),
+      stop_hook_active: fc.boolean(),
       tool_input: fc.record({ command: fc.string(), file_path: fc.string() }),
       tool_name: fc.string(),
     }),

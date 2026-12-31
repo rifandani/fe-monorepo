@@ -58,3 +58,10 @@ if [ $EXIT_CODE -ne 0 ]; then
 fi
 
 echo "✨ Files fixed by Ultracite + Fallow"
+
+# An agent must pass the checks of CI. A person gets a fast commit, and CI checks it.
+if [ -n "${CLAUDECODE:-}${CODEX_SANDBOX:-}${CODEX_THREAD_ID:-}${CURSOR_AGENT:-}" ]; then
+  # Git sets variables such as GIT_INDEX_FILE, which change what the checks and tests read.
+  unset $(git rev-parse --local-env-vars)
+  bun run check:pr
+fi

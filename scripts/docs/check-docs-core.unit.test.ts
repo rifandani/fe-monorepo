@@ -2,6 +2,7 @@ import { fc, test } from "@fast-check/vitest";
 import { describe, expect, it } from "vitest";
 
 import {
+  checkLength,
   checkMarkdown,
   checkSkillLayout,
   isCheckedDoc,
@@ -13,6 +14,37 @@ const existsOnly =
     paths.includes(repoPath);
 
 const ADR = "docs/adr/0008-property-tests-use-fast-check.md";
+
+const words = (count: number) => "word ".repeat(count);
+
+describe(checkLength, () => {
+  it.each(["docs/test/pwa-checks.md", "apps/spa/docs/seo.md"])(
+    "should report a guide that is longer than the limit: %s",
+    (file) => {
+      expect(checkLength(file, words(300))).toStrictEqual([]);
+      expect(checkLength(file, words(301))[0]?.message).toContain(
+        "301 words, limit 300"
+      );
+    }
+  );
+
+  it.each([
+    "AGENTS.md",
+    "apps/expo/README.md",
+    "docs/GLOSSARY.md",
+    "docs/adr/0013-the-testing-ladder.md",
+    "apps/spa/docs/adr/0001-local-dev-feature-flags.md",
+  ])("should not limit a doc that is not a guide: %s", (file) => {
+    expect(checkLength(file, words(5000))).toStrictEqual([]);
+  });
+
+  it("should let a guide that was long before the limit stay, but not grow", () => {
+    const file = "docs/test/spec-checks.md";
+
+    expect(checkLength(file, words(810))).toStrictEqual([]);
+    expect(checkLength(file, words(811))).toHaveLength(1);
+  });
+});
 
 describe("checkMarkdown", () => {
   it("should accept a link to an ADR file with the same number", () => {

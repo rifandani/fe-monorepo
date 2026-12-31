@@ -22,6 +22,14 @@ Read [product.md](product.md) before you plan, scope or triage a feature.
 - Decisions: `docs/adr/` and `<workspace>/docs/adr/`. If your change contradicts an ADR, say so.
 - Issues: GitHub Issues through `gh` ([docs/agents/issue-tracker.md](docs/agents/issue-tracker.md)).
 
+## GitHub CLI
+
+Give each `gh` command its own Bash call, and add `-R rifandani/fe-monorepo`. Do not put it in a loop, a pipe, or a line with `;` or `&&`: the sandbox then blocks it (`x509: OSStatus -26276`). To read many issues, use one `gh issue list --state all --json number,title,body,labels,comments`, and filter with `--jq`.
+
+## Decisions of the owner
+
+Before you add a step to a script, a config file or a workflow, run `git log -S'<text of the step>' --oneline -- <file>`. If a commit removed that step, do not put it back, also when it corrects the failure. Name the commit, tell the cause, and give the owner the other ways to correct it.
+
 ## UI
 
 These rules apply to each screen that you build or change, in both apps and in the devtools panels. `bun lint` checks the rules that syntax can show (`uiRules` in [oxlint.config.ts](oxlint.config.ts)). You must check the rules in the files below yourself. Before you build or change a screen, read each file that applies to the change. For a new screen, read all five. When you finish, compare the screen with each rule in those files, then delete more.
@@ -38,5 +46,4 @@ When rules disagree, this is the priority: React Aria defaults, then `apps/spa/D
 
 Before you write a check, find the failure kind in [ADR-0013: The testing ladder](docs/adr/0013-the-testing-ladder.md). Put the check on its Lowest Rung.
 
-- After each edit, run `bun run test --since-last-run`. If it finds no changed files, or you changed a file that is not code, run `bun run test`.
-- Use `bun run test --last-failed` only to retry a known failure.
+Use `bun run test --last-failed` only to retry a known failure.

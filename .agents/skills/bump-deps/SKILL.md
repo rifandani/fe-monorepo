@@ -80,11 +80,9 @@ Check each updated skill's frontmatter, referenced files, required tools, and ag
 
 Loop until all green, in parallel/subagent:
 
-1. `bun lint` (it also type-checks)
-2. `bun test:unit:cov`
-3. `bun spa build`
-4. `bun audit:sca`
-5. `bun check:all`
+1. `bun run check:pr` (all the checks of CI that need no browser)
+2. `bun spa build`
+3. `bun audit:sca`
 
 **Done when:** all commands pass, skill validation passes, each update-check result is explained, and all blocked skills are reported.
 

@@ -377,6 +377,16 @@ export default defineConfig({
       },
     },
     {
+      files: ["evals/**"],
+      rules: {
+        "no-await-in-loop": "off",
+        "no-restricted-properties": "off",
+        "react-doctor/async-await-in-loop": "off",
+        "react-doctor/no-impure-call-at-module-scope": "off",
+        "react-doctor/server-sequential-independent-await": "off",
+      },
+    },
+    {
       files: ["scripts/hooks/*.ts"],
       excludeFiles: ["scripts/hooks/*.unit.test.ts"],
       rules: {

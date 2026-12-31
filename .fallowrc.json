@@ -1,6 +1,12 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
-  "entry": ["src/index.{ts,tsx,js,jsx}", "src/main.{ts,tsx,js,jsx}"],
+  "entry": [
+    "src/index.{ts,tsx,js,jsx}",
+    "src/main.{ts,tsx,js,jsx}",
+    "evals/run.ts",
+    "evals/cases/*.ts",
+    "scripts/hooks/{block-git-hook-bypass,lint-edited-files,check-before-stop}.ts"
+  ],
   "workspaces": {
     "patterns": ["apps/*", "packages/*"]
   },
@@ -49,8 +55,6 @@
         "vitest.msw-setup.ts",
         "apps/spa/e2e/support/setup.ts",
         "apps/spa/e2e/support/global-setup.ts",
-        "scripts/hooks/block-git-hook-bypass.ts",
-        "scripts/hooks/lint-edited-files.ts",
         "scripts/bun-test-guard.ts",
         "tools/lint/vitest.rule-tester.ts",
         "packages/rozenite-feature-flags-plugin/rozenite.config.ts",
@@ -78,6 +82,7 @@
       "apps/spa/src/features/master-design/**",
       "**/*.{test,spec}.{ts,tsx}",
       "**/e2e/**",
+      "evals/**",
       "scripts/security/**",
       "tools/lint/anti-slop-effect/**",
       "tools/lint/landmines/**"

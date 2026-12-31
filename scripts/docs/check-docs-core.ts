@@ -149,6 +149,33 @@ export const checkMarkdown = (
   });
 };
 
+const GUIDE = /(?:^|\/)docs\/(?!(?:.+\/)?adr\/|GLOSSARY\.md$).+\.md$/u;
+
+const MAX_GUIDE_WORDS = 300;
+
+const LONG_GUIDES: ReadonlyMap<string, number> = new Map([
+  ["docs/agents/issue-tracker.md", 328],
+  ["docs/observability.md", 1189],
+  ["docs/security/dast.md", 748],
+  ["docs/test/model-tests.md", 813],
+  ["docs/test/spec-checks.md", 810],
+]);
+
+export const checkLength = (file: string, content: string): DocProblem[] => {
+  const words = content.split(/\s+/u).filter(Boolean).length;
+  const limit = LONG_GUIDES.get(file) ?? MAX_GUIDE_WORDS;
+
+  return !GUIDE.test(file) || words <= limit
+    ? []
+    : [
+        {
+          file,
+          line: 1,
+          message: `${String(words)} words, limit ${String(limit)}: keep the command, what each failure means, and what to do. Remove how the code works`,
+        },
+      ];
+};
+
 export const isCheckedDoc = (file: string) =>
   file.endsWith(".md") &&
   !file.endsWith("CHANGELOG.md") &&

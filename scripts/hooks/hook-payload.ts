@@ -6,6 +6,7 @@ interface ToolInput {
 interface HookPayload extends ToolInput {
   readonly cwd: string | undefined;
   readonly duration_ms: number | undefined;
+  readonly stop_hook_active: boolean;
   readonly tool_input: ToolInput;
   readonly tool_name: string | undefined;
 }
@@ -15,6 +16,7 @@ interface Fields {
   readonly cwd?: unknown;
   readonly duration_ms?: unknown;
   readonly file_path?: unknown;
+  readonly stop_hook_active?: unknown;
   readonly tool_input?: unknown;
   readonly tool_name?: unknown;
 }
@@ -53,6 +55,7 @@ export const readHookPayload = (raw: string): HookPayload => {
     cwd: textOf(fields, "cwd"),
     duration_ms: isNumber(fields.duration_ms) ? fields.duration_ms : undefined,
     file_path: textOf(fields, "file_path"),
+    stop_hook_active: fields.stop_hook_active === true,
     tool_input: {
       command: textOf(toolInput, "command"),
       file_path: textOf(toolInput, "file_path"),

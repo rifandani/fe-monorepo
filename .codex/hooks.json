@@ -24,6 +24,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/check-before-stop.ts\"",
+            "timeout": 300,
+            "statusMessage": "Checking the changed files"
+          }
+        ]
+      }
     ]
   }
 }

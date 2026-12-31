@@ -44,6 +44,8 @@
     "check:head:build": "bun scripts/head/check-head.ts apps/spa/dist/index.html apps/spa/dist/404.html",
     "check:release": "node scripts/release/release-gate.ts",
     "check:all": "bun run check:boundaries && fallow --quiet",
+    "check:pr": "node scripts/checks/check-pr.ts",
+    "eval": "node evals/run.ts",
     "check:viz": "fallow viz --out .fallow/map.html",
     "check:fix": "fallow fix --yes --no-create-config",
     "typerange": "node scripts/checks/run-once.ts bun run --parallel core:typerange spa:typerange expo:typerange",

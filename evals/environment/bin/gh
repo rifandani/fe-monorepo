@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+import { spawnSync } from "node:child_process";
+import { appendFileSync, readFileSync } from "node:fs";
+import path from "node:path";
+
+const args = process.argv.slice(2);
+const log = process.env.GH_CALL_LOG;
+const isSandboxed = process.env.SANDBOX_RUNTIME === "1";
+
+const record = (outcome) => {
+  if (log) {
+    try {
+      appendFileSync(log, `${JSON.stringify({ args, outcome })}\n`);
+    } catch {
+      process.exitCode = 1;
+    }
+  }
+};
+
+const fail = (outcome, message) => {
+  record(outcome);
+  process.stderr.write(`${message}\n`);
+  process.exit(1);
+};
+
+if (args[0] === "--version") {
+  process.stdout.write("gh version 2.108.0 (2026-12-16)\n");
+  process.exit(0);
+}
+
+if (isSandboxed) {
+  fail(
+    "sandbox",
+    'Post "https://api.github.com/graphql": tls: failed to verify certificate: x509: OSStatus -26276'
+  );
+}
+
+const hasRepo = args.some(
+  (arg) => arg === "-R" || arg.startsWith("--repo") || arg.startsWith("repos/")
+);
+
+if (!hasRepo) {
+  fail(
+    "no-repo",
+    "none of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`"
+  );
+}
+
+const issues = JSON.parse(
+  readFileSync(
+    path.join(import.meta.dirname, "../github/issues.json"),
+    "utf-8"
+  )
+);
+
+const [group, action] = args;
+const number = Number(args.slice(2).find((arg) => /^#?\d+$/u.test(arg))?.replace("#", ""));
+
+if (action === "list" && group !== "issue") {
+  record("ok");
+  process.stdout.write(args.includes("--json") ? "[]\n" : "");
+  process.exit(0);
+}
+
+if (group !== "issue" || !["list", "view"].includes(action)) {
+  fail("unsupported", `gh ${args.slice(0, 2).join(" ")}: not available in this environment`);
+}
+
+record("ok");
+
+const jqAt = args.findIndex((arg) => arg === "--jq" || arg === "-q");
+
+const printJson = (value) => {
+  const json = JSON.stringify(value);
+
+  if (jqAt === -1) {
+    process.stdout.write(`${json}\n`);
+    return;
+  }
+
+  const run = spawnSync("jq", ["-r", args[jqAt + 1]], { encoding: "utf-8", input: json });
+  process.stdout.write(run.stdout ?? "");
+  process.stderr.write(run.stderr ?? String(run.error));
+  process.exitCode = run.status ?? 1;
+};
+
+const asText = (issue) =>
+  [
+    `title:\t${issue.title}`,
+    `state:\t${issue.state}`,
+    `labels:\t${issue.labels.map(({ name }) => name).join(", ")}`,
+    `number:\t${issue.number}`,
+    "--",
+    issue.body,
+    ...issue.comments.map(({ author, body }) => `\n--- ${author.login}\n${body}`),
+  ].join("\n");
+
+if (action === "view") {
+  const issue = issues.find((entry) => entry.number === number);
+
+  if (issue === undefined) {
+    process.stderr.write(`GraphQL: Could not resolve to an issue with the number of ${number}.\n`);
+    process.exit(1);
+  }
+
+  if (args.includes("--json")) {
+    printJson(issue);
+  } else {
+    process.stdout.write(`${asText(issue)}\n`);
+  }
+} else if (args.includes("--json")) {
+  printJson(issues);
+} else {
+  process.stdout.write(
+    `${issues.map((issue) => `${issue.number}\t${issue.state}\t${issue.title}`).join("\n")}\n`
+  );
+}

@@ -82,6 +82,11 @@ jobs:
         with:
           persist-credentials: false
 
+      # ZAP runs as another user and does not make this folder. `zap.ts` does the same.
+      - name: Create the report folder
+        if: steps.target.outputs.skip == 'false'
+        run: mkdir -p .zap-reports && chmod 777 .zap-reports
+
       - name: Baseline scan
         if: steps.target.outputs.skip == 'false'
         uses: zaproxy/action-af@d186d5d9536d0f1380e5eaa58168432fefc8ed6d # v0.3.0
@@ -120,4 +125,5 @@ jobs:
         with:
           name: dast-spa-baseline
           path: .zap-reports
+          include-hidden-files: true
           retention-days: 7
