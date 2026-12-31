@@ -2,8 +2,9 @@ import { stripVTControlCharacters } from "node:util";
 
 const MAX_LINES = 40;
 
-const REASON =
-  /^\s*(?:::error|ERROR:|FAIL |AssertionError|Error:|✗|×)|:\d+:\d+: error /u;
+const REASON_START = /^\s*(?:::error|ERROR:|FAIL |AssertionError|Error:|✗|×)/u;
+
+const LINT_ERROR = /:\d+:\d+: error /u;
 
 const FALLOW_ADVICE =
   /^(?:change-coupling|code-duplication|cyclomatic-population|file-score|hotspot|refactoring-target|vital-signs):/u;
@@ -13,7 +14,9 @@ export const failureSummary = (output: string) => {
     .split("\n")
     .filter((line) => line.trim() !== "" && !FALLOW_ADVICE.test(line));
 
-  const reasons = lines.filter((line) => REASON.test(line));
+  const reasons = lines.filter(
+    (line) => REASON_START.test(line) || LINT_ERROR.test(line)
+  );
 
   const shown =
     reasons.length === 0
