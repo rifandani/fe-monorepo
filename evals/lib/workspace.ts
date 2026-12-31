@@ -7,6 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 
@@ -106,6 +107,41 @@ const commitAll = async (dir: string, message: string) => {
   }
 };
 
+const forgetOtherRefs = async (dir: string) => {
+  const configFile = path.join(dir, ".git/config");
+  const config = readFileSync(configFile, "utf-8");
+  await git(dir, "remote", "remove", "origin");
+  writeFileSync(configFile, config);
+
+  const branches = await git(dir, "branch", "--format=%(refname:short)");
+
+  const others = branches
+    .split("\n")
+    .filter((name) => !["", "main"].includes(name));
+
+  if (others.length > 0) {
+    await git(dir, "branch", "--delete", "--force", ...others);
+  }
+};
+
+const forgetEvals = async (dir: string) => {
+  const commits = await git(
+    dir,
+    "log",
+    "--reverse",
+    "--format=%H",
+    "--",
+    ...HIDDEN_FROM_AGENT
+  );
+
+  const [first = ""] = commits.split("\n");
+
+  if (first !== "") {
+    await git(dir, "update-ref", "HEAD", `${first}^`);
+    await git(dir, "reflog", "expire", "--expire=now", "--all");
+  }
+};
+
 export const createTemplate = async (
   runId: string,
   ref: string | undefined
@@ -119,6 +155,11 @@ export const createTemplate = async (
     "--quiet",
     "--local",
     "--no-checkout",
+    "--no-tags",
+    "--config",
+    "core.checkStat=minimal",
+    "--config",
+    "core.trustctime=false",
     repoRoot,
     dir
   );
@@ -132,6 +173,8 @@ export const createTemplate = async (
     rmSync(path.join(dir, folder), { force: true, recursive: true });
   }
 
+  await forgetEvals(dir);
+  await forgetOtherRefs(dir);
   await commitAll(dir, "chore(agents): update the agent docs and tools");
 
   for (const folder of [
@@ -171,10 +214,6 @@ export const createWorkspace = async (
 };
 
 export const forgetHistory = async (dir: string) => {
-  const config = readFileSync(path.join(dir, ".git/config"), "utf-8");
-  rmSync(path.join(dir, ".git"), { force: true, recursive: true });
-  await git(dir, "init", "--quiet", "--initial-branch=main");
-  writeFileSync(path.join(dir, ".git/config"), config);
   await git(dir, "add", "--all");
   const tree = await git(dir, "write-tree");
 
@@ -186,7 +225,15 @@ export const forgetHistory = async (dir: string) => {
     "chore: first commit"
   );
 
-  await git(dir, "reset", "--quiet", "--soft", commit.trim());
+  await git(dir, "update-ref", "HEAD", commit.trim());
+
+  await forgetOtherRefs(dir);
+
+  for (const file of ["FETCH_HEAD", "ORIG_HEAD"]) {
+    rmSync(path.join(dir, ".git", file), { force: true });
+  }
+
+  await git(dir, "reflog", "expire", "--expire=now", "--all");
 };
 
 export const finishSetup = async ({ dir, home }: Workspace) => {
@@ -206,8 +253,8 @@ export const stopLeftovers = async ({ home }: Workspace) => {
   await shell("pkill", ["-KILL", "-f", `${home}/`], { cwd: repoRoot });
 };
 
-export const removeWorkspaces = (runId: string, name = "") => {
-  rmSync(path.join(workspacesDir, runId, name), {
+export const removeWorkspaces = async (runId: string, name = "") => {
+  await rm(path.join(workspacesDir, runId, name), {
     force: true,
     recursive: true,
   });

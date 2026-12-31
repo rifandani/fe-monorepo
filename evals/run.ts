@@ -69,6 +69,8 @@ const loadCases = async () => {
 
 let usage = 0;
 
+const removals: Promise<void>[] = [];
+
 const runOne = async (
   evalCase: EvalCase,
   attempt: number,
@@ -143,7 +145,7 @@ const runOne = async (
   await stopLeftovers(workspace);
 
   if (!values.keep) {
-    removeWorkspaces(runId, name);
+    removals.push(removeWorkspaces(runId, name));
   }
 
   const failed = grades.filter(({ isPass }) => !isPass);
@@ -184,13 +186,14 @@ const work = async () => {
 
 await Promise.all(Array.from({ length: Number(values.jobs) }, work));
 
-if (!values.keep) {
-  removeWorkspaces(runId);
-}
-
 writeFileSync(
   path.join(resultsDir, "summary.json"),
   JSON.stringify({ options: values, results }, null, 2)
 );
 
 printReport(results);
+
+if (!values.keep) {
+  await Promise.all(removals);
+  await removeWorkspaces(runId);
+}
