@@ -80,6 +80,11 @@ jobs:
         if: steps.target.outputs.skip == 'false'
         uses: actions/checkout@v7
 
+      # ZAP runs as another user and does not make this folder. `zap.ts` does the same.
+      - name: Create the report folder
+        if: steps.target.outputs.skip == 'false'
+        run: mkdir -p .zap-reports && chmod 777 .zap-reports
+
       - name: Baseline scan
         if: steps.target.outputs.skip == 'false'
         uses: zaproxy/action-af@v0.3.0
