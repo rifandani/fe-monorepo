@@ -15,6 +15,7 @@ import { Schema } from "effect";
 import { installedSkills, lockedSkills } from "../skills/installed-skills.ts";
 import { checkManualSkills } from "../skills/manual-skills-core.ts";
 import {
+  checkLength,
   checkMarkdown,
   checkSkillLayout,
   isCheckedDoc,
@@ -75,11 +76,16 @@ const scriptProblems = [...docs, ...ownSkillDocs].flatMap((file) =>
   checkScriptNames(file, readFileSync(fromRoot(file), "utf-8"), packages)
 );
 
-const docProblems = docs.flatMap((file) =>
-  checkMarkdown(file, readFileSync(fromRoot(file), "utf-8"), (repoPath) =>
-    existsSync(fromRoot(repoPath))
-  )
-);
+const docProblems = docs.flatMap((file) => {
+  const content = readFileSync(fromRoot(file), "utf-8");
+
+  return [
+    ...checkLength(file, content),
+    ...checkMarkdown(file, content, (repoPath) =>
+      existsSync(fromRoot(repoPath))
+    ),
+  ];
+});
 
 const directories = (dir: string) =>
   existsSync(fromRoot(dir))

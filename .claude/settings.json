@@ -168,9 +168,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/hooks/test-before-stop.ts\"",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/hooks/check-before-stop.ts\"",
             "timeout": 300,
-            "statusMessage": "Running the affected tests"
+            "statusMessage": "Checking the changed files"
           },
           {
             "type": "command",

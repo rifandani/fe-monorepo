@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { stopReason } from "./stop-tests.ts";
+import { stopReason } from "./stop-checks.ts";
 
 const firstStop = JSON.stringify({ hook_event_name: "Stop" });
 
@@ -41,10 +41,33 @@ describe(stopReason, () => {
     expect(stopReason(secondStop, () => ["a.ts"], fails)).toBeUndefined();
   });
 
-  it.each([[[]], [["docs/a.md"]]])(
-    "should not run the tests when no code changed: %j",
-    (files) => {
-      expect(stopReason(firstStop, () => files, fails)).toBeUndefined();
+  it("should run no check when no file changed", () => {
+    expect(stopReason(firstStop, () => [], fails)).toBeUndefined();
+  });
+
+  it.each([
+    [["docs/a.md"], ["check:docs"]],
+    [["a.ts"], ["test"]],
+    [
+      ["a.ts", "docs/a.md"],
+      ["check:docs", "test"],
+    ],
+  ])(
+    "should run only the checks that fit the changed files: %j",
+    (files, checks) => {
+      const ran: string[] = [];
+
+      stopReason(
+        firstStop,
+        () => files,
+        (check) => {
+          ran.push(check);
+
+          return passes();
+        }
+      );
+
+      expect(ran).toStrictEqual(checks);
     }
   );
 });
