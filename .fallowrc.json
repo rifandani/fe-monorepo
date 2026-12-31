@@ -1,6 +1,11 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
-  "entry": ["src/index.{ts,tsx,js,jsx}", "src/main.{ts,tsx,js,jsx}"],
+  "entry": [
+    "src/index.{ts,tsx,js,jsx}",
+    "src/main.{ts,tsx,js,jsx}",
+    "evals/run.ts",
+    "evals/cases/*.ts"
+  ],
   "workspaces": {
     "patterns": ["apps/*", "packages/*"]
   },
@@ -78,6 +83,7 @@
       "apps/spa/src/features/master-design/**",
       "**/*.{test,spec}.{ts,tsx}",
       "**/e2e/**",
+      "evals/**",
       "scripts/security/**",
       "tools/lint/anti-slop-effect/**",
       "tools/lint/landmines/**"

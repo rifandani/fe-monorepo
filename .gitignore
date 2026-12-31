@@ -150,3 +150,6 @@ prisma/_sqlite/migrations
 # OWASP ZAP writes DAST reports here. They are rebuilt on demand.
 .zap-reports/
 rnsec.sarif
+
+# Eval transcripts and patches
+evals/results/

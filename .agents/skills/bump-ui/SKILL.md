@@ -35,10 +35,8 @@ Apply every rule below to every touched spa UI file (and toast/globals where nam
 
 Loop until all green, in parallel/subagent:
 
-1. `bun lint` (it also type-checks)
-2. `bun test:unit:cov`
-3. `bun spa build`
-4. `bun check:all`
+1. `bun run check:pr` (all the checks of CI that need no browser)
+2. `bun spa build`
 
 **Done when:** all commands pass.
 

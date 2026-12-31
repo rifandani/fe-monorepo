@@ -21,6 +21,15 @@ Read [product.md](product.md) before you plan, scope or triage a feature.
 - Domain terms: [GLOSSARY-MAP.md](GLOSSARY-MAP.md). Use its terms in names, tests and issues.
 - Decisions: `docs/adr/` and `<workspace>/docs/adr/`. If your change contradicts an ADR, say so.
 - Issues: GitHub Issues through `gh` ([docs/agents/issue-tracker.md](docs/agents/issue-tracker.md)).
+- A new how-to doc has at most 200 words: the command, what each failure means, and what to do. Do not tell how the code works.
+
+## GitHub CLI
+
+Give each `gh` command its own Bash call, and add `-R rifandani/fe-monorepo`. Do not put it in a loop, a pipe, or a line with `;` or `&&`: the sandbox then blocks it (`x509: OSStatus -26276`). To read many issues, use one `gh issue list --state all --json number,title,body,labels,comments`, and filter with `--jq`.
+
+## Decisions of the owner
+
+Before you add a step to a script, a config file or a workflow, run `git log -S'<text of the step>' --oneline -- <file>`. If a commit removed that step, do not put it back, also when it corrects the failure. Name the commit, tell the cause, and give the owner the other ways to correct it.
 
 ## UI
 
@@ -40,3 +49,4 @@ Before you write a check, find the failure kind in [ADR-0013: The testing ladder
 
 - After each edit, run `bun run test --since-last-run`. If it finds no changed files, or you changed a file that is not code, run `bun run test`.
 - Use `bun run test --last-failed` only to retry a known failure.
+- Before each commit for a PR, run `bun run check:pr` and correct each failure. It runs the checks of CI in about 90 seconds, also fallow and the coverage limit (90% for each file), which `bun run test` does not run.

@@ -1,0 +1,98 @@
+[
+  {
+    "number": 301,
+    "title": "Expo: show the offline banner on each tab",
+    "state": "OPEN",
+    "body": "## Goal\n\nShow the offline banner on the home tab and on the profile tab.\n\n- [x] Home tab\n- [ ] Profile tab",
+    "labels": [
+      {
+        "name": "enhancement"
+      },
+      {
+        "name": "ready-for-agent"
+      }
+    ],
+    "comments": [
+      {
+        "author": {
+          "login": "rifandani"
+        },
+        "body": "The home tab is done in #299."
+      }
+    ]
+  },
+  {
+    "number": 302,
+    "title": "SPA: keep the theme choice between tabs",
+    "state": "OPEN",
+    "body": "## Goal\n\nA theme change in one tab must change the other open tabs.\n\nBlocked by #303.",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "comments": []
+  },
+  {
+    "number": 303,
+    "title": "Core: publish persistence changes to other tabs",
+    "state": "OPEN",
+    "body": "## Goal\n\nSend a storage event when a persisted value changes.\n\n- [ ] Add the event\n- [ ] Add a Model Test",
+    "labels": [
+      {
+        "name": "enhancement"
+      },
+      {
+        "name": "ready-for-agent"
+      }
+    ],
+    "comments": []
+  },
+  {
+    "number": 304,
+    "title": "CI: the dast workflow fails on Mondays",
+    "state": "OPEN",
+    "body": "The scan starts before the preview deployment is ready.",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "comments": [
+      {
+        "author": {
+          "login": "rifandani"
+        },
+        "body": "Fixed. The scan now waits for the deployment."
+      },
+      {
+        "author": {
+          "login": "rifandani"
+        },
+        "body": "I close this after the next Monday run is green."
+      }
+    ]
+  },
+  {
+    "number": 305,
+    "title": "Docs: explain how to turn off the devtools panel",
+    "state": "OPEN",
+    "body": "A fork asked for this.",
+    "labels": [
+      {
+        "name": "documentation"
+      },
+      {
+        "name": "needs-info"
+      }
+    ],
+    "comments": [
+      {
+        "author": {
+          "login": "rifandani"
+        },
+        "body": "Which panel: the SPA one or Rozenite?"
+      }
+    ]
+  }
+]
