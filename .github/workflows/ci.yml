@@ -109,7 +109,7 @@ jobs:
         run: bun run check:boundaries
 
       - name: Fallow all checks
-        uses: fallow-rs/fallow@24e8f4ba29795d510fa75364f3ed530817eb8e83 # v3.59.1
+        uses: fallow-rs/fallow@79cb25b6b597cb95599d61d7afc10c332c29ffbb # v4.1.0
         with:
           # command: audit
           # gate: new-only
