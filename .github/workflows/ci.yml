@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: QuiiBz/sherif@74a79bc7bb89cf220e6c28a0fcc4ca240642545d # v1.9.0
+      - uses: QuiiBz/sherif@1eeac7104af1a6143d7f5d17d18d11635222ca8d # v1.13.0
         # with:
         # args: '--ignore-rule root-package-manager-field'
 
