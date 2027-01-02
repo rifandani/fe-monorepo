@@ -90,6 +90,26 @@ describe("parseSetCookieHeader", () => {
     expect(cookies.get("b")?.secure).toBe(true);
   });
 
+  it("should not split a cookie at the comma in its Expires date", () => {
+    const header =
+      "a=1; Expires=Wed, 21 Oct 2015 07:28:00 GMT; Path=/, b=2; expires=Thursday, 22-Oct-15 07:28:00 GMT; Secure";
+
+    const cookies = parseSetCookieHeader(header);
+
+    expect(Object.fromEntries(cookies)).toEqual({
+      a: {
+        value: "1",
+        expires: new Date("2015-10-21T07:28:00Z"),
+        path: "/",
+      },
+      b: {
+        value: "2",
+        expires: new Date("2015-10-22T07:28:00Z"),
+        secure: true,
+      },
+    });
+  });
+
   test.prop([cookieNameArb, cookieValueArb])(
     "should always read back the name and the value of one cookie",
     (name, value) => {

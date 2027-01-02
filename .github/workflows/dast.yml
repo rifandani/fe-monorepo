@@ -56,6 +56,7 @@ concurrency:
 jobs:
   baseline:
     name: Baseline (spa)
+    if: ${{ (inputs.target_url || vars.SPA_TARGET_URL) != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -66,29 +67,19 @@ jobs:
         env:
           TARGET: ${{ inputs.target_url || vars.SPA_TARGET_URL }}
         run: |
-          if [ -z "$TARGET" ]; then
-            echo "No SPA_TARGET_URL variable set and no target_url input given; nothing to scan." \
-              >> "$GITHUB_STEP_SUMMARY"
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Scanning $TARGET" >> "$GITHUB_STEP_SUMMARY"
-            echo "url=$TARGET" >> "$GITHUB_OUTPUT"
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          fi
+          echo "Scanning $TARGET" >> "$GITHUB_STEP_SUMMARY"
+          echo "url=$TARGET" >> "$GITHUB_OUTPUT"
 
       - name: Checkout
-        if: steps.target.outputs.skip == 'false'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # ZAP runs as another user and does not make this folder. `zap.ts` does the same.
       - name: Create the report folder
-        if: steps.target.outputs.skip == 'false'
         run: mkdir -p .zap-reports && chmod 777 .zap-reports
 
       - name: Baseline scan
-        if: steps.target.outputs.skip == 'false'
         uses: zaproxy/action-af@d186d5d9536d0f1380e5eaa58168432fefc8ed6d # v0.3.0
         env:
           ZAP_TARGET: ${{ steps.target.outputs.url }}
@@ -101,7 +92,7 @@ jobs:
 
       - name: Locate the SARIF report
         id: sarif
-        if: always() && steps.target.outputs.skip == 'false'
+        if: always()
         run: |
           FILE=$(find .zap-reports -name 'spa-baseline.sarif*' 2>/dev/null | head -1)
           echo "file=${FILE}" >> "$GITHUB_OUTPUT"
@@ -120,7 +111,7 @@ jobs:
           category: "/dast:spa-baseline"
 
       - name: Save reports as artifact
-        if: always() && steps.target.outputs.skip == 'false'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dast-spa-baseline

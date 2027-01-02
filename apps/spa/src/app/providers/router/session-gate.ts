@@ -1,4 +1,6 @@
 import { redirect } from "@tanstack/react-router";
+import { initI18n } from "@workspace/core/i18n/init";
+import { catalogs, defaultLocale } from "@workspace/core/i18n/locale";
 import type { Persistence } from "@workspace/core/persistence/persistence";
 import { Effect, Schema } from "effect";
 import { toast } from "sonner";
@@ -35,10 +37,18 @@ type LoginSearch = typeof loginSearchSchema.Type;
 type Cause = "preload" | "enter" | "stay";
 
 export const createSessionGate = ({
+  localeAtom,
   registry,
   sessionAtom,
-}: Pick<Persistence, "registry" | "sessionAtom">) => {
+}: Pick<Persistence, "localeAtom" | "registry" | "sessionAtom">) => {
   const isSignedIn = () => registry.get(sessionAtom) !== null;
+
+  const translate = (key: "alreadyLoggedIn" | "unauthorized") =>
+    initI18n({
+      fallbackLocale: defaultLocale,
+      locale: registry.get(localeAtom),
+      translations: catalogs,
+    }).t(key);
 
   return {
     requireSession: ({
@@ -53,7 +63,7 @@ export const createSessionGate = ({
       }
 
       if (cause === "enter") {
-        toast.error("Unauthorized");
+        toast.error(translate("unauthorized"));
       }
 
       throw redirect({
@@ -76,7 +86,7 @@ export const createSessionGate = ({
       }
 
       if (cause === "enter") {
-        toast.info("Already Logged In");
+        toast.info(translate("alreadyLoggedIn"));
       }
 
       throw redirect({ href: search.redirect ?? "/" });

@@ -13,7 +13,7 @@ A bug and a refusal from the server got the same toast. The toast showed the tex
   | `HttpResponseError` | `Expected`, `errorRequestRejected` |
   | `TimeoutError` of a not-idempotent mutation | `Expected`, `errorUnknownOutcome` |
   | `TimeoutError` | `Expected`, `errorTimeout` |
-  | `HttpClientError` with a `TransportError` | `Expected`, `errorNetwork` |
+  | `HttpClientError` with a `TransportError` (also a dropped connection while reading the response body) | `Expected`, `errorNetwork` |
   | Any other cause, also a `SchemaError` | `Defect` |
 
 - **The server message goes before the translation.** The server knows why it refused, and the client does not. Only a non-empty message in an Error Envelope is shown. A plain-text or HTML body is never shown.

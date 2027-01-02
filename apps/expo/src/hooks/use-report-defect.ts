@@ -4,6 +4,8 @@ import { reportDefect } from "@/utils/report-defect";
 
 export const useReportDefect = (name: string, cause: unknown): void => {
   useEffect(() => {
-    reportDefect(name, cause);
+    if (cause !== null && cause !== undefined) {
+      reportDefect(name, cause);
+    }
   }, [name, cause]);
 };

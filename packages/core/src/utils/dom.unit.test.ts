@@ -120,6 +120,17 @@ describe("createSearchParamsWithComma", () => {
     expect(params.toString()).toBe("sort=asc&filters=model%2Ccategory");
   });
 
+  it("should keep only the given entries of a list of pairs", () => {
+    const init: [string, string][] = [
+      ["a", "1"],
+      ["b", "2"],
+    ];
+
+    const params = createSearchParamsWithComma(init);
+
+    expect(params.toString()).toBe("a=1&b=2");
+  });
+
   it("should return empty params without init", () => {
     const params = createSearchParamsWithComma();
 

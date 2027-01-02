@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  Dialog as DialogPrimitive,
   type DialogProps,
   DialogTrigger as DialogTriggerPrimitive,
   type DialogTriggerProps,
@@ -13,7 +14,6 @@ import {
 } from "react-aria-components/Modal"
 import { cx } from "@/utils/primitive"
 import {
-  Dialog,
   DialogBody,
   DialogClose,
   DialogCloseIcon,
@@ -93,14 +93,22 @@ const ModalContent = ({
           className
         )}
       >
-        <Dialog role={role} {...(props["aria-label"] !== undefined && { "aria-label": props["aria-label"] })}>
+        <DialogPrimitive
+          data-slot="dialog"
+          role={role}
+          className="peer/dialog group/dialog relative flex max-h-[calc(var(--visual-viewport-height)-var(--visual-viewport-vertical-padding))] flex-col overflow-hidden outline-hidden [--gutter:--spacing(6)] sm:[--gutter:--spacing(8)]"
+          {...(props["aria-label"] !== undefined && { "aria-label": props["aria-label"] })}
+          {...(props["aria-labelledby"] !== undefined && {
+            "aria-labelledby": props["aria-labelledby"],
+          })}
+        >
           {(values) => (
             <>
               {typeof children === "function" ? children(values) : children}
               {closeButton && <DialogCloseIcon isDismissable={isDismissable} />}
             </>
           )}
-        </Dialog>
+        </DialogPrimitive>
       </ModalPrimitive>
     </ModalOverlay>
   )

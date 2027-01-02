@@ -22,10 +22,9 @@ Ask for the local hostname. Offer a name derived from the chosen project name. I
 - `package.json`: the Portless name in the `dev` script.
 - `src/lib/layers/env.ts`: the template localhost hostname check.
 - `.env.example` and existing local `.env.*` files: `VITE_APP_URL` and `VITE_API_BASE_URL`, preserving the selected API URL.
-- `scripts/gen-sitemap.ts`: the development `DOMAIN`.
 - Repo root `scripts/security/zap.ts`: `LOCAL_TARGET_HINT`, and `docs/security/dast.md`.
 
-Set the production `DOMAIN` and `sourceData` routes in `scripts/gen-sitemap.ts`. Set the `Sitemap:` URL in `public/robots.txt`. Generate `public/sitemap.xml` again using the production environment so that its URLs match the chosen public domain.
+Set the production `DOMAIN` and `sourceData` routes in `scripts/gen-sitemap.ts`. Set the `Sitemap:` URL in `public/robots.txt`. Generate `public/sitemap.xml` again with `bun spa sitemap:gen` so that its URLs match the chosen public domain.
 
 ## Assets and product direction
 

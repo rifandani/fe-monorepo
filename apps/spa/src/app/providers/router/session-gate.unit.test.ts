@@ -42,14 +42,18 @@ const ada: AuthLoginResponseSchema = {
   username: "ada",
 };
 
-const setup = async (initialEntry: string, signedIn = false) => {
+const setup = async (
+  initialEntry: string,
+  signedIn = false,
+  locale: "en-us" | "id-id" = "en-us"
+) => {
   const persistence = makePersistence(
     {
       session: KeyValueStore.layerMemory,
       preferences: KeyValueStore.layerMemory,
     },
     {
-      defaultLocale: () => "en-us",
+      defaultLocale: () => locale,
     }
   );
 
@@ -150,7 +154,17 @@ describe("requireSession", () => {
     const app = await setup("/");
 
     expect(app.href()).toBe("/login?redirect=%2F");
-    expect(toast.error).toHaveBeenCalledExactlyOnceWith("Unauthorized");
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith(
+      "Unauthorized. Please login first"
+    );
+  });
+
+  it("should translate the unauthorized toast for the active locale", async () => {
+    await setup("/", false, "id-id");
+
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith(
+      "Tidak diizinkan. Silakan masuk terlebih dahulu"
+    );
   });
 });
 
@@ -170,7 +184,13 @@ describe("requireNoSession", () => {
     const app = await setup("/login", true);
 
     expect(app.href()).toBe("/");
-    expect(toast.info).toHaveBeenCalledExactlyOnceWith("Already Logged In");
+    expect(toast.info).toHaveBeenCalledExactlyOnceWith("Already logged in");
+  });
+
+  it("should translate the already-logged-in toast for the active locale", async () => {
+    await setup("/login", true, "id-id");
+
+    expect(toast.info).toHaveBeenCalledExactlyOnceWith("Sudah masuk");
   });
 
   it("should send a signed-in person to the page that the redirect names", async () => {

@@ -54,9 +54,12 @@ describe("resolveSwPrompt", () => {
     });
   });
 
-  it("should keep the offline-ready message but still offer the reload", () => {
+  it("should prefer the new-content message and offer a reload when both flags are set", () => {
     const prompt = resolveSwPrompt({ needRefresh: true, offlineReady: true });
 
-    expect(prompt).toEqual({ canReload: true, messageKey: "appReady" });
+    expect(prompt).toEqual({
+      canReload: true,
+      messageKey: "newContentAvailable",
+    });
   });
 });

@@ -46,7 +46,7 @@
     "submit:ios": "eas submit --platform ios",
     "analyze": "dotenvx run --env EXPO_UNSTABLE_ATLAS=true -- expo start --dev-client -c --no-dev",
     "test:dev": "maestro test -e MAESTRO_APP_ID=com.rifandani.expoapp.development -e IS_DEV=true .maestro/flows",
-    "test:prod": "maestro test -e MAESTRO_APP_ID=com.rifandani.expoapp.production -e IS_DEV=false .maestro/flows",
+    "test:prod": "maestro test -e MAESTRO_APP_ID=com.rifandani.expoapp -e IS_DEV=false .maestro/flows",
     "test:check": "maestro check-syntax .maestro/flows/*.yaml .maestro/shared/*.yaml",
     "check:boundaries": "fallow architecture --boundaries --quiet"
   },

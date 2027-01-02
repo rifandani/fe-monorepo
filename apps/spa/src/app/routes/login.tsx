@@ -6,7 +6,6 @@ import {
   sessionGate,
 } from "@/app/providers/router/session-gate";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/components/ui/link";
 import { LoginTextField } from "@/features/auth/components/login-text-field";
 import { useLoginForm } from "@/features/auth/hooks/use-login-form";
 import { useSeo } from "@/hooks/use-seo";
@@ -78,13 +77,6 @@ const LoginRoute = () => {
       </h1>
 
       <LoginForm />
-
-      <p className="py-12 text-center">
-        {t("noAccount")}{" "}
-        <Link className="text-primary-subtle-foreground underline" href="/">
-          {t("registerHere")}
-        </Link>
-      </p>
     </main>
   );
 };

@@ -15,32 +15,64 @@ type Segment = readonly Token[];
 const PIECE =
   /'(?<single>[^']*)'?|"(?<double>(?:\\[\s\S]|[^"\\])*)"?|\\(?<escaped>[\s\S])|(?<redirect>>>|>\||>)|(?<separator>[;&|()`\n])|(?<space>[^\S\n]+)|(?<bare>[^\s'"\\;&|()`>]+)/gu;
 
+const HEREDOC_OPENER =
+  /'[^']*'|"(?:\\[\s\S]|[^"\\])*"|<<(?<strip>-?)\s*(?:'(?<single>[^']+)'|"(?<double>[^"]+)"|\\(?<escaped>\S+)|(?<bare>[A-Za-z_]\w*))/gu;
+
 const ASSIGNMENT = /^[A-Za-z_]\w*=/u;
 
 const SHELLS = new Set(["bash", "dash", "ksh", "sh", "zsh"]);
 
-const WRAPPERS = new Set(["command", "env", "exec", "nohup", "sudo", "time"]);
+const SHELL_KEYWORDS = new Set([
+  "!",
+  "do",
+  "elif",
+  "else",
+  "if",
+  "then",
+  "until",
+  "while",
+  "{",
+]);
 
-const HOOK_READERS = new Set([
-  "[",
-  "bat",
-  "cat",
-  "diff",
-  "echo",
-  "file",
-  "git",
-  "grep",
-  "head",
-  "less",
-  "ls",
-  "more",
-  "printf",
-  "rg",
-  "stat",
-  "tail",
-  "test",
-  "tree",
-  "wc",
+const WRAPPERS = new Set([
+  "command",
+  "env",
+  "exec",
+  "nice",
+  "nohup",
+  "sudo",
+  "time",
+  "timeout",
+]);
+
+const WRAPPER_VALUE_FLAGS = {
+  env: new Set(["-C", "-S", "-u", "--chdir", "--split-string", "--unset"]),
+  exec: new Set(["-a"]),
+  nice: new Set(["-n"]),
+  sudo: new Set(["-C", "-g", "-p", "-r", "-t", "-u"]),
+  timeout: new Set(["-k", "-s", "--kill-after", "--signal"]),
+} satisfies Record<string, ReadonlySet<string>>;
+
+const hasWrapperValueFlags = (
+  name: string
+): name is keyof typeof WRAPPER_VALUE_FLAGS =>
+  Object.hasOwn(WRAPPER_VALUE_FLAGS, name);
+
+const HOOK_WRITERS = new Set([
+  "chmod",
+  "chown",
+  "cp",
+  "dd",
+  "install",
+  "ln",
+  "mkdir",
+  "mv",
+  "rm",
+  "rmdir",
+  "tee",
+  "touch",
+  "truncate",
+  "unlink",
 ]);
 
 const HOOK_PATHS = [".git/hooks", ".husky/_"];
@@ -98,6 +130,46 @@ const pieceText = (groups: Partial<Record<string, string>>) =>
   groups.bare ??
   "";
 
+interface PendingHeredoc {
+  readonly delimiter: string;
+  readonly strip: boolean;
+}
+
+const heredocOpenersIn = (line: string): PendingHeredoc[] =>
+  [...line.matchAll(HEREDOC_OPENER)].flatMap(({ groups = {} }) => {
+    const delimiter =
+      groups.single ?? groups.double ?? groups.escaped ?? groups.bare;
+
+    return delimiter === undefined
+      ? []
+      : [{ delimiter, strip: groups.strip === "-" }];
+  });
+
+const matchesDelimiter = (line: string, active: PendingHeredoc) =>
+  (active.strip ? line.replace(/^\t+/u, "") : line) === active.delimiter;
+
+const stripHeredocBodies = (command: string): string => {
+  const kept: string[] = [];
+  const pending: PendingHeredoc[] = [];
+
+  for (const line of command.split("\n")) {
+    const [active] = pending;
+
+    if (active !== undefined) {
+      if (matchesDelimiter(line, active)) {
+        pending.shift();
+      }
+
+      continue;
+    }
+
+    kept.push(line);
+    pending.push(...heredocOpenersIn(line));
+  }
+
+  return kept.join("\n");
+};
+
 export const segmentsOf = (command: string): Segment[] => {
   const segments: Token[][] = [[]];
   let word: { text: string; assignable: boolean } | undefined;
@@ -111,7 +183,7 @@ export const segmentsOf = (command: string): Segment[] => {
     }
   };
 
-  for (const { groups = {} } of command.matchAll(PIECE)) {
+  for (const { groups = {} } of stripHeredocBodies(command).matchAll(PIECE)) {
     if (groups.separator !== undefined) {
       flush();
       segments.push([]);
@@ -145,13 +217,80 @@ const disablesHooks = (token: Token) =>
   token.text.split("=")[0] === "HUSKY" &&
   token.text.slice("HUSKY=".length).trim() === "0";
 
-const isPrefix = (token: Token) =>
-  (token.assignable && ASSIGNMENT.test(token.text)) ||
-  WRAPPERS.has(basename(token.text));
+const isAssignment = (token: Token) =>
+  token.assignable && ASSIGNMENT.test(token.text);
+
+const wrapperOptionStep = (
+  arg: string,
+  valueFlags: ReadonlySet<string> | undefined
+): number => {
+  if (!arg.startsWith("-") || arg === "-") {
+    return 0;
+  }
+
+  return valueFlags?.has(arg) === true ? 2 : 1;
+};
+
+const skipWrapperOptions = (
+  words: readonly Token[],
+  start: number,
+  name: string
+): number => {
+  const valueFlags = hasWrapperValueFlags(name)
+    ? WRAPPER_VALUE_FLAGS[name]
+    : undefined;
+
+  let index = start;
+
+  while (index < words.length) {
+    const arg = words[index]?.text ?? "";
+
+    if (arg === "--") {
+      return index + 1;
+    }
+
+    const step = wrapperOptionStep(arg, valueFlags);
+
+    if (step === 0) {
+      break;
+    }
+
+    index += step;
+  }
+
+  return name === "timeout" && index < words.length ? index + 1 : index;
+};
+
+const programStart = (words: readonly Token[]): number => {
+  let index = 0;
+
+  while (index < words.length) {
+    const token = words[index];
+
+    if (token === undefined) {
+      break;
+    }
+
+    if (isAssignment(token) || SHELL_KEYWORDS.has(token.text)) {
+      index += 1;
+      continue;
+    }
+
+    const name = basename(token.text);
+
+    if (!WRAPPERS.has(name)) {
+      return index;
+    }
+
+    index = skipWrapperOptions(words, index + 1, name);
+  }
+
+  return -1;
+};
 
 const programWords = (segment: Segment) => {
   const words = segment.filter((token) => !token.redirect);
-  const start = words.findIndex((token) => !isPrefix(token));
+  const start = programStart(words);
 
   return start === -1 ? [] : words.slice(start).map((token) => token.text);
 };
@@ -271,14 +410,26 @@ const gitSkipsHooks = (args: readonly string[]) => {
   return rest.some(isNoVerify);
 };
 
+const isSedInPlace = (args: readonly string[]) =>
+  args.some(
+    (arg) =>
+      arg === "--in-place" ||
+      arg.startsWith("--in-place=") ||
+      /^-[a-z]*i/u.test(arg)
+  );
+
+const writesHookProgram = (program: string, args: readonly string[]) =>
+  HOOK_WRITERS.has(program) || (program === "sed" && isSedInPlace(args));
+
 const touchesHookPath = (segment: Segment) => {
-  const program = basename(programWords(segment)[0] ?? "");
+  const [program = "", ...args] = programWords(segment);
+  const writes = writesHookProgram(basename(program), args);
 
   return segment.some(
     (token, index) =>
       !token.redirect &&
       HOOK_PATHS.some((path) => token.text.includes(path)) &&
-      (segment[index - 1]?.redirect === true || !HOOK_READERS.has(program))
+      (segment[index - 1]?.redirect === true || writes)
   );
 };
 
@@ -293,7 +444,7 @@ const segmentSkipsHooks = (
   nested: (command: string) => boolean
 ) => {
   const words = segment.filter((token) => !token.redirect);
-  const start = words.findIndex((token) => !isPrefix(token));
+  const start = programStart(words);
   const prefixes = start === -1 ? words : words.slice(0, start);
 
   if (prefixes.some(disablesHooks) || touchesHookPath(segment)) {

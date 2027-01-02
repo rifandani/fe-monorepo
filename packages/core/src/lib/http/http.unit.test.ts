@@ -7,6 +7,7 @@ import {
 import { MOCK_API_BASE_URL, server } from "@test/msw";
 import type { AuthLoginResponseSchema } from "@workspace/core/auth/schemas";
 import { userIdSchema } from "@workspace/core/auth/schemas";
+import { Failures, toFailure } from "@workspace/core/http/failure";
 import { Http } from "@workspace/core/http/http";
 import type { HttpAuthConfig } from "@workspace/core/http/http";
 import { HttpResponseError } from "@workspace/core/http/http-response-error";
@@ -479,6 +480,56 @@ describe("Http", () => {
         },
       ]);
     }).pipe(withMetricRegistry)
+  );
+
+  it.live("should time out when a 200 response body stalls after headers", () =>
+    Effect.gen(function* () {
+      server.use(
+        http.get(
+          resourceUrl,
+          () =>
+            new HttpResponse(
+              new ReadableStream({
+                start() {},
+              }),
+              { status: 200 }
+            )
+        )
+      );
+
+      const error = yield* Effect.flip(getThings().pipe(withSlowHttp));
+
+      expect(toFailure(error)).toEqual(
+        Failures.Expected({ key: "errorTimeout" })
+      );
+    })
+  );
+
+  it.effect(
+    "should classify a dropped 200 response body stream as a network failure",
+    () =>
+      Effect.gen(function* () {
+        server.use(
+          http.get(
+            resourceUrl,
+            () =>
+              new HttpResponse(
+                new ReadableStream({
+                  start(controller) {
+                    controller.error(new TypeError("terminated"));
+                  },
+                }),
+                { status: 200 }
+              )
+          )
+        );
+
+        const error = yield* Effect.flip(getThings().pipe(withHttp()));
+
+        expect(toFailure(error)).toEqual(
+          Failures.Expected({ key: "errorNetwork" })
+        );
+      })
   );
 
   it.live("should count a request that is interrupted as cancelled", () =>

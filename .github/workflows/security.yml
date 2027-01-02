@@ -161,7 +161,7 @@ jobs:
         if: steps.changes.outputs.scan == 'true'
         env:
           SAST_MIN_SECURITY_SEVERITY: "7.0"
-        run: bun scripts/security/sarif-severity-gate.ts sarif-results
+        run: bun scripts/security/sarif-severity-gate.ts sarif-results/javascript.sarif
 
   rnsec:
     name: Mobile SAST (rnsec)

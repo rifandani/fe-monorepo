@@ -196,4 +196,24 @@ describe("clearRafTimer", () => {
       expect(callback).toHaveBeenCalledTimes(callsBeforeClear);
     }
   );
+
+  it.each(PATHS)(
+    "should stop an interval from inside its own callback (%s)",
+    (path) => {
+      usePath(path);
+      let calls = 0;
+
+      const handle = startRafInterval(() => {
+        calls += 1;
+
+        if (handle) {
+          clearRafTimer(handle);
+        }
+      }, 100);
+
+      vi.advanceTimersByTime(1000);
+
+      expect(calls).toBe(1);
+    }
+  );
 });

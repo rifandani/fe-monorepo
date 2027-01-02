@@ -1,15 +1,12 @@
 "use client";
 
-import {
-  useClipboard as useClipboardBase,
-  useTimeoutFn,
-} from "@reactuses/core";
+import { useTimeoutFn } from "@reactuses/core";
+import { canWriteToClipboard } from "@workspace/core/utils/dom";
 import { useState } from "react";
 
 const COPIED_RESET_MS = 2000;
 
 export const useClipboard = () => {
-  const [, copyToClipboard] = useClipboardBase();
   const [copied, setCopied] = useState(false);
 
   const [, startResetTimer, stopResetTimer] = useTimeoutFn(
@@ -21,8 +18,15 @@ export const useClipboard = () => {
   );
 
   const copy = async (value: string) => {
+    if (!canWriteToClipboard()) {
+      stopResetTimer();
+      setCopied(false);
+
+      return false;
+    }
+
     try {
-      await copyToClipboard(value);
+      await navigator.clipboard.writeText(value);
       setCopied(true);
       startResetTimer();
 

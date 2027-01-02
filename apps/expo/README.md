@@ -78,8 +78,8 @@ Or, we can straight forward doing prebuild -> create a development build -> runs
 
 ```bash
 # uninstall the app from the device/simulator if it's installed
-adb uninstall com.rifandani.expoapp.development # or .preview or .production
-xcrun simctl uninstall booted com.rifandani.expoapp.development # or .preview or .production
+adb uninstall com.rifandani.expoapp.development # or .preview, or com.rifandani.expoapp
+xcrun simctl uninstall booted com.rifandani.expoapp.development # or .preview, or com.rifandani.expoapp
 
 # prebuild + create development build + install the app to the device/simulator
 bun android

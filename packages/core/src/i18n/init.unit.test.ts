@@ -9,6 +9,9 @@ const translations = {
     welcome: "Welcome",
     greeting: defineTranslation("Hello {name}!", {}),
     signature: defineTranslation("Hi {firstXname}, I am {first.name}", {}),
+    prefixNames: defineTranslation("Hi {username} by {user}", {}),
+    repeated: defineTranslation("{x} and {x}", {}),
+    pair: defineTranslation("{p} {q}", {}),
     inbox: defineTranslation("{count:plural}", {
       plural: {
         count: {
@@ -277,6 +280,30 @@ describe("initI18n substitutions", () => {
     const text = t("signature", { "first.name": "Ada" });
 
     expect(text).toBe("Hi {firstXname}, I am Ada");
+  });
+
+  it("should not replace a longer placeholder whose prefix is another param", () => {
+    const t = setup();
+
+    const text = t("prefixNames", { user: "Ada", username: "ada99" });
+
+    expect(text).toBe("Hi ada99 by Ada");
+  });
+
+  it("should replace every occurrence of a repeated placeholder", () => {
+    const t = setup();
+
+    const text = t("repeated", { x: "1" });
+
+    expect(text).toBe("1 and 1");
+  });
+
+  it("should not re-substitute placeholder syntax inside an argument value", () => {
+    const t = setup();
+
+    const text = t("pair", { p: "{q}", q: "Z" });
+
+    expect(text).toBe("{q} Z");
   });
   test.prop([fc.string()])(
     "should always place a plain param literally",

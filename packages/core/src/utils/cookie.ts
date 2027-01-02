@@ -76,11 +76,13 @@ const applyCookieAttribute = (
   attrObj[normalizedAttrName] = attrValue ? attrValue.trim() : true;
 };
 
+const COOKIE_SEPARATOR = /(?<!;\s*expires=[a-z]+), /iu;
+
 export const parseSetCookieHeader = (
   setCookie: string
 ): Map<string, CookieAttributes> => {
   const cookies = new Map<string, CookieAttributes>();
-  const cookieArray = setCookie.split(", ");
+  const cookieArray = setCookie.split(COOKIE_SEPARATOR);
 
   for (const cookieString of cookieArray) {
     const semicolonIndex = cookieString.indexOf(";");

@@ -25,6 +25,7 @@ export default {
   unsavedChanges: "You have unsaved changes - are you sure?",
   noPageContent: "No Content",
   unauthorized: "Unauthorized. Please login first",
+  alreadyLoggedIn: "Already logged in",
   authorized: "Authorized",
   attention: "Attention",
   language: "Language",

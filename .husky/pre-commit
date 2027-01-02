@@ -11,6 +11,11 @@ if [ -z "$(staged | tr '\0' '\n')" ]; then
   exit 0
 fi
 
+# The index entries of the partly staged files. They keep their staged content below.
+PARTLY_STAGED=$(staged |
+  xargs -0 git --literal-pathspecs diff --name-only --diff-filter=MT -z -- |
+  xargs -0 sh -c '[ $# -eq 0 ] || git --literal-pathspecs ls-files --stage -- "$@"' _)
+
 # These files can change the result for each other file, so they need a full run.
 LINT_INPUTS=$(staged -- \
   'oxlint.config.ts' 'oxfmt.config.ts' 'tools/lint' 'bun.lock' \
@@ -41,7 +46,13 @@ wait "$FALLOW_PID"
 FALLOW_EXIT=$?
 
 # Re-stage files that were already staged. `--no-all` keeps a staged file that is gone from the disk.
-staged | xargs -0 git add --no-all --
+staged | xargs -0 git --literal-pathspecs add --no-all --
+
+if [ -n "$PARTLY_STAGED" ]; then
+  printf '%s\n' "$PARTLY_STAGED" | git update-index --index-info
+  echo "These files have unstaged changes, so the commit has their staged content without the fixes:"
+  printf '%s\n' "$PARTLY_STAGED" | cut -f2
+fi
 
 EXIT_CODE=0
 if [ $ULTRACITE_EXIT -ne 0 ]; then

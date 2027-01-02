@@ -2,7 +2,7 @@ import { useMemoizedFn } from "@workspace/core/hooks/use-memoized-fn";
 import { useUpdateEffect } from "@workspace/core/hooks/use-update-effect";
 import { logger } from "@workspace/core/utils/logger";
 import { isFunction } from "radashi";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export type SetState<S> = S | ((prevState?: S) => S);
 
@@ -75,22 +75,30 @@ export const createUseStorageState = (
       readStoredValue(storage, key, options, onError);
 
     const [state, setState] = useState(getStoredValue);
+    const latestRef = useRef(state);
+
+    const commit = (next: T | undefined) => {
+      latestRef.current = next;
+      setState(next);
+    };
+
     useUpdateEffect(() => {
-      setState(getStoredValue());
+      commit(getStoredValue());
     }, [key]);
 
     const updateState = (value?: SetState<T>) => {
-      const currentState = isFunction(value) ? value(state) : value;
-      setState(currentState);
+      const currentState = isFunction(value) ? value(latestRef.current) : value;
 
-      if (currentState === undefined) {
-        storage?.removeItem(key);
-      } else {
-        try {
+      commit(currentState);
+
+      try {
+        if (currentState === undefined) {
+          storage?.removeItem(key);
+        } else {
           storage?.setItem(key, serialize(currentState, options));
-        } catch (error) {
-          logError(toError(error));
         }
+      } catch (error) {
+        onError(toError(error));
       }
     };
 

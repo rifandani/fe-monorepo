@@ -1,0 +1,46 @@
+name: Labels
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/settings.yml
+      - .github/workflows/labels.yml
+  workflow_dispatch:
+
+concurrency:
+  group: labels-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Sync labels
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Sync labels from .github/settings.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          yq -o=json .github/settings.yml |
+            jq -r '.labels[] | [.name, (.color | tostring), (.description // "")] | @tsv' |
+            while IFS=$'\t' read -r name color description; do
+              color="${color#\#}"
+              if [ -n "$description" ]; then
+                gh label create "$name" --color "$color" --description "$description" --force
+              else
+                gh label create "$name" --color "$color" --force
+              fi
+            done

@@ -83,10 +83,11 @@ export interface SelectTriggerProps extends React.ComponentProps<typeof Button> 
   className?: string
 }
 
-export function SelectTrigger({ children, className, ...props }: SelectTriggerProps) {
+export function SelectTrigger({ children, className, prefix, ...props }: SelectTriggerProps) {
   return (
     <span data-slot="control" className="relative block w-full">
       <Button
+        {...props}
         className={cx(
           "group/select-trigger flex w-full min-w-0 cursor-default items-center gap-x-2 rounded-lg border border-input bg-(--control-bg,transparent) px-[calc(--spacing(3.5)-1px)] py-[calc(--spacing(2.5)-1px)] text-start text-foreground outline-hidden sm:px-[calc(--spacing(3)-1px)] sm:py-[calc(--spacing(1.5)-1px)] sm:text-sm/6 sm:*:text-sm/6 dark:shadow-none",
           "focus:border-ring/70 focus:ring-3 focus:ring-ring/20 focus:enabled:hover:border-ring/80",
@@ -104,7 +105,7 @@ export function SelectTrigger({ children, className, ...props }: SelectTriggerPr
       >
         {(values) => (
           <>
-            {props.prefix && <span className="text-muted-foreground">{props.prefix}</span>}
+            {prefix && <span className="text-muted-foreground">{prefix}</span>}
             {typeof children === "function" ? children(values) : children}
 
             {!children && (

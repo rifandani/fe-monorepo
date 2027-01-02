@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef } from "react"
 import { useSlottedContext } from "react-aria-components/slots"
 import { type TabPanelProps, TabsContext, type TabsProps } from "react-aria-components/Tabs"
 import { Button } from "@/components/ui/button"
@@ -47,6 +48,7 @@ export function SnippetTabPanel({
   ...props
 }: TabPanelProps & { onCopy?: (text: string) => void }) {
   const { copy, copied } = useClipboard()
+  const preRef = useRef<HTMLPreElement>(null)
   return (
     <TabPanel
       className={cx("mt-0 bg-background px-4 py-2 text-sm dark:bg-muted", className)}
@@ -58,13 +60,15 @@ export function SnippetTabPanel({
             <pre className="truncate">{children(values)}</pre>
           ) : (
             <div className="flex items-center justify-between">
-              <pre className="truncate">{children}</pre>
+              <pre ref={preRef} className="truncate">
+                {children}
+              </pre>
               <Button
                 className="-me-2"
                 size="sq-sm"
                 intent="plain"
                 onPress={async () => {
-                  const text = children as string
+                  const text = preRef.current?.textContent ?? ""
                   if (await copy(text)) onCopy?.(text)
                 }}
               >

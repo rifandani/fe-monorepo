@@ -1,35 +1,22 @@
 import { useMemoizedFn } from "@workspace/core/hooks/use-memoized-fn";
 import { useState } from "react";
 
-const withItem = <T>(selectedSet: Set<T>, item: T) => [
-  ...new Set([...selectedSet, item]),
+const withItems = <T>(selected: readonly T[], items: readonly T[]) => [
+  ...new Set([...selected, ...items]),
 ];
 
-const withoutItem = <T>(selectedSet: Set<T>, item: T) => {
-  const newSet = new Set(selectedSet);
-  newSet.delete(item);
+const withoutItems = <T>(selected: readonly T[], items: readonly T[]) => {
+  const removed = new Set(items);
 
-  return [...newSet];
+  return selected.filter((item) => !removed.has(item));
 };
 
-const withItems = <T>(selectedSet: Set<T>, items: T[]) => {
-  const newSet = new Set(selectedSet);
+const toggleItems = <T>(selected: readonly T[], items: readonly T[]) => {
+  const selectedSet = new Set(selected);
 
-  for (const o of items) {
-    newSet.add(o);
-  }
-
-  return [...newSet];
-};
-
-const withoutItems = <T>(selectedSet: Set<T>, items: T[]) => {
-  const newSet = new Set(selectedSet);
-
-  for (const o of items) {
-    newSet.delete(o);
-  }
-
-  return [...newSet];
+  return items.every((item) => selectedSet.has(item))
+    ? withoutItems(selected, items)
+    : withItems(selected, items);
 };
 
 export const useSelections = <T>(items: T[], defaultSelected: T[] = []) => {
@@ -39,27 +26,23 @@ export const useSelections = <T>(items: T[], defaultSelected: T[] = []) => {
   const isSelected = (item: T) => selectedSet.has(item);
 
   const select = (item: T) => {
-    setSelected(withItem(selectedSet, item));
+    setSelected((prev) => withItems(prev, [item]));
   };
 
   const unSelect = (item: T) => {
-    setSelected(withoutItem(selectedSet, item));
+    setSelected((prev) => withoutItems(prev, [item]));
   };
 
   const toggle = (item: T) => {
-    if (isSelected(item)) {
-      unSelect(item);
-    } else {
-      select(item);
-    }
+    setSelected((prev) => toggleItems(prev, [item]));
   };
 
   const selectAll = () => {
-    setSelected(withItems(selectedSet, items));
+    setSelected((prev) => withItems(prev, items));
   };
 
   const unSelectAll = () => {
-    setSelected(withoutItems(selectedSet, items));
+    setSelected((prev) => withoutItems(prev, items));
   };
 
   const noneSelected = items.every((o) => !selectedSet.has(o));
@@ -67,11 +50,7 @@ export const useSelections = <T>(items: T[], defaultSelected: T[] = []) => {
   const partiallySelected = !noneSelected && !allSelected;
 
   const toggleAll = () => {
-    if (allSelected) {
-      unSelectAll();
-    } else {
-      selectAll();
-    }
+    setSelected((prev) => toggleItems(prev, items));
   };
 
   return {
