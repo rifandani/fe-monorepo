@@ -1,5 +1,5 @@
 interface:
   display_name: "Bump Dependencies"
-  short_description: "Update dependencies, vendored code, and agent skills"
+  short_description: "Update dependencies, vendored code, agent skills, and CI actions"
 policy:
   allow_implicit_invocation: false
