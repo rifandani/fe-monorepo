@@ -45,10 +45,10 @@
     "submit:android": "eas submit --platform android",
     "submit:ios": "eas submit --platform ios",
     "analyze": "dotenvx run --env EXPO_UNSTABLE_ATLAS=true -- expo start --dev-client -c --no-dev",
-    "test:dev": "maestro test -e MAESTRO_APP_ID=com.rifandani.expoapp.development -e IS_DEV=true .maestro/flows",
-    "test:prod": "maestro test -e MAESTRO_APP_ID=com.rifandani.expoapp -e IS_DEV=false .maestro/flows",
-    "test:check": "maestro check-syntax .maestro/flows/*.yaml .maestro/shared/*.yaml",
-    "check:boundaries": "fallow architecture --boundaries --quiet"
+    "test:dev": "E2E_TELEMETRY_DISABLED=1 IS_DEV=true e2e run",
+    "test:prod": "E2E_TELEMETRY_DISABLED=1 IS_DEV=false e2e run",
+    "check:boundaries": "fallow architecture --boundaries --quiet",
+    "test:doctor": "E2E_TELEMETRY_DISABLED=1 e2e doctor"
   },
   "dependencies": {
     "@dotenvx/dotenvx": "2.38.2",
@@ -107,10 +107,12 @@
   },
   "devDependencies": {
     "@babel/core": "7.29.7",
+    "@e2e-dev/mobile": "0.13.1",
     "@rozenite/expo-atlas-plugin": "2.8.0",
     "@rozenite/metro": "2.8.0",
     "@types/react": "19.3.3",
     "babel-preset-expo": "58.0.28",
+    "e2e": "0.26.1",
     "expo-atlas": "0.5.0",
     "metro-minify-terser": "0.88.1",
     "rozenite": "2.8.0",
