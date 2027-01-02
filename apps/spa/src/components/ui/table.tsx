@@ -113,7 +113,7 @@ export function TableBody<T extends object>({ renderEmptyState, ...props }: Tabl
           {renderEmptyState ? (
             renderEmptyState(state)
           ) : (
-            <div aria-hidden className="relative flex h-72 items-center justify-center md:h-100">
+            <div className="relative flex h-72 items-center justify-center md:h-100">
               <div
                 aria-hidden
                 className="border-border/50 absolute top-1/2 m-auto grid size-15 -translate-y-1/2 place-content-center rounded-full border md:size-20"

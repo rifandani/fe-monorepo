@@ -272,29 +272,10 @@ const normalizeBand = (value?: string): SeverityBand | null => {
   return isSeverityBand(v) ? v : null;
 };
 
-const maxBand = (
-  a: SeverityBand | null,
-  b: SeverityBand | null
-): SeverityBand | null => {
-  if (!a) {
-    return b;
-  }
-
-  if (!b) {
-    return a;
-  }
-
-  return LEVEL_RANK[a] >= LEVEL_RANK[b] ? a : b;
-};
-
-interface IdBands {
-  idBand: Map<string, SeverityBand>;
-  pkgMax: SeverityBand | null;
-}
-
-const buildIdBands = (groups: readonly OsvGroup[]): IdBands => {
+const buildIdBands = (
+  groups: readonly OsvGroup[]
+): Map<string, SeverityBand> => {
   const idBand = new Map<string, SeverityBand>();
-  let pkgMax: SeverityBand | null = null;
 
   for (const g of groups) {
     const band = bandFromCvss(g.max_severity);
@@ -303,20 +284,17 @@ const buildIdBands = (groups: readonly OsvGroup[]): IdBands => {
       continue;
     }
 
-    pkgMax = maxBand(pkgMax, band);
-
     for (const id of g.ids ?? []) {
       idBand.set(id, band);
     }
   }
 
-  return { idBand, pkgMax };
+  return idBand;
 };
 
 const resolveVulnSeverity = (
   vuln: OsvVuln,
-  idBand: Map<string, SeverityBand>,
-  pkgMax: SeverityBand | null
+  idBand: Map<string, SeverityBand>
 ): SeverityBand => {
   let sev: SeverityBand | null =
     normalizeBand(vuln.database_specific?.severity) ??
@@ -333,58 +311,81 @@ const resolveVulnSeverity = (
     }
   }
 
-  return sev ?? pkgMax ?? "high";
+  return sev ?? "high";
 };
 
-const groupKeyFor = (pkg: OsvPackage, vulnId: string): string => {
+const groupIdsFor = (pkg: OsvPackage, vuln: OsvVuln): string[] => {
   const group =
-    (pkg.groups ?? []).find((g) => (g.ids ?? []).includes(vulnId)) ?? null;
+    (pkg.groups ?? []).find((g) => (g.ids ?? []).includes(vuln.id)) ?? null;
 
-  return [...(group?.ids ?? [vulnId])].toSorted().join(",");
+  return [
+    ...new Set([vuln.id, ...(vuln.aliases ?? []), ...(group?.ids ?? [])]),
+  ].toSorted();
 };
+
+const isAllowlisted = (
+  severity: SeverityBand,
+  ids: readonly string[],
+  allowIds: ReadonlySet<string>
+): boolean => severity !== "critical" && ids.some((id) => allowIds.has(id));
 
 const collectPackageFindings = (
   pkg: OsvPackage,
-  minRank: number
+  minRank: number,
+  allowIds: ReadonlySet<string>
 ): Finding[] => {
   const name = pkg.package?.name ?? "?";
   const version = pkg.package?.version ?? "?";
-  const { idBand, pkgMax } = buildIdBands(pkg.groups ?? []);
+  const idBand = buildIdBands(pkg.groups ?? []);
 
   const byGroupKey = new Map<
     string,
-    { id: string; severity: SeverityBand; summary: string }
+    { id: string; ids: string[]; severity: SeverityBand; summary: string }
   >();
 
   for (const vuln of pkg.vulnerabilities) {
-    const sev = resolveVulnSeverity(vuln, idBand, pkgMax);
+    const sev = resolveVulnSeverity(vuln, idBand);
 
-    if (LEVEL_RANK[sev] < minRank) {
-      continue;
-    }
-
-    const key = groupKeyFor(pkg, vuln.id);
+    const ids = groupIdsFor(pkg, vuln);
+    const key = ids.join(",");
     const prev = byGroupKey.get(key);
 
     if (!prev || LEVEL_RANK[sev] > LEVEL_RANK[prev.severity]) {
       byGroupKey.set(key, {
         id: vuln.id,
+        ids,
         severity: sev,
         summary: vuln.summary ?? vuln.id,
       });
     }
   }
 
-  return [...byGroupKey.values()].map((finding) => ({
-    id: finding.id,
-    package: name,
-    version,
-    severity: finding.severity,
-    summary: finding.summary,
-  }));
+  return [...byGroupKey.values()].flatMap((finding) =>
+    LEVEL_RANK[finding.severity] >= minRank &&
+    !isAllowlisted(finding.severity, finding.ids, allowIds)
+      ? [
+          {
+            id: finding.id,
+            package: name,
+            version,
+            severity: finding.severity,
+            summary: finding.summary,
+          },
+        ]
+      : []
+  );
 };
 
-export const collectBlockers = (doc: OsvDocument, minRank: number): Finding[] =>
-  doc.results.flatMap((result) =>
-    result.packages.flatMap((pkg) => collectPackageFindings(pkg, minRank))
+export const collectBlockers = (
+  doc: OsvDocument,
+  minRank: number,
+  activeAllowlist: readonly AllowEntry[] = []
+): Finding[] => {
+  const allowIds = new Set(activeAllowlist.map((entry) => entry.id));
+
+  return doc.results.flatMap((result) =>
+    result.packages.flatMap((pkg) =>
+      collectPackageFindings(pkg, minRank, allowIds)
+    )
   );
+};

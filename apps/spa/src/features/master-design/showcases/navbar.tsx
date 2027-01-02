@@ -1,10 +1,12 @@
 import {
   Navbar,
   NavbarItem,
+  NavbarMobile,
   NavbarProvider,
   NavbarSection,
   NavbarSpacer,
   NavbarStart,
+  NavbarTrigger,
 } from "@/components/ui/navbar";
 
 import { useCatalogData } from "../use-catalog-data";
@@ -28,6 +30,10 @@ export const NavbarShowcase = () => {
             </NavbarSection>
             <NavbarSpacer />
           </Navbar>
+          <NavbarMobile>
+            <NavbarTrigger />
+            <NavbarStart className="text-sm font-semibold">{brand}</NavbarStart>
+          </NavbarMobile>
         </NavbarProvider>
       </Variant>
     </VariantGrid>

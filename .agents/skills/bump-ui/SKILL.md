@@ -25,6 +25,8 @@ Apply every rule below to every touched spa UI file (and toast/globals where nam
 - Import icons from `react-icons/hi2` (not `@heroicons/react`); map Heroicon names to `Hi*` exports to match already-adapted UI files.
 - Use `@reactuses/core` if possible instead of creating new custom hooks
 - Copy chart `className` tokens from `chart.tsx` into `apps/spa/src/styles/globals.css`.
+- In `ChartLegendContent` (`chart.tsx`), delete `aria-label="Legend Item"`, which hides the series name from screen readers. Use `{...(!itemConfig?.label && { "aria-label": key })}`.
+- Keep these accessibility and behavior fixes in upstream UI files: `modal.tsx` renders React Aria `Dialog` directly (not `./dialog`'s overlay), `pagination.tsx` sets `aria-label="Previous page"` on `PaginationPrevious`, `select.tsx` spreads `SelectTrigger` props onto `Button`, `sidebar.tsx` applies `bg-(--sidebar-current-background)` on current `SidebarTree` items, `snippet.tsx` copies `preRef.current?.textContent`, and `table.tsx` omits `aria-hidden` on the empty-state outer container.
 - React 19 context: render `<SomeContext value={…}>` (not `SomeContext.Provider`).
 - Hoist every regex to module scope (stable reference outside components/hooks).
 - Keep `exactOptionalPropertyTypes` green (it is on repo-wide). In a props or context type that this folder owns, write optional fields as `?: T | undefined` (for example `ref?: React.Ref<HTMLButtonElement> | undefined`). For a prop that goes to React Aria or Recharts, leave out the key when the value is `undefined`: `{...(value !== undefined && { prop: value })}`, not `prop={cond ? x : undefined}`. When an interface extends both a primitive's props and `VariantProps`, `Omit` the shared key from `VariantProps`.

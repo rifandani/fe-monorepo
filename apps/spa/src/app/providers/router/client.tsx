@@ -11,9 +11,7 @@ import { persistence } from "@/lib/layers/persistence";
 import { appRuntime } from "@/lib/layers/runtime";
 import { useTranslation } from "@/providers/i18n/context";
 import { queryClient } from "@/providers/query/client";
-import { TRACER_ROUTER_ON_ERROR } from "@/shared/constants/global";
 import { watchNavigation } from "@/utils/navigation-telemetry";
-import { reportDefect } from "@/utils/report-defect";
 
 import { routeTree } from "../../routeTree.gen";
 import { sessionGate } from "./session-gate";
@@ -73,11 +71,6 @@ const NotFoundRoute = () => {
 
 export const router = createRouter({
   routeTree,
-  defaultOnCatch: (error, errorInfo) => {
-    reportDefect(TRACER_ROUTER_ON_ERROR, error, {
-      componentStack: errorInfo.componentStack,
-    });
-  },
   defaultNotFoundComponent: NotFoundRoute,
   defaultPendingComponent: PendingRoute,
   defaultErrorComponent: ErrorRoute,

@@ -101,7 +101,7 @@ export function PaginationFirst(props: PaginationItemProps) {
 
 export function PaginationPrevious(props: PaginationItemProps) {
   return (
-    <PaginationItem {...props}>
+    <PaginationItem aria-label="Previous page" {...props}>
       <>
         <svg
           xmlns="http://www.w3.org/2000/svg"

@@ -23,11 +23,14 @@ export const createSearchParams = (
       : init
   );
 
-export const createSearchParamsWithComma = (init?: URLSearchParamsInit) => {
-  const searchParams =
-    init === undefined ? new URLSearchParams() : createSearchParams(init);
+export const createSearchParamsWithComma = (init: URLSearchParamsInit = "") => {
+  const searchParams = createSearchParams(init);
 
-  for (const [key, value] of Object.entries(init ?? {})) {
+  if (!isParamsRecord(init)) {
+    return searchParams;
+  }
+
+  for (const [key, value] of Object.entries(init)) {
     if (Array.isArray(value)) {
       searchParams.delete(key);
       searchParams.set(key, value.join(","));

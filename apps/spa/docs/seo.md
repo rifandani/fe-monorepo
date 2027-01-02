@@ -28,5 +28,5 @@ The check puts `<meta name="color-scheme">` before `<title>`. The capo.js docs s
 When you add a public page, add it to `scripts/gen-sitemap.ts`, then run:
 
 ```bash
-bun sitemap:gen
+bun spa sitemap:gen
 ```

@@ -18,6 +18,6 @@ export const resolveSwPrompt = ({
 
   return {
     canReload: needRefresh,
-    messageKey: offlineReady ? "appReady" : "newContentAvailable",
+    messageKey: needRefresh ? "newContentAvailable" : "appReady",
   };
 };

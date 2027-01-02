@@ -48,16 +48,8 @@ echo "==> Syncing app env files from main checkout"
 sync_app_envs apps/spa .env.local .env.prod
 sync_app_envs apps/expo .env.local
 
-echo "==> Checking portless (required for bun spa)"
-if ! command -v portless >/dev/null 2>&1; then
-  echo "error: portless not on PATH. Install once on the machine:"
-  echo "  npm install -g portless"
-  echo "  # or: bun add -g portless"
-  exit 1
-fi
-
 # `portless run` prefixes linked worktrees: https://<branch>.spa.fe-monorepo.localhost
-spa_url="$(portless get "$SPA_PORTLESS_NAME" 2>/dev/null || true)"
+spa_url="$(bunx portless get "$SPA_PORTLESS_NAME" 2>/dev/null || true)"
 if [[ -z "$spa_url" ]]; then
   spa_url="https://${SPA_PORTLESS_NAME}.localhost"
 fi

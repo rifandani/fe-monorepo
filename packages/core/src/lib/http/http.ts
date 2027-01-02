@@ -14,8 +14,8 @@ import {
   Schema,
 } from "effect";
 import { constUndefined } from "effect/Function";
-import { HttpClient, HttpClientRequest } from "effect/http";
-import type { HttpClientError, HttpClientResponse } from "effect/http";
+import { HttpClient, HttpClientError, HttpClientRequest } from "effect/http";
+import type { HttpClientResponse } from "effect/http";
 
 const defaultHeader = "Authorization";
 const defaultFormat = (token: string) => `Bearer ${token}`;
@@ -51,9 +51,29 @@ const readErrorData = (response: HttpClientResponse.HttpClientResponse) =>
     Effect.orElseSucceed(constUndefined)
   );
 
-const failOnErrorStatus = (response: HttpClientResponse.HttpClientResponse) => {
+const toBodyTransportError = (error: HttpClientError.HttpClientError) =>
+  new HttpClientError.HttpClientError({
+    reason: new HttpClientError.TransportError({
+      request: error.request,
+      cause: error.reason.cause,
+      description: "response body read failed",
+    }),
+  });
+
+const bufferBody = (response: HttpClientResponse.HttpClientResponse) =>
+  response.arrayBuffer.pipe(
+    Effect.mapError(toBodyTransportError),
+    Effect.as(response)
+  );
+
+const failOnErrorStatus = (
+  response: HttpClientResponse.HttpClientResponse
+): Effect.Effect<
+  HttpClientResponse.HttpClientResponse,
+  HttpClientError.HttpClientError | HttpResponseError
+> => {
   if (response.status >= 200 && response.status < 300) {
-    return Effect.succeed(response);
+    return bufferBody(response);
   }
 
   const { method, url } = response.request;

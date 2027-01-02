@@ -147,9 +147,7 @@ const isStringArg = (value: TranslationArg): value is string =>
 const replaceLiteral = (text: string, search: string, value: string) =>
   text.replace(search, () => value);
 
-const REGEXP_SYNTAX = /[$()*+.?[\\\]^{|}]/gu;
-
-const escapeRegExp = (text: string) => text.replaceAll(REGEXP_SYNTAX, "\\$&");
+const PLACEHOLDER_REGEX = /\{(?<key>[^}:]+)(?::(?<type>[^}]*))?\}/gu;
 
 const getOrderedLocaleAndParentLocales = (locale: string) => {
   const locales = [];
@@ -189,10 +187,8 @@ const getTranslationByKey = (
 
 interface SubstitutionContext {
   locale: string;
-  result: string;
   argKey: string;
   argValue: TranslationArg;
-  replaceKey: string;
   translationParams: ParamOptions;
 }
 
@@ -216,10 +212,8 @@ const getPluralReplacement = (
 
 const substitutePlural = ({
   locale,
-  result,
   argKey,
   argValue,
-  replaceKey,
   translationParams,
 }: SubstitutionContext): string => {
   if (!isNumberArg(argValue)) {
@@ -239,18 +233,12 @@ const substitutePlural = ({
 
   const numberFormatter = new Intl.NumberFormat(locale, formatter);
 
-  return replaceLiteral(
-    result,
-    replaceKey,
-    replaceLiteral(replacement, "{?}", numberFormatter.format(argValue))
-  );
+  return replaceLiteral(replacement, "{?}", numberFormatter.format(argValue));
 };
 
 const substituteEnum = ({
-  result,
   argKey,
   argValue,
-  replaceKey,
   translationParams,
 }: SubstitutionContext): string => {
   if (!isStringArg(argValue)) {
@@ -263,7 +251,7 @@ const substituteEnum = ({
     throw new Error("Missing replacement value");
   }
 
-  return replaceLiteral(result, replaceKey, replacement);
+  return replacement;
 };
 
 type Formatable = number | string[] | Date;
@@ -278,11 +266,7 @@ const substituteWithFormatter =
       throw new TypeError("Invalid argument");
     }
 
-    return replaceLiteral(
-      ctx.result,
-      ctx.replaceKey,
-      format(ctx, ctx.argValue)
-    );
+    return format(ctx, ctx.argValue);
   };
 
 type Substituter = (ctx: SubstitutionContext) => string;
@@ -326,32 +310,36 @@ const performSubstitution = (
   args: TranslationArgs,
   translationParams: ParamOptions
 ): string =>
-  Object.entries(args).reduce((result, [argKey, argValue]) => {
-    const match = new RegExp(
-      `\\{${escapeRegExp(argKey)}:?([^}]*)?\\}`,
-      "u"
-    ).exec(result);
+  str.replaceAll(
+    PLACEHOLDER_REGEX,
+    (match, argKey: string, argType: string | undefined) => {
+      if (!Object.hasOwn(args, argKey)) {
+        return match;
+      }
 
-    const [replaceKey, argType] = match ?? [`{${argKey}}`, undefined];
+      const argValue = args[argKey];
 
-    const substitute =
-      argType === undefined || argType === ""
-        ? undefined
-        : substituters[argType];
+      if (argValue === undefined) {
+        return match;
+      }
 
-    if (!substitute) {
-      return replaceLiteral(result, replaceKey, String(argValue));
+      const substitute =
+        argType === undefined || argType === ""
+          ? undefined
+          : substituters[argType];
+
+      if (!substitute) {
+        return String(argValue);
+      }
+
+      return substitute({
+        argKey,
+        argValue,
+        locale,
+        translationParams,
+      });
     }
-
-    return substitute({
-      argKey,
-      argValue,
-      locale,
-      replaceKey,
-      result,
-      translationParams,
-    });
-  }, str);
+  );
 
 const getTranslation = (
   locale: string,

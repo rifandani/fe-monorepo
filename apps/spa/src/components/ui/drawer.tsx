@@ -39,6 +39,9 @@ const DrawerContent = ({
   children,
   className,
   overlay,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  role = "dialog",
   ...props
 }: DrawerContentProps) => {
   const state = use(OverlayTriggerStateContext)!
@@ -132,8 +135,11 @@ const DrawerContent = ({
                 dragPropagation
               >
                 <Dialog
-                  aria-label="Drawer"
-                  role="dialog"
+                  {...(ariaLabel !== undefined && { "aria-label": ariaLabel })}
+                  {...(ariaLabelledBy !== undefined && {
+                    "aria-labelledby": ariaLabelledBy,
+                  })}
+                  role={role}
                   className={twJoin(
                     "relative flex flex-col overflow-hidden outline-hidden will-change-auto",
                     side === "top" || side === "bottom"

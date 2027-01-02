@@ -48,13 +48,23 @@ const suppress = (
   }, SETTLE_MS);
 };
 
+const hashIdIn = (ids: string[]): string | null => {
+  const hash = window.location.hash.slice(1);
+
+  return hash !== "" && ids.includes(hash) ? hash : null;
+};
+
 interface ScrollSpy {
   activeId: string | null;
   scrollTo: (_sectionId: string) => void;
 }
 
 export const useScrollSpy = (ids: string[]): ScrollSpy => {
-  const [activeId, setActiveId] = useState<string | null>(ids[0] ?? null);
+  const [activeId, setActiveId] = useState<string | null>(
+    () => hashIdIn(ids) ?? firstId(ids)
+  );
+
+  const handledInitialHashRef = useRef(false);
   const suppressedRef = useRef(false);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -84,7 +94,23 @@ export const useScrollSpy = (ids: string[]): ScrollSpy => {
       raf = requestAnimationFrame(compute);
     };
 
-    compute();
+    const initialHash = handledInitialHashRef.current ? null : hashIdIn(ids);
+
+    if (initialHash === null) {
+      handledInitialHashRef.current = true;
+      compute();
+    } else {
+      suppress(suppressedRef, settleTimer);
+      raf = requestAnimationFrame(() => {
+        handledInitialHashRef.current = true;
+        const el = document.querySelector(`#${initialHash}`);
+
+        if (el) {
+          el.scrollIntoView({ behavior: "auto", block: "start" });
+        }
+      });
+    }
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 

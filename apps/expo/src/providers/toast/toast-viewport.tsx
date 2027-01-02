@@ -9,6 +9,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppHost } from "@/components/app-host";
+import { useAnnounceToast } from "@/hooks/use-announce-toast";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { ICONS } from "@/shared/constants/icons";
 import type { ToastItem, ToastPreset } from "@/utils/toast";
@@ -28,6 +29,8 @@ const ToastCard = ({ item }: { item: ToastItem }) => {
   const { colors } = useAppTheme();
   const tone = colors.toast[item.preset];
   const icon = PRESET_ICONS[item.preset];
+
+  useAnnounceToast(item);
 
   return (
     <Animated.View
@@ -82,6 +85,7 @@ export const ToastViewport = () => {
 
   return (
     <View
+      accessibilityLiveRegion="polite"
       pointerEvents="box-none"
       style={{
         gap: 8,

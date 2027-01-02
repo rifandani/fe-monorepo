@@ -38,13 +38,21 @@ Only `impeccable` works this way. Upstream `pbakaus/impeccable` publishes a diff
 | Claude Code | `.claude/skills/impeccable` |
 | Cursor | `.cursor/skills/impeccable` |
 
-`bun bump:skills` updates only the `.agents` copy, and it can change the `.claude` copy into a link. After it, sync each row from the upstream commit in `skills-lock.json`:
+`bun bump:skills` updates only the `.agents` copy, and it can change the `.claude` copy into a link. After it, sync each row from the upstream commit in `skills-lock.json`. Give `gh api` its own shell call (no pipe, `;` or `&&` — see `AGENTS.md`), write the tarball to a file, and check that the extracted tree exists before replacing any copy:
 
 ```bash
+# 1. Read the locked commit and create a temp folder
 sha=$(jq -r '.skills.impeccable.commit' skills-lock.json)
-tmp=$(mktemp -d) && gh api "repos/pbakaus/impeccable/tarball/$sha" | tar -xz -C "$tmp" --strip-components=1
+tmp=$(mktemp -d)
+
+# 2. Download the tarball in its own shell call (substitute $sha and $tmp)
+gh api "repos/pbakaus/impeccable/tarball/<sha>" > "<tmp>/impeccable.tar.gz"
+
+# 3. Extract and verify before replacing local copies
+tar -xzf "$tmp/impeccable.tar.gz" -C "$tmp" --strip-components=1
+test -d "$tmp/.agents/skills/impeccable"
 for p in .agents/skills/impeccable .claude/skills/impeccable .cursor/skills/impeccable; do
-  rm -rf "$p" && mkdir -p "$(dirname "$p")" && cp -R "$tmp/$p" "$p"
+  test -d "$tmp/$p" && rm -rf "$p" && mkdir -p "$(dirname "$p")" && cp -R "$tmp/$p" "$p"
 done
 ```
 

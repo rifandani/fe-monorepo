@@ -140,18 +140,28 @@ export const ReloadPromptSw = () => {
       return;
     }
 
+    const resetPrompt = () => {
+      setOfflineReady(false);
+      setNeedRefresh(false);
+    };
+
     toast(t(prompt.messageKey), {
       closeButton: true,
       duration: 60 * 1000,
-      onDismiss: () => {
-        setOfflineReady(false);
-        setNeedRefresh(false);
-      },
+      onAutoClose: resetPrompt,
+      onDismiss: resetPrompt,
       ...(prompt.canReload && {
         action: {
           label: t("reload"),
           onClick: () => {
-            void updateServiceWorker(true);
+            const hadController = Boolean(navigator.serviceWorker?.controller);
+            void (async () => {
+              await updateServiceWorker(true);
+
+              if (!hadController) {
+                window.location.reload();
+              }
+            })();
           },
         },
       }),

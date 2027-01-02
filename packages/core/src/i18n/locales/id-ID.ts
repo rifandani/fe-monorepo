@@ -25,6 +25,7 @@ export default {
   unsavedChanges: "Buang perubahan yang belum disimpan - anda yakin?",
   noPageContent: "Tidak Ada Konten",
   unauthorized: "Tidak diizinkan. Silakan masuk terlebih dahulu",
+  alreadyLoggedIn: "Sudah masuk",
   authorized: "Sudah Ada Akses",
   attention: "Perhatian",
   language: "Bahasa",

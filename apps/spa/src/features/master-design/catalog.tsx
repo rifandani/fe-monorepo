@@ -1,5 +1,3 @@
-import { useMount } from "@reactuses/core";
-
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SearchField, SearchInput } from "@/components/ui/search-field";
 import { useScrollSpy } from "@/hooks/use-scroll-spy";
@@ -12,16 +10,6 @@ import { useCatalogFilter } from "./use-catalog-filter";
 export const MasterDesignCatalog = () => {
   const [filter, setFilter] = useCatalogFilter();
   const { activeId, scrollTo } = useScrollSpy(entryIds);
-
-  useMount(() => {
-    const hash = window.location.hash.slice(1);
-
-    if (hash && entryIds.includes(hash)) {
-      requestAnimationFrame(() => {
-        scrollTo(hash);
-      });
-    }
-  });
 
   return (
     <div className="bg-background text-foreground flex min-h-svh w-full">

@@ -6,29 +6,6 @@ import {
 } from "@workspace/core/utils/history-travel";
 import type { History } from "@workspace/core/utils/history-travel";
 import { useRef, useState } from "react";
-import type { Dispatch, SetStateAction } from "react";
-
-const createHistoryActions = <V>(
-  history: History<V>,
-  setHistory: Dispatch<SetStateAction<History<V>>>,
-  maxLength: number
-) => ({
-  go: (step: number) => {
-    const [source, travel] =
-      step > 0
-        ? ([history.future, travelForward] as const)
-        : ([history.past, travelBackward] as const);
-
-    if (step === 0 || source.length === 0) {
-      return;
-    }
-
-    setHistory(travel(history, step));
-  },
-  updateValue: (val: V) => {
-    setHistory(pushValue(history, val, maxLength));
-  },
-});
 
 const useHistoryTravel = <T>(initialValue?: T, maxLength = 0) => {
   const [history, setHistory] = useState<History<T | undefined>>({
@@ -40,11 +17,18 @@ const useHistoryTravel = <T>(initialValue?: T, maxLength = 0) => {
   const { present, past, future } = history;
   const initialValueRef = useRef(initialValue);
 
-  const { go, updateValue } = createHistoryActions(
-    history,
-    setHistory,
-    maxLength
-  );
+  const go = (step: number) => {
+    if (step === 0) {
+      return;
+    }
+
+    const travel = step > 0 ? travelForward : travelBackward;
+    setHistory((prev) => travel(prev, step));
+  };
+
+  const updateValue = (val: T | undefined) => {
+    setHistory((prev) => pushValue(prev, val, maxLength));
+  };
 
   const reset = (...params: [] | [initial: T | undefined]) => {
     const [_initial] = params.length > 0 ? params : [initialValueRef.current];

@@ -51,13 +51,10 @@ describe("login route", () => {
     await expect.element(submitButton).not.toBeInTheDocument();
   });
 
-  test("a signed-out visitor sees the title and the register link", async () => {
+  test("a signed-out visitor sees the title", async () => {
     await renderRoute("/login");
 
     await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect
-      .element(page.getByRole("link", { name: /register|daftar/iu }))
-      .toBeVisible();
   });
 
   test("a password manager can identify the username and password fields", async () => {

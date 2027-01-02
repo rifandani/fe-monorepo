@@ -4,10 +4,7 @@ import { simpleSitemapAndIndex } from "sitemap";
 
 const OUTPUT_PATH = "./public/sitemap.xml";
 
-const DOMAIN =
-  process.env.NODE_ENV === "production"
-    ? "https://spa.com"
-    : "https://spa.fe-monorepo.localhost";
+const DOMAIN = "https://spa.com";
 
 console.log("🚀 Generating sitemap...");
 

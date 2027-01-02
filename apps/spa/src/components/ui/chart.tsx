@@ -603,7 +603,7 @@ export function ChartLegendContent({
               "selected:bg-secondary/70 selected:text-secondary-foreground",
               "hover:bg-secondary/70 hover:text-secondary-foreground"
             )}
-            aria-label="Legend Item"
+            {...(!itemConfig?.label && { "aria-label": key })}
           >
             {itemConfig?.icon && !hideIcon ? (
               <itemConfig.icon />

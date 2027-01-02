@@ -8,6 +8,7 @@ interface LoginFieldApi {
   state: {
     value: string;
     meta: {
+      isTouched: boolean;
       isValid: boolean;
       errorMap: { onChange?: { message?: string }[] | null | undefined };
     };
@@ -31,23 +32,27 @@ export const LoginTextField = ({
   autoComplete: "current-password" | "username";
   type?: "password" | "text";
   className: string;
-}) => (
-  <TextField
-    className={className}
-    validationBehavior="aria"
-    type={type}
-    autoComplete={autoComplete}
-    isRequired
-    value={field.state.value}
-    onChange={field.handleChange}
-    isInvalid={!field.state.meta.isValid}
-  >
-    <Label>{label}</Label>
-    <Input type={type} />
-    <ErrorLineReservedWhenValid>
-      <FieldError>
-        {field.state.meta.errorMap.onChange?.[0]?.message}
-      </FieldError>
-    </ErrorLineReservedWhenValid>
-  </TextField>
-);
+}) => {
+  const showError = field.state.meta.isTouched && !field.state.meta.isValid;
+
+  return (
+    <TextField
+      className={className}
+      validationBehavior="aria"
+      type={type}
+      autoComplete={autoComplete}
+      isRequired
+      value={field.state.value}
+      onChange={field.handleChange}
+      isInvalid={showError}
+    >
+      <Label>{label}</Label>
+      <Input type={type} />
+      <ErrorLineReservedWhenValid>
+        <FieldError>
+          {showError ? field.state.meta.errorMap.onChange?.[0]?.message : null}
+        </FieldError>
+      </ErrorLineReservedWhenValid>
+    </TextField>
+  );
+};

@@ -68,12 +68,12 @@ export const startRafInterval = (
   const handle: FrameHandle = { kind: "frame", id: 0 };
 
   const loop = () => {
+    handle.id = requestAnimationFrame(loop);
+
     if (nowMillis() - start >= delay) {
       run();
       start = nowMillis();
     }
-
-    handle.id = requestAnimationFrame(loop);
   };
 
   handle.id = requestAnimationFrame(loop);

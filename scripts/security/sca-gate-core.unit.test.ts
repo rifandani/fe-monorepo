@@ -177,6 +177,17 @@ const allowEntry = (overrides: JsonObject = {}) => ({
   ...overrides,
 });
 
+const entryWithoutSeverity = (): AllowEntry => {
+  const { severity: _omitted, ...rest } = allowEntry();
+  const decoded = decodeAllowlist({ entries: [rest] });
+
+  if (!decoded.ok || decoded.value[0] === undefined) {
+    throw new Error("failed to decode allowlist entry without severity");
+  }
+
+  return decoded.value[0];
+};
+
 describe("decodeOsvDocument", () => {
   it("should decode a document in the osv-scanner format", () => {
     const input = documentWith(
@@ -657,6 +668,61 @@ describe("collectBlockers", () => {
     const blockers = collectBlockers(doc, LEVEL_RANK.high);
 
     expect(blockers.map((b) => b.severity)).toEqual(["high"]);
+  });
+
+  it("should treat an unscored finding as high even when another finding in the package is low", () => {
+    const doc = decodedDocument(
+      documentWith(
+        [
+          { id: "GHSA-low", database_specific: { severity: "LOW" } },
+          { id: "MAL-unscored" },
+        ],
+        { groups: [{ ids: ["GHSA-low"], max_severity: "3.1" }] }
+      )
+    );
+
+    const blockers = collectBlockers(doc, LEVEL_RANK.high);
+
+    expect(blockers.map((b) => [b.id, b.severity])).toEqual([
+      ["MAL-unscored", "high"],
+    ]);
+  });
+
+  it("should drop an allowlisted high finding even when the entry omits severity", () => {
+    const doc = decodedDocument(
+      documentWith([
+        {
+          id: "GHSA-5p2g-fcmc-qvqq",
+          aliases: ["CVE-2025-0001"],
+          database_specific: { severity: "HIGH" },
+        },
+      ])
+    );
+
+    const entry = entryWithoutSeverity();
+
+    const blockers = collectBlockers(doc, LEVEL_RANK.high, [entry]);
+
+    expect(blockers).toEqual([]);
+  });
+
+  it("should never drop a scanned critical finding even if the allowlist entry omits severity", () => {
+    const doc = decodedDocument(
+      documentWith([
+        {
+          id: "GHSA-5p2g-fcmc-qvqq",
+          database_specific: { severity: "CRITICAL" },
+        },
+      ])
+    );
+
+    const entry = entryWithoutSeverity();
+
+    const blockers = collectBlockers(doc, LEVEL_RANK.high, [entry]);
+
+    expect(blockers.map((b) => [b.id, b.severity])).toEqual([
+      ["GHSA-5p2g-fcmc-qvqq", "critical"],
+    ]);
   });
 
   it("should report one finding for each group of aliases", () => {

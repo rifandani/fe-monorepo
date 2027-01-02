@@ -8,6 +8,12 @@ import {
   RNHostView,
   Row,
 } from "@expo/ui";
+import { useMemoizedFn } from "@workspace/core/hooks/use-memoized-fn";
+import {
+  failureMessage,
+  presentFailure,
+  toFailure,
+} from "@workspace/core/http/failure";
 import {
   endSession,
   sessionActivityAtom,
@@ -18,6 +24,7 @@ import { useFocusEffect } from "expo-router";
 import {
   checkForUpdateAsync,
   fetchUpdateAsync,
+  isEnabled as isUpdatesEnabled,
   reloadAsync,
   useUpdates,
 } from "expo-updates";
@@ -33,50 +40,54 @@ import { useGetUser } from "@/features/user/hooks/use-get-user";
 import { toProfileHeaderView } from "@/features/user/utils/profile-header";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useBaseSheet } from "@/hooks/use-base-sheet";
+import { useFailurePresenter } from "@/hooks/use-failure-presenter";
+import { useReportDefect } from "@/hooks/use-report-defect";
 import { persistence } from "@/lib/layers/persistence";
 import { appRuntime } from "@/lib/layers/runtime";
 import { useTranslation } from "@/providers/i18n/context";
-import { BLURHASH } from "@/shared/constants/global";
+import { BLURHASH, TRACER_QUERY_ON_ERROR } from "@/shared/constants/global";
 import { ICONS } from "@/shared/constants/icons";
-import { toast } from "@/utils/toast";
 
 const ICON_SIZE = 20;
 const AVATAR_SIZE = 88;
 
-const runOrToast = (task: () => Promise<void>) => {
-  void (async () => {
-    try {
-      await task();
-    } catch (error) {
-      toast.show(error instanceof Error ? error.message : String(error), {
-        preset: "error",
-      });
-    }
-  })();
-};
-
 const useUpdateCheck = () => {
   const { isUpdateAvailable, isUpdatePending } = useUpdates();
+  const presenter = useFailurePresenter();
+
+  const runTask = useMemoizedFn((task: () => Promise<void>) => {
+    void (async () => {
+      try {
+        await task();
+      } catch (error) {
+        presentFailure(toFailure(error), presenter);
+      }
+    })();
+  });
 
   useFocusEffect(
     useCallback(() => {
-      runOrToast(async () => {
+      if (__DEV__ || !isUpdatesEnabled) {
+        return;
+      }
+
+      runTask(async () => {
         await checkForUpdateAsync();
       });
-    }, [])
+    }, [runTask])
   );
   useFocusEffect(
     useCallback(() => {
       if (isUpdatePending) {
-        runOrToast(reloadAsync);
+        runTask(reloadAsync);
       }
-    }, [isUpdatePending])
+    }, [isUpdatePending, runTask])
   );
 
   return {
     isUpdateAvailable,
     handleDownloadUpdate: () => {
-      runOrToast(async () => {
+      runTask(async () => {
         await fetchUpdateAsync();
       });
     },
@@ -106,8 +117,10 @@ const SessionRefreshing = () => {
 const ProfileHeader = () => {
   const { t, locale } = useTranslation();
   const user = useAtomValue(persistence.sessionAtom);
-  const { data } = useGetUser(user ? { id: user.id } : undefined);
+  const { data, error } = useGetUser(user ? { id: user.id } : undefined);
   const header = toProfileHeaderView(data, locale);
+
+  useReportDefect(TRACER_QUERY_ON_ERROR, error);
 
   return (
     <Row alignment="center" spacing={16}>
@@ -132,6 +145,11 @@ const ProfileHeader = () => {
         {header.birthDate === null ? null : (
           <AppText variant="caption" tone="muted">
             {header.birthDate}
+          </AppText>
+        )}
+        {error === null ? null : (
+          <AppText testID="profile-error" variant="caption" tone="danger">
+            {failureMessage(toFailure(error), t)}
           </AppText>
         )}
         <SessionRefreshing />

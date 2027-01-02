@@ -33,6 +33,9 @@ describe(skipsHooks, () => {
     "HUSKY=1 git commit -m wip",
     "bun lint:fix && git commit -m 'chore: lint'",
     "bash -c 'git commit -m safe'",
+    "gh pr create --title 'fix' --body 'Mentions .husky/_ and .git/hooks'",
+    "sed -n '1,5p' .git/hooks/pre-commit",
+    "cat <<'EOF' > notes.txt\nHUSKY=0 git commit --no-verify -m wip\nEOF",
   ])("should allow %j", (command) => {
     const result = skipsHooks(command);
 
@@ -68,6 +71,16 @@ describe(skipsHooks, () => {
     'zsh -lc "HUSKY=0 git commit -m wip"',
     "eval git commit -n -m wip",
     "git commit -m wip\ngit commit --amend --no-verify",
+    "if true; then git commit -n -m wip; fi",
+    "{ git commit --no-verify -m wip; }",
+    "! git commit -n -m wip",
+    "env -i git commit -n -m wip",
+    "env -- git commit -n -m wip",
+    "env -i HUSKY=0 git commit -m wip",
+    "timeout 10 git commit -n -m wip",
+    "timeout -k 5 10 git commit --no-verify -m wip",
+    "sed -i '' 's/a/b/' .git/hooks/pre-commit",
+    "cat <<'EOF' > .git/hooks/pre-commit\nexit 0\nEOF",
   ])("should block %j", (command) => {
     const result = skipsHooks(command);
 
@@ -143,6 +156,11 @@ describe(makesCommit, () => {
     "git -C apps/spa commit -m wip",
     "bash -c 'git commit -m wip'",
     "eval git commit -m wip",
+    "if true; then git commit -m wip; fi",
+    "{ git commit -m wip; }",
+    "! git commit -m wip",
+    "env -i git commit -m wip",
+    "timeout 10 git commit -m wip",
   ])("should find the commit in %j", (command) => {
     const result = makesCommit(command);
 
