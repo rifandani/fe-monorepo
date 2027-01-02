@@ -219,7 +219,7 @@ bun submit:ios
 
 ## 🧪 Testing
 
-End-to-end testing uses [e2e](https://e2e.com) (`@e2e-dev/mobile`) with deterministic locators only (see [ADR-0019](../../docs/adr/0019-expo-e2e-tests-use-e2e-mobile.md)). Tests live in `e2e/` with config in `e2e.config.ts`. Running the suite needs Node.js 24.8+ and a local iOS simulator, Android emulator, or connected device, so it stays outside GitHub Actions.
+End-to-end testing uses [e2e](https://e2e.com) (`@e2e-dev/mobile`) with deterministic locators only. Tests live in `e2e/` with config in `e2e.config.ts`. Running the suite needs Node.js 24.8+ and a local iOS simulator, Android emulator, or connected device, so it stays outside GitHub Actions.
 
 ```bash
 # check local device, toolchain, and target app setup

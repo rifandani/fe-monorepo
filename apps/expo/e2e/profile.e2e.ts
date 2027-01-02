@@ -2,7 +2,7 @@ import { test } from "@e2e-dev/mobile";
 import type { Screen } from "e2e";
 import { expect } from "e2e";
 
-import { runLoginFlow } from "./support/login.ts";
+import { loginAsDemoUser } from "./support/login.ts";
 
 const dismissSheet = async (screen: Screen) => {
   await screen.swipe({
@@ -12,7 +12,7 @@ const dismissSheet = async (screen: Screen) => {
 };
 
 test("profile", async ({ app, device, platform, screen }) => {
-  await runLoginFlow(app, device, platform, screen);
+  await loginAsDemoUser(app, device, platform, screen);
 
   await screen.getByTestId("profile-tab-icon").tap();
   await expect(screen.getByTestId("profile-image")).toBeVisible({
