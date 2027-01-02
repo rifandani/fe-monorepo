@@ -5,7 +5,7 @@
     "appVersionSource": "remote"
   },
   "build": {
-    // maestro e2e test in EAS workflow (for now it's a paid feature)
+    // e2e test build in EAS workflow (for now it's a paid feature)
     "e2e-test": {
       "withoutCredentials": true,
       "ios": {

@@ -1,6 +1,8 @@
 # testing
 # Route Test failure artifacts (screenshots, traces). Rebuilt on each run.
 **/e2e/.artifacts
+# e2e.com reports and traces
+**/.e2e
 # The playwright-cli agent skill writes these.
 .playwright-cli/
 .playwright/

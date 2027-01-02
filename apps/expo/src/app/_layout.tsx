@@ -69,7 +69,7 @@ const RootLayout = () => (
           <AppThemeProvider>
             <AppToastProvider>
               <App />
-              <DevPlugins />
+              {__DEV__ ? <DevPlugins /> : null}
             </AppToastProvider>
           </AppThemeProvider>
         </AppQueryProvider>

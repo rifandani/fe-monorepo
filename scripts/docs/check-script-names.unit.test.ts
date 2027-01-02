@@ -15,7 +15,7 @@ const packages = [
   {
     dir: "apps/expo",
     name: "@workspace/expo",
-    scripts: { dev: "expo start", "test:dev": "maestro test" },
+    scripts: { dev: "expo start", "test:dev": "e2e run" },
   },
 ];
 

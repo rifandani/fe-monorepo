@@ -5,7 +5,9 @@
     "src/main.{ts,tsx,js,jsx}",
     "evals/run.ts",
     "evals/cases/*.ts",
-    "scripts/hooks/{block-git-hook-bypass,lint-edited-files,check-before-stop}.ts"
+    "scripts/hooks/{block-git-hook-bypass,lint-edited-files,check-before-stop}.ts",
+    "apps/expo/e2e.config.ts",
+    "apps/expo/e2e/*.e2e.ts"
   ],
   "workspaces": {
     "patterns": ["apps/*", "packages/*"]
@@ -89,7 +91,7 @@
     ],
     "thresholdOverrides": []
   },
-  "ignoreBinaries": ["eas", "maestro", "maple"],
+  "ignoreBinaries": ["eas", "maple"],
   "ignoreDependencies": [
     "@stryker-mutator/core",
     "@stryker-mutator/vitest-runner",

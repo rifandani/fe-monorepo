@@ -9,8 +9,8 @@ Ask for the display name, bundle identifier, URL scheme, Expo owner, project slu
 - `app.config.ts`: set `EAS_PROJECT_ID`, `PROJECT_SLUG`, `OWNER`, `APP_NAME`, `BUNDLE_IDENTIFIER`, and `SCHEME`. The project ID also supplies EAS Update URLs; verify those derived values.
 - Preserve consistent development, preview, and production suffixes for names, bundle IDs, and schemes.
 - Replace or remove the template `appleTeamId` and app-group examples with the user's values when applicable.
-- `package.json`: update `MAESTRO_APP_ID` in `test:dev` and `test:prod`, and the template temporary directory in `ios:sim:install`.
-- `README.md`: update bundle IDs in uninstall and Maestro commands and the matching simulator-install temporary directory.
+- `e2e.config.ts` and `package.json`: update the bundle IDs in `e2e.config.ts` and the template temporary directory in `ios:sim:install`.
+- `README.md`: update bundle IDs in uninstall commands and the matching simulator-install temporary directory.
 - `eas.json`: collect `submit.production` values when the user is ready for store submission. Otherwise mark store configuration as deferred. Setup does not include publishing a build.
 
 ## Marketing context
@@ -39,7 +39,7 @@ Ask whether to keep DummyJSON or use the user's API. Coordinate shared changes w
 
 - `.env.example` and the EAS project environment: set `EXPO_PUBLIC_API_BASE_URL` for the selected API. Use the EAS project environment as the source of truth for Expo local environment files. Follow the existing pull scripts; keep the SPA's separate local-to-CI flow intact.
 - Repo root `packages/core/src/lib/{auth,cdn,http}/` and app `src/features/user/`: adapt endpoints and schemas after inspecting the API contract.
-- `.maestro/shared/_login.yaml` and `.maestro/flows/profile.yaml`: update the test user and email for the selected API.
-- `.maestro/flows/home.yaml`: update the display-name text from `appName`.
+- `e2e/support/login.ts` and `e2e/profile.e2e.ts`: update the test user and email for the selected API.
+- `e2e/home.e2e.ts`: update the display-name text from `appName`.
 
-Run affected storage, locale, and API tests. Inspect resolved Expo config for all three variants and check asset paths. Run native or Maestro checks when a device or simulator is available; list checks that remain pending.
+Run affected storage, locale, and API tests. Inspect resolved Expo config for all three variants and check asset paths. Run native or `e2e` checks when a device or simulator is available; list checks that remain pending.
